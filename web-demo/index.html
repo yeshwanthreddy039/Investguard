@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvestGuard</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#061a30">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="claude:search" content="InvestGuard is a 3D website and working scam checker for investment offers and unknown phone calls. The home page has two films, one on how an investment scam happens (English, Hindi, Telugu) and a two-minute walk-through of InvestGuard, then a 3D view of the backend: a data packet for a scam message, payment, website, phone call or call from a known person moves through input, extract, checks, official lists, verify and risk engine stages into a shield with the score, and replays your own check, then each check is shown as a 3D object as you scroll, and a 3D phone explains the unknown caller check. Paste a message, UPI ID, website, app name or caller number to get a risk score with warning signs in English, Hindi or Telugu, like a fraud scanner or scam detector.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061a30;--soft:#08213c;--card:#0a2848;--field:#041427;--ink:#eaf2fb;--mute:#a9c3df;--line:#1f4d7a;--blue:#8ab8ec;--accent:#ff5c66;--low:#2dd4bf;--caution:#facc15;--high:#fb923c;--vhigh:#ff5c66;--deep:#072642;--panel:#061f38;--edge:#1f4d7a;--on:#eaf2fb;--onm:#a9c3df;--c-low:#2dd4bf;--c-caution:#facc15;--c-high:#fb923c;--c-very_high:#ff5c66;--display:Literata,"Noto Sans Telugu","Noto Sans Devanagari",Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0 0 .5em}h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em}h2{font-size:clamp(28px,3.6vw,44px)}
+a{color:var(--blue)}.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* the 3D world sits behind the whole page; 3D bands are windows into it */
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;background:linear-gradient(180deg,#082847 0%,#0d4479 58%,#0a3a66 100%)}
+header,main,footer{position:relative;z-index:1}
+.b3d{color:var(--on);position:relative}
+.solid{background:var(--bg)}
+.no3d #world{display:none}.no3d .b3d{background:linear-gradient(180deg,#082847,#0d4479 70%,#0a3a66)}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:22px}
+.panel p{color:var(--onm)}
+.btn{border-radius:10px;padding:12px 18px;min-height:46px;border:1px solid transparent;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.btn.primary{background:#2f7fe0;color:#fff}.btn.primary:hover{background:#3d8df0}
+.btn.ghost{background:transparent;color:#fff;border-color:#4b78a8}.btn.ghost:hover{border-color:#8ab8ec}
+
+header{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;border-bottom:1px solid #15406b}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:62px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:21px;color:#fff;text-decoration:none}
+nav{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}nav a{color:#c3d6ee;text-decoration:none;font-size:15px;padding:8px 0}nav a:hover,nav a[aria-current]{color:#fff}nav a[aria-current]{box-shadow:inset 0 -2px #6cb8ff}
+.langs{display:flex;border:1px solid #2f5b8a;border-radius:10px;overflow:hidden}
+.langs button{background:none;border:0;color:#c3d6ee;padding:8px 13px;min-height:42px;min-width:44px}.langs button[aria-pressed=true]{background:#2f7fe0;color:#fff}
+@media(max-width:820px){nav{display:none}.langs{margin-left:auto}}
+
+/* hero */
+.hero{min-height:max(640px,min(94svh,920px));display:flex;align-items:center;padding:48px 0;touch-action:pan-y;cursor:grab;overflow:clip}
+.hero.dragging{cursor:grabbing}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#072642 0%,#072642f0 40%,#07264200 66%);pointer-events:none}
+.hero .wrap{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,580px);gap:22px}
+.hero h1{font-size:clamp(36px,4.8vw,54px);line-height:1.05;margin-bottom:.4em}
+.hero .sub{color:#c3d6ee;font-size:18px;max-width:32em;margin:0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.note{font-size:13.5px;color:#9fbbdb;margin:18px 0 0}
+.live{width:100%;cursor:auto;padding:16px 18px}
+.toggle{display:flex;gap:6px;margin-bottom:12px}
+.ehead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.eh{font:700 19px/1.25 "Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;color:#fff;margin:4px 0 10px}
+.dial{text-align:right;flex:none}.dial span{display:block;font-size:12.5px;color:var(--onm)}
+.dial b{display:block;font-family:var(--display);font-size:38px;line-height:1}
+.flows{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.flows button[hidden]{display:none}
+.flows button{background:#0b3159;color:#c3d6ee;border:1px solid var(--edge);border-radius:999px;padding:6px 13px;min-height:44px;font-size:14px}
+.flows button[aria-pressed=true]{background:#2f7fe0;color:#fff;border-color:#2f7fe0}
+.stages{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.stg{border-radius:8px;transition:background .25s}
+.stg button{display:grid;grid-template-columns:10px minmax(86px,118px) minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 8px;background:none;border:0;border-radius:8px;text-align:left;font-size:14px;color:var(--onm);cursor:pointer}
+.stg button:hover{background:#0b3159}.stg button[aria-pressed=true]{outline:2px solid #6cb8ff;outline-offset:-2px}
+.stg i{width:10px;height:10px;border-radius:50%;background:#45719c}
+.stg.warn i{background:#ff5c66}.stg.ok i{background:#2dd4bf}.stg.idle i{background:#facc15}
+.stg b{color:#fff;font-weight:600}.stg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stg.on{background:#0f3a66}.stg.on span{color:#eaf2fb}
+.callout{position:absolute;left:0;top:0;z-index:3;width:min(330px,calc(100vw - 24px));background:#061f38f5;border:2px solid #2dd4bf;border-radius:14px;padding:12px 14px;pointer-events:none;box-shadow:0 18px 40px -18px #000c;will-change:transform}
+.callout.warn{border-color:#ff5c66}.callout.idle{border-color:#facc15}
+.callout::after{content:"";position:absolute;left:var(--ax,50%);bottom:-9px;width:14px;height:14px;margin-left:-7px;background:#061f38;border:inherit;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.callout b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.callout ul{margin:0;padding-left:18px;color:#d3e3f5;font-size:14px;line-height:1.45;display:grid;gap:3px}
+.hint{font-size:13px;color:#8ea9c7;margin:10px 0 0}
+@media(max-width:899px){.hero{align-items:flex-end;padding-top:46svh;min-height:auto}.hero::before{background:linear-gradient(180deg,#07264200 28%,#072642e0 52%,#072642 100%)}.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* the 3D film */
+.story{background:#061a30;color:var(--on);padding:64px 0 56px}
+.storyIn{max-width:min(100%,calc((100svh - 250px) * 1.7778),1240px);margin:0 auto}
+.storyHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 32px;flex-wrap:wrap;margin-bottom:22px}
+.storyHead h2{color:#fff;margin:0}.storyHead p{color:var(--onm);max-width:34em;margin:0}
+.pwrap{position:relative}
+.vtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.vtabs button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--edge);background:#0b3159;color:#c3d6ee;font-size:15px;font-weight:600}.vtabs button[aria-selected=true]{background:#2f7fe0;border-color:#2f7fe0;color:#fff}
+.player{position:relative;border-radius:18px;overflow:hidden;background:#020a14;border:1px solid var(--edge);aspect-ratio:16/9;box-shadow:0 30px 80px -40px #000}
+.player video{width:100%;height:100%;display:block;object-fit:cover;cursor:pointer}
+.play{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:0;background:#2f7fe0e8;display:grid;place-items:center;box-shadow:0 10px 30px -8px #000;transition:opacity .25s}
+.player.playing .play{opacity:0;pointer-events:none}
+.snd{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid #ffffff40;background:#020a14c0;color:#fff;font-size:14px;font-weight:600}
+.snd .w{display:none}.snd[aria-pressed=true] .w{display:inline}.snd[aria-pressed=true] .x{display:none}
+@media(min-width:701px){.cap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.cap{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(92%,900px);margin:0;text-align:center;pointer-events:none}
+.cap span{background:#020a14e0;color:#fff;font-size:clamp(15px,1.8vw,21px);line-height:1.55;padding:4px 12px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.chapters{display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:8px;margin-top:14px}
+.chapters button{background:none;border:0;padding:6px 2px;text-align:left;color:#8ea9c7;min-height:44px;cursor:pointer;font-size:13.5px}
+.chapters .bar{display:block;height:4px;border-radius:2px;background:#1f4d7a;overflow:hidden;margin-bottom:7px}
+.chapters .bar i{display:block;height:100%;width:0;background:#6cb8ff}
+.chapters button.on{color:#fff;font-weight:600}
+@media(max-width:700px){.cap{position:static;transform:none;width:auto;text-align:left;margin-top:12px}.cap span{background:none;padding:0;font-size:16px}.chapters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* stats */
+.stats{padding:44px 0;background:#04142a;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{border-left:3px solid var(--accent);padding-left:16px}.stat span{color:var(--mute)}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.stat b{display:block;font-family:var(--display);font-weight:600;font-size:clamp(32px,4vw,48px);color:var(--accent);line-height:1.05;margin-bottom:6px}
+@media(max-width:700px){.stats .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* six checks */
+.how{padding:72px 0 30vh}
+.how .wrap{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr)}
+.howHead h2{color:#fff}
+.steps{list-style:none;margin:34vh 0 0;padding:0;display:grid;gap:34vh}
+.step{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px 22px;transition:border-color .3s,background .3s,transform .3s}
+.step h3{font-size:20px;color:#fff;margin-bottom:.35em}.step p{margin:0;color:var(--onm)}
+.step.on{border-color:#6cb8ff;background:#0a2c4f;transform:translateX(8px)}
+@media(max-width:899px){.how .wrap{grid-template-columns:minmax(0,1fr)}.steps{margin-top:46svh;gap:52svh}.step.on{transform:none}}
+
+/* unknown caller */
+.callb{min-height:100svh;display:flex;align-items:center;padding:72px 0}
+.callb .wrap{width:100%}
+.callCopy{max-width:520px}.callCopy h2{color:#fff}
+.facts{margin:16px 0 18px;padding:0;list-style:none;display:grid;gap:10px}
+.facts li{padding-left:28px;position:relative;color:#dbe7f5}
+.facts li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;border:3px solid #6cb8ff}
+.callCopy .privacy{background:#0b3159;border-radius:10px;padding:10px 12px;font-size:14px;color:#c3d6ee;margin:0 0 18px}
+@media(max-width:899px){.callb{align-items:flex-end;padding-top:56svh;min-height:auto}.callCopy{max-width:none}}
+
+/* checker */
+.checker{background:radial-gradient(1200px 500px at 85% 0%,#0d3a66 0%,transparent 60%),var(--soft);padding:80px 0;border-bottom:1px solid var(--line)}
+.checker h2{color:#fff}
+.checker .lead,.lead{color:var(--mute);max-width:46em;font-size:17px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 24px 60px -36px #000}
+label{display:block;font-weight:600;font-size:14.5px;margin:14px 0 6px}
+input,textarea,select{width:100%;border:1px solid #2a5a8a;border-radius:12px;padding:12px 13px;background:var(--field);color:var(--ink);font-size:16px;min-height:48px}
+input::placeholder,textarea::placeholder{color:#6f8db0}input:focus,textarea:focus,select:focus{border-color:#6cb8ff;outline:none;box-shadow:0 0 0 3px #6cb8ff40}
+textarea{min-height:140px;resize:vertical}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.samples button,.sbtn{background:#0b3159;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;min-height:44px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center}
+.samples button:hover,.sbtn:hover{border-color:var(--blue)}
+.go{width:100%;margin-top:20px;background:#2f7fe0;color:#fff;border:0;border-radius:12px;padding:14px;min-height:52px;font-weight:700;font-size:17px;box-shadow:0 12px 30px -14px #2f7fe0}.go:hover{background:#3d8df0}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:46px;font-weight:700;font-size:15.5px;color:var(--mute);margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue)}
+.privacy{background:#0b3159;color:#c3d6ee;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 0}
+.report:empty::before{content:attr(data-empty);display:block;color:var(--mute);padding:40px 10px;text-align:center}
+.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.gwrap{position:relative;width:132px;height:132px;flex:none}.gwrap canvas{width:132px;height:132px;display:block}
+.gnum{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:38px;font-weight:600}
+.gauge{width:132px;flex:none}.gauge text{font-weight:700}
+.cat{font-family:var(--display);font-size:26px;font-weight:600}.sum{margin:.3em 0 0}
+.ev{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.ev li span{overflow-wrap:anywhere}
+.ev li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-warning{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.t-official_match{background:var(--vhigh);color:#fff}
+.t-positive{background:color-mix(in srgb,var(--low) 16%,transparent);color:var(--low)}
+.t-context{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.t-unknown{background:color-mix(in srgb,var(--mute) 16%,transparent);color:var(--mute)}
+.pts{font-weight:700;font-variant-numeric:tabular-nums}
+.msg{white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:12px;margin-top:14px;font-size:15px}
+mark{background:color-mix(in srgb,var(--accent) 22%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.guided{border:1px dashed var(--blue);border-radius:12px;padding:14px;margin-top:16px}
+.guided h3{font-size:16px}.gbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.next{margin:14px 0 0;padding-left:20px}.disc{margin-top:14px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.origin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+.origin h3{grid-column:1/-1;font-size:16px;margin:0 0 4px}.origin dt{color:var(--mute)}.origin dd{margin:0;font-weight:600}
+.origin .small{grid-column:1/-1;margin:6px 0 0}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+
+/* what's new, status, footer */
+.sec{padding:80px 0}
+#new{background:var(--bg)}#new h2,.status h2{color:#fff}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.scroll table{min-width:560px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:18px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}th:last-child,td:last-child{background:#0b3159;color:#fff}th:last-child{border-radius:12px 12px 0 0}
+.yes{color:var(--low);font-weight:700}.no{color:var(--mute)}.name{font-weight:600}
+.status{background:var(--soft);border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cols .card h3{font-size:18px}.cols ul{margin:0;padding-left:18px;font-size:15px;display:grid;gap:6px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+footer{background:#031021;color:#c3d6ee;padding:40px 0;font-size:14px;border-top:1px solid var(--line)}footer a{color:#dbeafe}
+.foot{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}.foot .logo{font-size:19px}.help{display:flex;gap:10px;flex-wrap:wrap}.help a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none}.help b{color:#fff;background:var(--accent);border-radius:999px;padding:1px 10px}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<header><div class="wrap">
+<a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a>
+<nav><a href="#story" data-t="nav_story">How scams work</a><a href="#how" data-t="nav_how">How it works</a><a href="#call" data-t="nav_call">Unknown caller</a><a href="#check" data-t="nav_check">Check an offer</a><a href="#new" data-t="nav_new">What's new</a><a href="#status" data-t="nav_status">Project status</a><a href="app.html" id="acctLink" data-t="nav_acct" hidden>My checks</a></nav>
+<button type="button" class="sbtn" id="installBtn" data-t="inst" hidden>Install app</button>
+<div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="hi" aria-pressed="false">हिं</button><button data-lang="te" aria-pressed="false">తె</button></div>
+</div></header>
+<main>
+<section class="b3d hero" id="top" data-station="hero">
+<div class="callout" id="callout" hidden aria-hidden="true"></div>
+<p class="sr">3D view of the InvestGuard backend: a data packet moves through six stages (input, extract, checks, official lists, verify, risk engine) into a shield that shows the risk score. The same stages are listed as text in the panel.</p>
+<div class="wrap">
+<div>
+<h1 data-t="hero_title">Check an investment offer before you pay.</h1>
+<p class="sub" data-t="hero_sub2">Pick a scam message, a payment, a website or a phone call and watch what happens inside the backend, stage by stage, until it gives a risk score with every warning sign explained.</p>
+<div class="cta" style="margin-top:20px"><a class="btn primary" href="#check" data-t="cta_check">Check a message</a><a class="btn ghost" href="#story" id="watchFilm" data-t="cta_film">Watch the 3D film</a><button class="btn ghost" id="tryScam" data-t="cta_try">Try a scam example</button></div>
+</div>
+<div class="panel live" id="engine">
+<div class="ehead"><h2 class="eh" data-t="bk_t">Inside the backend</h2><div class="dial"><span data-t="score">Risk score</span><b id="dialScore">–</b><span id="dialCat"></span></div></div>
+<div class="flows" role="group" aria-label="What to send through"><button data-flow="message" aria-pressed="true" data-t="fl_msg">Scam message</button><button data-flow="payment" aria-pressed="false" data-t="fl_pay">Payment</button><button data-flow="website" aria-pressed="false" data-t="fl_web">Website</button><button data-flow="call" aria-pressed="false" data-t="fl_call">Phone call</button><button data-flow="known" aria-pressed="false" data-t="fl_known">Known person</button><button data-flow="custom" id="youBtn" aria-pressed="false" data-t="s_you" hidden>Your check</button></div>
+<ol class="stages" id="stages" aria-live="off"></ol>
+<p class="hint" data-t="bk_hint2">Watch the packet move through each stage in 3D, or click a stage to pause there. Run a check below and it plays here too.</p>
+</div>
+</div>
+</section>
+
+<section class="story" id="story">
+<div class="wrap"><div class="storyIn">
+<div class="storyHead"><h2 data-t="sv_t2">Watch how scams work and how InvestGuard helps</h2><p data-t="sv_l3">Two short films with sound: how an investment scam happens, from the first message to the money disappearing, and a full walk-through of InvestGuard. The scam film plays in the language you pick above.</p></div>
+<div class="vtabs" role="tablist" aria-label="Videos"><button role="tab" data-vid="scam" aria-selected="true" data-t="vt_scam">How a scam happens · 49 s</button><button role="tab" data-vid="explain" aria-selected="false" data-t="vt_explain">InvestGuard explained · 2 min</button></div>
+<div class="pwrap">
+<div class="player" id="player">
+<video id="film" src="media/scam-story-en.mp4" data-src="media/scam-story-en.mp4" data-vid="scam" poster="media/scam-poster.jpg" muted playsinline preload="metadata" aria-describedby="capLine"></video>
+<button class="snd" id="filmSound" type="button" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="filmSoundTxt">Sound on</span></button>
+<button class="play" id="filmPlay" type="button" aria-label="Play the film"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></button>
+</div>
+<p class="cap" aria-live="polite"><span id="capLine">Investment scams cross borders. The message can come from anywhere, to anyone.</span></p>
+</div>
+<div class="chapters" id="chapters"></div>
+<p class="small" style="color:#8ea9c7;margin:6px 0 0" data-t="sv_note">Names, numbers and apps in the film are made up.</p>
+</div></div>
+</section>
+
+<div class="solid"><section class="stats"><div class="wrap">
+<div class="stat"><b>76%</b><span data-t="st1">of money lost to cyber fraud in India in 2025 went to investment scams</span></div>
+<div class="stat"><b>₹22,495 cr</b><span data-t="st2">lost to cyber fraud in India in 2025</span></div>
+<div class="stat"><b>91,369</b><span data-t="st3">cybercrime complaints in Telangana in 2025, with ₹1,524 crore lost</span></div>
+<p class="small" style="grid-column:1/-1;margin:0">Sources: <a href="https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930">ThePrint, citing MHA data (Feb 2026)</a>; <a href="https://telanganatoday.com/telangana-tops-india-in-cybercrime-firs-despite-rs-1524-crore-fraud-losses-in-2025">Telangana Today (Jul 2026)</a>.</p>
+</div></section></div>
+
+<section class="b3d how" id="how" data-station="checks">
+<div class="wrap"><div>
+<div class="panel howHead"><h2 data-t="how_t">Six checks, one clear answer</h2><p data-t="how_l">Every point of the score comes from a named check, so you can see exactly why an offer looks risky.</p></div>
+<ol class="steps">
+<li class="step on"><h3 data-t="m1">Message</h3><p data-t="m1d">Spots promises like guaranteed returns, daily profits, urgency and requests for your trading login.</p></li>
+<li class="step"><h3 data-t="m2">Payment</h3><p data-t="m2d">Checks SEBI's @valid UPI format, then guides you through SEBI Check and the NCRP suspect search.</p></li>
+<li class="step"><h3 data-t="m3">Official lists</h3><p data-t="m3d">Matches names and websites against the RBI Alert List and NSE investor cautions.</p></li>
+<li class="step"><h3 data-t="m4">Website</h3><p data-t="m4d">Catches lookalike addresses of real brokers and regulators, like zer0dha or sebi-help-desk.</p></li>
+<li class="step"><h3 data-t="m5">App</h3><p data-t="m5d">Flags APK download links and apps that borrow a well-known brand name.</p></li>
+<li class="step"><h3 data-t="m6">Unknown call</h3><p data-t="m6d">Reads where the number is from, checks the 1600 rule for banks and brokers, compares the name your phone showed, and spots OTP and arrest threats.</p></li>
+</ol>
+</div></div>
+</section>
+
+<section class="b3d callb" id="call" data-station="call">
+<div class="wrap"><div class="panel callCopy">
+<h2 data-t="cn_t">New: check an unknown call</h2>
+<p data-t="cb_l">A scam call gives itself away in four places. InvestGuard checks all four.</p>
+<ul class="facts">
+<li data-t="cb1">Where the number is from: the country, or a landline's city</li>
+<li data-t="cb2">The 1600 rule: banks, mutual funds and stockbrokers must make service calls from 1600 numbers</li>
+<li data-t="cb3">The name your phone showed (CNAP), compared with who they say they are</li>
+<li data-t="cb4">OTP requests, screen-sharing apps and "digital arrest" threats in what they said</li>
+</ul>
+<p class="privacy" data-t="c_priv">InvestGuard never looks up who owns a number or where the person is. It reads only what the number itself shows, such as a country code or a landline's city code.</p>
+<a class="btn primary" href="#check" data-mode="call" data-t="cn_b">Check a call</a>
+</div></div>
+</section>
+
+<div class="solid"><section class="sec checker" id="check"><div class="wrap">
+<h2 data-t="chk_t">Check an offer or a call</h2>
+<p class="lead" data-t="chk_l">Fill in whatever you have. Nothing you type leaves your browser in this demo.</p>
+<div class="grid2">
+<div class="card">
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-offer" aria-selected="true" aria-controls="form" data-mode="offer" data-t="tab_offer">An offer</button><button type="button" role="tab" id="tab-call" aria-selected="false" aria-controls="callForm" data-mode="call" data-t="tab_call">An unknown call</button></div>
+<form id="form" role="tabpanel" aria-labelledby="tab-offer" novalidate>
+<div class="samples"><span class="small" data-t="samples">Samples:</span><button type="button" data-fill="scam_en" data-t="f1">English scam</button><button type="button" data-fill="scam_te" data-t="f2">Telugu scam</button><button type="button" data-fill="genuine" data-t="f3">Genuine broker</button></div>
+<p class="small" style="margin:0" data-t="sample_note">Sample messages are made up for testing.</p>
+<label for="text" data-t="l_text">Message or advertisement</label>
+<textarea id="text" maxlength="5000"></textarea>
+<div class="row2"><div><label for="upi" data-t="l_upi">UPI ID they asked you to pay</label><input id="upi" autocomplete="off" placeholder="name@bank"></div>
+<div><label for="url" data-t="l_url">Website or link</label><input id="url" autocomplete="off" placeholder="example.com"></div></div>
+<div class="row2"><div><label for="app" data-t="l_app">App name</label><input id="app" autocomplete="off"></div>
+<div><label for="pub" data-t="l_pub">App publisher (from the store page)</label><input id="pub" autocomplete="off"></div></div>
+<label for="adv" data-t="l_adv">Advisor or company name</label><input id="adv" autocomplete="off">
+<button class="go" type="submit" data-t="analyze">Check this offer</button>
+</form>
+<form id="callForm" role="tabpanel" aria-labelledby="tab-call" novalidate hidden>
+<div class="samples"><span class="small" data-t="samples">Samples:</span><button type="button" data-cfill="police" data-t="cf1">Fake police from abroad</button><button type="button" data-cfill="bank" data-t="cf2">Fake bank from a mobile</button><button type="button" data-cfill="real" data-t="cf3">Real bank on 1600</button><button type="button" data-cfill="known" data-t="cf4">"New number" from someone you know</button></div>
+<p class="privacy" data-t="c_priv">InvestGuard never looks up who owns a number or where the person is. It reads only what the number itself shows, such as a country code or a landline's city code.</p>
+<div class="row2"><div><label for="cnum" data-t="l_cnum">Number that called you</label><input id="cnum" type="tel" inputmode="tel" autocomplete="off" placeholder="+91 98765 43210"></div>
+<div><label for="cnap" data-t="l_cnap">Name your phone showed (if any)</label><input id="cnap" autocomplete="off"></div></div>
+<label for="claim" data-t="l_claim">Who did they say they were?</label>
+<select id="claim"><option value="unknown" data-t="o_unknown">Didn't say, or someone else</option><option value="bank" data-t="o_bank">A bank</option><option value="broker" data-t="o_broker">A broker or investment adviser</option><option value="regulator" data-t="o_regulator">SEBI or RBI</option><option value="police" data-t="o_police">Police, CBI or customs</option><option value="company" data-t="o_company">A company</option><option value="known" data-t="o_known">Someone I know (friend or family)</option></select>
+<div id="savedRow"><label for="csaved" data-t="l_csaved">The number you saved for that person</label><input id="csaved" type="tel" inputmode="tel" autocomplete="off" placeholder="+91 98480 12345"><p class="small" style="margin:4px 0 0" data-t="h_csaved">Only compared with the number that called. Nothing is looked up or stored.</p></div>
+<label for="ctext" data-t="l_ctext">What did they say or ask for?</label>
+<textarea id="ctext" maxlength="3000"></textarea>
+<button class="go" type="submit" data-t="analyze_call">Check this call</button>
+</form>
+<p class="small" id="formErr" role="alert" style="color:var(--accent);margin:8px 0 0"></p>
+</div>
+
+<div class="card report" id="report" aria-live="polite" data-empty="Your risk report will appear here."></div>
+</div>
+</div></section>
+<section class="sec" id="new"><div class="wrap">
+<h2 data-t="new_t">What InvestGuard adds</h2>
+<p class="lead" data-t="new_l">Other tools warn about scam messages in general. InvestGuard checks the specific advisor, payee, website and app together, built for investment offers and Telugu speakers.</p>
+<div class="scroll"><table>
+<thead><tr><th data-t="c0">Feature</th><th>WhatsApp Scam Alert</th><th>Google Messages</th><th>SEBI Check</th><th>InvestGuard</th></tr></thead>
+<tbody>
+<tr><td class="name" data-t="r1">Warns about scam wording</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">–</td><td class="yes">✓</td></tr>
+<tr><td class="name" data-t="r2">Checks the payee's UPI ID</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td><td class="yes">✓ <span class="small" data-t="guided">guided</span></td></tr>
+<tr><td class="name" data-t="r3">RBI and NSE warning lists</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+<tr><td class="name" data-t="r4">Lookalike websites and apps</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+<tr><td class="name" data-t="r5">Explains in Telugu</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+</tbody></table></div>
+<p class="small">WhatsApp Scam Alert is optional and starts with English (<a href="https://about.fb.com/news/2026/12/whatsapp-launches-scam-alert-strengthens-collaboration-with-sebi-to-drive-awareness-on-investment-scams-in-india/">Meta, Dec 2026</a>). SEBI Check verifies payees of registered intermediaries (<a href="https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759322811695.pdf">SEBI PR 64/2025</a>).</p>
+<div class="card" id="phone" style="margin-top:22px"><h3 data-t="ph_t">Use it on your phone</h3>
+<ol><li data-t="ph1">Open this site in Chrome on Android and tap Install app.</li><li data-t="ph2">When a suspicious message arrives in WhatsApp, Telegram or SMS, long-press it, tap Share and choose InvestGuard.</li><li data-t="ph3">The check runs at once. You can also share a screenshot.</li></ol>
+<p class="small" style="margin:0" data-t="ph_note">InvestGuard never reads your messages on its own: it checks only what you share.</p></div>
+</div></section>
+<section class="sec status" id="status"><div class="wrap">
+<h2 data-t="st_t">Project status, honestly</h2>
+<div class="cols">
+<div class="card"><h3 data-t="k1">Works on this page</h3><ul><li data-t="k1a">Message warning signs in English, Hindi, Telugu</li><li data-t="k1b">@valid UPI rule and guided SEBI Check and NCRP steps</li><li data-t="k1c">RBI and NSE list matching (partial lists)</li><li data-t="k1d">Lookalike websites, APK links, brand-copying apps</li><li data-t="k1e">Risk score, confidence, report in three languages</li><li data-t="k1f">Unknown caller check: number origin, 1600 rule, caller-name mismatch, known-person number check, call-script signs</li></ul></div>
+<div class="card"><h3 data-t="k2">Built, runs in the full app</h3><ul><li data-t="k2a">Domain age (RDAP) and Google Safe Browsing</li><li data-t="k2b">SSRF-safe website fetching</li><li data-t="k2c">Screenshot OCR</li><li data-t="k2e">Accounts, saved history and admin dashboard (Node API)</li><li data-t="k2f">Classifier tested on 7,298 real public SMS messages (UCI, NCSU)</li><li data-t="k2g">Installable phone app: share a message or screenshot to InvestGuard</li><li data-t="k2d">77 automated tests</li></ul></div>
+<div class="card"><h3 data-t="k3">Coming next</h3><ul><li data-t="k3b">Classifier trained on real Indian messages in Hindi and Telugu</li><li data-t="k3c">Full SEBI, RBI and NSE list snapshots</li><li data-t="k3d">Public deployment and a pilot with real users</li></ul></div>
+</div>
+<p class="small" data-t="lists_note">The RBI list here holds only the 7 platforms added on 19 Nov 2025, and the NSE list a sample of 2026 caution notices. SEBI's registered list is not loaded, so registration is never claimed.</p>
+</div></section></div>
+</main>
+<footer><div class="wrap foot"><div><a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a><p style="margin:6px 0 0">B.Tech CSE major project 2026–27</p></div><div class="help"><span data-t="foot" style="align-self:center">If you have already lost money, call 1930 or report at</span><a href="https://cybercrime.gov.in"><b>1930</b>cybercrime.gov.in</a><a href="https://sancharsaathi.gov.in/sfc/"><span data-t="foot2">Report suspected fraud messages on</span>&nbsp;Chakshu</a></div></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const CONFIG = {"rules": [{"code": "ACCOUNT_HANDLING", "weight": 30, "patterns": ["account\\s*handling", "(share|send|give)\\s+(?:me\\s+|us\\s+)?(?:your\\s+)?(?:trading\\s+|demat\\s+)?(?:login|user\\s*id|password|credentials)", "(?:login|user)\\s*id\\s*(?:and|&|aur|mariyu)\\s*password", "we\\s+will\\s+trade\\s+(?:on\\s+your\\s+behalf|for\\s+you)", "लॉगिन\\s*(?:आईडी|id)", "पासवर्ड\\s*(?:भेजें|दें|शेयर)", "अकाउंट\\s*हैंडलिंग", "లాగిన్\\s*(?:ఐడి|id)", "పాస్‌?వర్డ్\\s*(?:పంపండి|ఇవ్వండి|షేర్)", "అకౌంట్\\s*హ్యాండ్లింగ్"]}, {"code": "GUARANTEED_RETURNS", "weight": 25, "patterns": ["(?<!not\\s)(?<!n't\\s)(?<!never\\s)(?<!no\\s)guarantee(?:d)?\\s+(?:\\d+(?:\\.\\d+)?\\s*%\\s*)?(?:[a-z]+\\s+){0,2}(?:return|profit|income)s?", "(?<!not\\s)(?<!n't\\s)(?<!never\\s)(?<!no\\s)assured\\s+(?:\\d+(?:\\.\\d+)?\\s*%\\s*)?(?:[a-z]+\\s+){0,2}(?:return|profit|income)s?", "risk[\\s-]*free", "zero\\s+risk", "no\\s+risk", "100\\s*%\\s*(?:safe|profit|guaranteed)", "pakka\\s+(?:profit|return|labham)", "risk\\s+ledu", "nashtam\\s+undadu", "guarantee\\s+labham", "गारंटी(?:ड)?\\s*(?:रिटर्न|मुनाफ़?ा|लाभ)", "निश्चित\\s*(?:रिटर्न|लाभ|मुनाफ़?ा)", "बिना\\s*(?:किसी\\s*)?जोखिम", "గ్యారంటీ(?:డ్)?\\s*(?:రిటర్న్|లాభం|ఆదాయం)", "ఖచ్చితమైన\\s*లాభం", "రిస్క్\\s*లేదు", "నష్టం\\s*ఉండదు", "(?:return|profit|income)s?\\s+(?:are\\s+|is\\s+)?(?:100\\s*%\\s*)?guaranteed", "(?:labham|profit|returns?)\\s+pakka", "(?:मुनाफ़?[ाे]|लाभ|रिटर्न)\\s*(?:की\\s*)?गारंटी(?!\\s*(?:नहीं|ना))", "(?:లాభం|లాభాలు|లాభానికి|రిటర్న్\\u200c?(?:స్|లు)?|ఆదాయం)\\s*గ్యారంటీ(?!\\s*(?:లేదు|కాదు|ఉండదు|ఇవ్వలేం))"]}, {"code": "RETURN_PROMISE", "weight": 15, "patterns": ["\\d+(?:\\.\\d+)?\\s*%\\s*(?:return\\s*|profit\\s*)?(?:daily|per\\s*day|a\\s*day|every\\s*day|weekly|per\\s*week|a\\s*week|every\\s*week)", "(?:daily|weekly)\\s+(?:return|profit)s?\\s+(?:of\\s+)?\\d+(?:\\.\\d+)?\\s*%", "double\\s+(?:your\\s+)?(?:money|investment)", "(?:roju|rozana|roj)\\s*(?:ki|ku)?\\s*\\d+(?:\\.\\d+)?\\s*%", "(?:रोज़?|प्रतिदिन|हर\\s*दिन)\\s*\\d+(?:\\.\\d+)?\\s*%", "पैसा\\s*डबल", "(?:రోజుకు|ప్రతి\\s*రోజు|వారానికి)\\s*\\d+(?:\\.\\d+)?\\s*%", "డబ్బు\\s*రెట్టింపు"]}, {"code": "URGENCY", "weight": 10, "patterns": ["limited\\s+(?:slots?|seats?|time|offer)", "only\\s+today", "last\\s+chance", "hurry", "act\\s+(?:now|fast)", "(?:join|pay|invest)\\s+(?:now|immediately|today)", "offer\\s+ends", "जल्दी\\s*(?:करें|करो)", "आज\\s*ही", "आखिरी\\s*मौका", "త్వరగా", "ఈరోజే", "చివరి\\s*అవకాశం", "अभी\\s*(?:जुड़ें|जुड़िए|जुड़ो|भुगतान|निवेश)", "ఇప్పుడే\\s*(?:చేరండి|కట్టండి|చెల్లించండి|పెట్టుబడి)"]}, {"code": "GROUP_INVITE", "weight": 0, "patterns": ["vip\\s+group", "premium\\s+group", "join\\s+(?:our\\s+)?(?:whatsapp|telegram)\\s+(?:group|channel)", "refer\\s+(?:and|&)\\s+earn", "referral\\s+bonus", "t\\.me/", "ग्रुप\\s*(?:में\\s*)?(?:जुड़ें|जॉइन)", "గ్రూప్‌?లో\\s*చేరండి"]}], "callRules": [{"code": "OTP_REQUEST", "weight": 30, "patterns": ["\\botp\\b", "one[\\s-]*time\\s+password", "verification\\s+code", "\\bcvv\\b", "(?:upi|atm)\\s*pin", "share\\s+(?:the\\s+)?pin", "ओटीपी", "पिन\\s*(?:बताएं|भेजें)", "ఓటీపీ", "పిన్\\s*(?:చెప్పండి|పంపండి)"]}, {"code": "REMOTE_ACCESS", "weight": 25, "patterns": ["any\\s*desk", "team\\s*viewer", "quick\\s*support", "rust\\s*desk", "screen[\\s-]*shar(?:e|ing)", "स्क्रीन\\s*शेयर", "స్క్రీన్\\s*షేర్"]}, {"code": "DIGITAL_ARREST", "weight": 30, "patterns": ["digital\\s+arrest", "arrest\\s+warrant", "(?:you\\s+will\\s+be|will\\s+be)\\s+arrested", "\\bcbi\\b", "narcotics", "(?:drugs?|illegal\\s+items?)\\s+(?:in|found\\s+in)\\s+(?:your\\s+)?(?:parcel|package|courier)", "money\\s+laundering", "stay\\s+on\\s+(?:the\\s+)?video\\s+call", "(?:don'?t|do\\s+not)\\s+tell\\s+anyone", "keep\\s+(?:this|it)\\s+secret", "डिजिटल\\s*अरेस्ट", "गिरफ्तार", "డిజిటల్\\s*అరెస్ట్", "అరెస్ట్\\s*చేస్తాం", "ఎవరికీ\\s*చెప్పకండి"]}, {"code": "ACCOUNT_BLOCK", "weight": 15, "patterns": ["account\\s+(?:will\\s+be\\s+)?(?:blocked|suspended|frozen)", "kyc\\s+(?:update|expired|pending|verification)", "sim\\s+will\\s+be\\s+(?:blocked|deactivated)", "खाता\\s*(?:बंद|ब्लॉक)", "అకౌంట్\\s*(?:బ్లాక్|నిలిపివేస్తాం)"]}], "phone": {"_note": "Country calling codes and Indian landline STD codes. Coarse origin only: InvestGuard never looks up who owns a number or where a person is.", "countries": {"1": "USA or Canada", "7": "Russia or Kazakhstan", "20": "Egypt", "27": "South Africa", "33": "France", "44": "United Kingdom", "49": "Germany", "60": "Malaysia", "61": "Australia", "62": "Indonesia", "63": "Philippines", "65": "Singapore", "66": "Thailand", "84": "Vietnam", "86": "China", "91": "India", "92": "Pakistan", "94": "Sri Lanka", "95": "Myanmar", "234": "Nigeria", "254": "Kenya", "852": "Hong Kong", "855": "Cambodia", "856": "Laos", "880": "Bangladesh", "960": "Maldives", "965": "Kuwait", "966": "Saudi Arabia", "968": "Oman", "971": "United Arab Emirates", "973": "Bahrain", "974": "Qatar", "977": "Nepal"}, "std_codes": {"11": "Delhi", "20": "Pune", "22": "Mumbai", "33": "Kolkata", "40": "Hyderabad", "44": "Chennai", "79": "Ahmedabad", "80": "Bengaluru", "141": "Jaipur", "172": "Chandigarh", "471": "Thiruvananthapuram", "484": "Kochi", "522": "Lucknow", "866": "Vijayawada", "870": "Warangal", "891": "Visakhapatnam"}}, "claims": {"bank": {"en": "bank", "hi": "बैंक", "te": "బ్యాంక్"}, "regulator": {"en": "regulator (SEBI or RBI)", "hi": "नियामक (सेबी या आरबीआई)", "te": "నియంత్రణ సంస్థ (సెబీ లేదా RBI)"}, "police": {"en": "police or investigation agency", "hi": "पुलिस या जाँच एजेंसी", "te": "పోలీస్ లేదా దర్యాప్తు సంస్థ"}, "broker": {"en": "broker or investment adviser", "hi": "ब्रोकर या निवेश सलाहकार", "te": "బ్రోకర్ లేదా పెట్టుబడి సలహాదారు"}, "company": {"en": "company", "hi": "कंपनी", "te": "కంపెనీ"}, "known": {"en": "someone you know", "hi": "आपका कोई जानकार", "te": "మీకు తెలిసిన వ్యక్తి"}}, "orgWords": "bank|ltd|limited|pvt|private|securities|broking|finance|financial|insurance|mutual|fund|capital|police|govt|government|sebi|rbi|nse|bse|customs|telecom|courier|services|solutions|technologies|corp|inc|llp|bureau|department|ministry", "rulesVersion": "rules-1.2", "engineVersion": "engine-1.0", "caps": {"message": 50, "payment": 30, "website": 30, "app": 25, "registry": 30, "call": 50}, "floor": 75, "labels": {"ACCOUNT_HANDLING": {"en": "Asks for your trading login, or offers to trade your account for you", "hi": "आपका ट्रेडिंग लॉगिन मांगता है, या आपके खाते से खुद ट्रेड करने की पेशकश करता है", "te": "మీ ట్రేడింగ్ లాగిన్ అడుగుతోంది, లేదా మీ అకౌంట్‌లో తామే ట్రేడ్ చేస్తామంటోంది"}, "GUARANTEED_RETURNS": {"en": "Promises guaranteed or risk-free returns; no real investment can promise this", "hi": "गारंटीड या बिना जोखिम वाले रिटर्न का वादा करता है; कोई असली निवेश ऐसा वादा नहीं कर सकता", "te": "గ్యారంటీ లేదా రిస్క్ లేని లాభాలు ఇస్తామంటోంది; నిజమైన ఏ పెట్టుబడీ ఇలా హామీ ఇవ్వలేదు"}, "RETURN_PROMISE": {"en": "Promises a fixed daily or weekly return", "hi": "रोज़ या हर हफ़्ते तय रिटर्न का वादा करता है", "te": "రోజుకు లేదా వారానికి ఖచ్చితమైన లాభం ఇస్తామంటోంది"}, "URGENCY": {"en": "Pushes you to pay or join quickly", "hi": "जल्दी पैसे देने या जुड़ने का दबाव डालता है", "te": "త్వరగా డబ్బు కట్టమని లేదా చేరమని ఒత్తిడి చేస్తోంది"}, "GROUP_INVITE": {"en": "Invites you to a WhatsApp or Telegram trading group (common in scams; not scored on its own)", "hi": "व्हाट्सऐप या टेलीग्राम ट्रेडिंग ग्रुप में बुलाता है (धोखाधड़ी में आम; अकेले इससे स्कोर नहीं बढ़ता)", "te": "వాట్సాప్ లేదా టెలిగ్రామ్ ట్రేడింగ్ గ్రూప్‌లో చేరమంటోంది (మోసాల్లో సాధారణం; దీని ఒక్కదానితో స్కోర్ పెరగదు)"}, "MODEL_HIGH": {"en": "Our language model rates the wording as very similar to known scam messages", "hi": "हमारा भाषा मॉडल इन शब्दों को ज्ञात धोखाधड़ी संदेशों जैसा मानता है", "te": "మా భాషా మోడల్ ఈ పదాలు తెలిసిన మోస మెసేజ్‌ల లాగే ఉన్నాయని అంచనా వేసింది"}, "NON_VALID_UPI_WITH_CLAIM": {"en": "Claims SEBI registration but asks for payment to a UPI ID that is not an @valid handle", "hi": "सेबी पंजीकरण का दावा करता है, पर ऐसे UPI ID पर पैसे मांगता है जो @valid हैंडल नहीं है", "te": "సెబీ రిజిస్ట్రేషన్ ఉందని చెబుతూ, @valid హ్యాండిల్ కాని UPI ID కి డబ్బు అడుగుతోంది"}, "VALID_HANDLE_FORMAT": {"en": "The UPI ID uses SEBI's @valid format; confirm it on SEBI Check, because the format alone is not proof", "hi": "यह UPI ID सेबी के @valid फ़ॉर्मेट में है; सेबी चेक पर पुष्टि करें, क्योंकि सिर्फ़ फ़ॉर्मेट सबूत नहीं है", "te": "ఈ UPI ID సెబీ @valid ఫార్మాట్‌లో ఉంది; ఫార్మాట్ ఒక్కటే రుజువు కాదు కాబట్టి సెబీ చెక్‌లో నిర్ధారించుకోండి"}, "NCRP_MATCH": {"en": "You found this UPI ID, number or account in the NCRP suspect search", "hi": "आपको यह UPI ID, नंबर या खाता NCRP संदिग्ध खोज में मिला", "te": "ఈ UPI ID, నంబర్ లేదా అకౌంట్ NCRP అనుమానితుల సెర్చ్‌లో మీకు కనిపించింది"}, "NCRP_NO_MATCH": {"en": "Not found in the NCRP suspect search; this proves nothing, because the list only holds reported cases", "hi": "NCRP संदिग्ध खोज में नहीं मिला; इससे कुछ साबित नहीं होता, क्योंकि सूची में सिर्फ़ शिकायत वाले मामले हैं", "te": "NCRP అనుమానితుల సెర్చ్‌లో కనిపించలేదు; దీనితో ఏమీ రుజువు కాదు, ఎందుకంటే ఫిర్యాదు చేసిన కేసులే ఆ జాబితాలో ఉంటాయి"}, "SEBI_CHECK_CONFIRMED": {"en": "You confirmed on SEBI Check that this payee belongs to the registered entity named", "hi": "आपने सेबी चेक पर पुष्टि की कि यह प्राप्तकर्ता बताई गई पंजीकृत संस्था का है", "te": "ఈ చెల్లింపుదారు పేర్కొన్న రిజిస్టర్డ్ సంస్థదేనని మీరు సెబీ చెక్‌లో నిర్ధారించారు"}, "SEBI_CHECK_NOT_FOUND": {"en": "SEBI Check did not confirm this payee as a registered intermediary", "hi": "सेबी चेक ने इस प्राप्तकर्ता को पंजीकृत मध्यस्थ के रूप में पुष्टि नहीं की", "te": "ఈ చెల్లింపుదారు రిజిస్టర్డ్ మధ్యవర్తి అని సెబీ చెక్ నిర్ధారించలేదు"}, "SEBI_CHECK_PENDING": {"en": "Not yet checked on SEBI Check", "hi": "अभी सेबी चेक पर जाँच नहीं हुई", "te": "ఇంకా సెబీ చెక్‌లో తనిఖీ చేయలేదు"}, "NCRP_PENDING": {"en": "Not yet checked in the NCRP suspect search", "hi": "अभी NCRP संदिग्ध खोज में जाँच नहीं हुई", "te": "ఇంకా NCRP అనుమానితుల సెర్చ్‌లో తనిఖీ చేయలేదు"}, "LOOKALIKE_DOMAIN": {"en": "The website address imitates {target}, but it is not that site", "hi": "वेबसाइट का पता {target} जैसा दिखता है, पर वह वही साइट नहीं है", "te": "వెబ్‌సైట్ అడ్రస్ {target} లాగా కనిపిస్తుంది, కానీ అది ఆ సైట్ కాదు"}, "NEW_DOMAIN": {"en": "The website was registered only {days} days ago", "hi": "वेबसाइट सिर्फ़ {days} दिन पहले रजिस्टर हुई", "te": "వెబ్‌సైట్ కేవలం {days} రోజుల క్రితం రిజిస్టర్ అయింది"}, "DOMAIN_AGE_UNKNOWN": {"en": "We could not find when the website was registered", "hi": "वेबसाइट कब रजिस्टर हुई, यह पता नहीं चल सका", "te": "వెబ్‌సైట్ ఎప్పుడు రిజిస్టర్ అయిందో తెలుసుకోలేకపోయాం"}, "NO_HTTPS": {"en": "The website does not use a secure (HTTPS) connection", "hi": "वेबसाइट सुरक्षित (HTTPS) कनेक्शन का उपयोग नहीं करती", "te": "వెబ్‌సైట్ సురక్షిత (HTTPS) కనెక్షన్ వాడటం లేదు"}, "CROSS_REDIRECT": {"en": "The website sends you on to a different domain", "hi": "वेबसाइट आपको किसी दूसरे डोमेन पर भेज देती है", "te": "వెబ్‌సైట్ మిమ్మల్ని వేరే డొమైన్‌కి పంపుతోంది"}, "GENUINE_DOMAIN": {"en": "The website is the genuine domain of {target}", "hi": "यह वेबसाइट {target} का असली डोमेन है", "te": "ఈ వెబ్‌సైట్ {target} అసలు డొమైన్"}, "PAGE_WARNING_SIGNS": {"en": "The website's own text shows {count} of the warning signs listed above (shown for context, not scored twice)", "hi": "वेबसाइट के अपने टेक्स्ट में ऊपर बताए गए {count} चेतावनी संकेत हैं (संदर्भ के लिए, दोबारा स्कोर नहीं किए गए)", "te": "వెబ్‌సైట్ సొంత టెక్స్ట్‌లో పైన చెప్పిన {count} హెచ్చరిక సంకేతాలు ఉన్నాయి (సందర్భం కోసం మాత్రమే, మళ్లీ స్కోర్ చేయలేదు)"}, "ORIGIN_INTERNATIONAL": {"en": "Calling from outside India: {country} ({cc}). The number does not tell us who is calling", "hi": "भारत के बाहर से कॉल: {country} ({cc})। नंबर से यह पता नहीं चलता कि कौन कॉल कर रहा है", "te": "భారత్ బయటి నుంచి కాల్: {country} ({cc}). నంబర్‌తో ఎవరు కాల్ చేస్తున్నారో తెలియదు"}, "ORIGIN_INDIAN_MOBILE": {"en": "Indian mobile number. Its city cannot be told from the number, because people keep their number when they move or change operator", "hi": "भारतीय मोबाइल नंबर। नंबर से शहर पता नहीं चलता, क्योंकि लोग शहर या ऑपरेटर बदलने पर भी वही नंबर रखते हैं", "te": "భారతీయ మొబైల్ నంబర్. నంబర్‌తో ఊరు తెలియదు, ఎందుకంటే ఊరు లేదా ఆపరేటర్ మారినా అదే నంబర్ ఉంచుకుంటారు"}, "ORIGIN_LANDLINE": {"en": "Indian landline from {region}", "hi": "{region} का भारतीय लैंडलाइन नंबर", "te": "{region} భారతీయ ల్యాండ్‌లైన్ నంబర్"}, "ORIGIN_1600": {"en": "1600 series: reserved for banks, regulated financial firms and government bodies for service calls", "hi": "1600 सीरीज़: बैंकों, विनियमित वित्तीय संस्थाओं और सरकारी विभागों की सर्विस कॉल के लिए आरक्षित", "te": "1600 సిరీస్: బ్యాంకులు, నియంత్రిత ఆర్థిక సంస్థలు, ప్రభుత్వ విభాగాల సర్వీస్ కాల్స్ కోసం కేటాయించింది"}, "ORIGIN_TOLL_FREE": {"en": "Indian toll-free (1800) number", "hi": "भारतीय टोल-फ़्री (1800) नंबर", "te": "భారతీయ టోల్-ఫ్రీ (1800) నంబర్"}, "ORIGIN_OTHER": {"en": "Indian number in an unusual format", "hi": "असामान्य फ़ॉर्मेट वाला भारतीय नंबर", "te": "అసాధారణ ఫార్మాట్‌లో ఉన్న భారతీయ నంబర్"}, "ORIGIN_INVALID": {"en": "This does not look like a complete phone number", "hi": "यह पूरा फ़ोन नंबर नहीं लगता", "te": "ఇది పూర్తి ఫోన్ నంబర్‌లా లేదు"}, "NAME_NOT_LOOKED_UP": {"en": "InvestGuard does not look up who owns a number. From 1 November 2026, phones on 4G and 5G networks show the caller's KYC-registered name (CNAP); type it in if your phone showed one", "hi": "InvestGuard यह नहीं खोजता कि नंबर किसका है। 1 नवंबर 2026 से 4G और 5G फ़ोन पर कॉल करने वाले का KYC वाला नाम (CNAP) दिखता है; अगर दिखा हो तो उसे लिखें", "te": "నంబర్ ఎవరిదో InvestGuard వెతకదు. 1 నవంబర్ 2026 నుంచి 4G, 5G ఫోన్లలో కాల్ చేసేవారి KYC పేరు (CNAP) కనిపిస్తుంది; మీ ఫోన్‌లో కనిపిస్తే దాన్ని టైప్ చేయండి"}, "INTL_CLAIMS_INDIAN_ORG": {"en": "The caller claims to be from an Indian {claimed} but is calling from {country}", "hi": "कॉल करने वाला भारतीय {claimed} से होने का दावा करता है, पर {country} से कॉल कर रहा है", "te": "కాల్ చేసే వ్యక్తి భారతీయ {claimed} నుంచి అని చెబుతున్నారు, కానీ {country} నుంచి కాల్ చేస్తున్నారు"}, "BFSI_USES_1600": {"en": "The call comes from the 1600 series that regulated financial firms must use for service calls; still never share an OTP or PIN", "hi": "कॉल 1600 सीरीज़ से है, जिसे विनियमित वित्तीय संस्थाओं को सर्विस कॉल के लिए इस्तेमाल करना होता है; फिर भी OTP या PIN कभी न बताएं", "te": "నియంత్రిత ఆర్థిక సంస్థలు సర్వీస్ కాల్స్‌కి వాడాల్సిన 1600 సిరీస్ నుంచి ఈ కాల్ వచ్చింది; అయినా OTP లేదా PIN ఎప్పుడూ చెప్పకండి"}, "BFSI_NOT_1600": {"en": "The caller claims to be a bank or broker, but banks, mutual funds and stockbrokers must make service calls from 1600-series numbers", "hi": "कॉल करने वाला बैंक या ब्रोकर होने का दावा करता है, पर बैंक, म्यूचुअल फ़ंड और स्टॉकब्रोकर को सर्विस कॉल 1600 सीरीज़ के नंबर से करनी होती है", "te": "కాల్ చేసేవారు బ్యాంక్ లేదా బ్రోకర్ అని చెబుతున్నారు, కానీ బ్యాంకులు, మ్యూచువల్ ఫండ్లు, స్టాక్‌బ్రోకర్లు సర్వీస్ కాల్స్ 1600 సిరీస్ నంబర్ల నుంచే చేయాలి"}, "CNAP_PERSON_NAME": {"en": "Your phone showed the personal name \"{name}\", but the caller says they are from a {claimed}", "hi": "आपके फ़ोन पर व्यक्तिगत नाम \"{name}\" दिखा, पर कॉल करने वाला खुद को {claimed} से बताता है", "te": "మీ ఫోన్‌లో వ్యక్తిగత పేరు \"{name}\" కనిపించింది, కానీ కాల్ చేసేవారు తాము {claimed} నుంచి అని చెబుతున్నారు"}, "CNAP_SHOWN": {"en": "Your phone showed the name \"{name}\"", "hi": "आपके फ़ोन पर नाम \"{name}\" दिखा", "te": "మీ ఫోన్‌లో \"{name}\" అనే పేరు కనిపించింది"}, "OFFICIAL_CLAIM_VERIFY": {"en": "The caller claims to be police or a regulator: hang up and call the office yourself on the number from its official website", "hi": "कॉल करने वाला पुलिस या नियामक होने का दावा करता है: फ़ोन काटें और आधिकारिक वेबसाइट के नंबर पर खुद कॉल करें", "te": "కాల్ చేసేవారు పోలీస్ లేదా నియంత్రణ సంస్థ అని చెబుతున్నారు: ఫోన్ పెట్టేసి, అధికారిక వెబ్‌సైట్‌లోని నంబర్‌కి మీరే కాల్ చేయండి"}, "OTP_REQUEST": {"en": "Asks for an OTP, PIN or CVV; no genuine bank, broker or official ever asks for these", "hi": "OTP, PIN या CVV मांगता है; कोई असली बैंक, ब्रोकर या अधिकारी इन्हें कभी नहीं मांगता", "te": "OTP, PIN లేదా CVV అడుగుతోంది; నిజమైన బ్యాంక్, బ్రోకర్ లేదా అధికారి వీటిని ఎప్పుడూ అడగరు"}, "REMOTE_ACCESS": {"en": "Asks you to install a screen-sharing app such as AnyDesk or TeamViewer", "hi": "AnyDesk या TeamViewer जैसा स्क्रीन-शेयरिंग ऐप इंस्टॉल करने को कहता है", "te": "AnyDesk లేదా TeamViewer లాంటి స్క్రీన్-షేరింగ్ యాప్ ఇన్‌స్టాల్ చేయమంటోంది"}, "DIGITAL_ARREST": {"en": "Threatens arrest or a case (CBI, customs, parcel, money laundering) or asks you to keep it secret: a typical \"digital arrest\" scam", "hi": "गिरफ्तारी या केस (CBI, कस्टम, पार्सल, मनी लॉन्ड्रिंग) की धमकी देता है या बात गुप्त रखने को कहता है: आम \"डिजिटल अरेस्ट\" धोखाधड़ी", "te": "అరెస్ట్ లేదా కేసు (CBI, కస్టమ్స్, పార్సిల్, మనీ లాండరింగ్) అని బెదిరిస్తోంది లేదా రహస్యంగా ఉంచమంటోంది: సాధారణ \"డిజిటల్ అరెస్ట్\" మోసం"}, "ACCOUNT_BLOCK": {"en": "Says your account, KYC or SIM will be blocked unless you act now", "hi": "कहता है कि तुरंत कुछ न करने पर आपका खाता, KYC या SIM बंद हो जाएगा", "te": "వెంటనే చేయకపోతే మీ అకౌంట్, KYC లేదా SIM బ్లాక్ అవుతుందని చెబుతోంది"}, "KNOWN_CONTACT_MISMATCH": {"en": "The caller says they are someone you know, but this is not the number you saved for them. A \"new number\" story is a common trick", "hi": "कॉल करने वाला खुद को आपका जानकार बताता है, पर यह वह नंबर नहीं है जो आपने उनके लिए सेव किया है। \"नया नंबर\" वाली कहानी एक आम चाल है", "te": "కాల్ చేసేవారు మీకు తెలిసినవారని చెబుతున్నారు, కానీ మీరు వాళ్ల కోసం సేవ్ చేసిన నంబర్ ఇది కాదు. \"కొత్త నంబర్\" కథ సాధారణ మోసపు ఎత్తుగడ"}, "KNOWN_CONTACT_MATCH": {"en": "The number matches the one you saved. Voices can be faked, so confirm any money request by calling them back yourself", "hi": "नंबर आपके सेव किए नंबर से मिलता है। आवाज़ नकली हो सकती है, इसलिए पैसे की किसी भी माँग की पुष्टि खुद वापस कॉल करके करें", "te": "నంబర్ మీరు సేవ్ చేసినదానితో సరిపోతుంది. గొంతు నకిలీ కావచ్చు, కాబట్టి డబ్బు అడిగితే మీరే తిరిగి కాల్ చేసి నిర్ధారించుకోండి"}, "KNOWN_CALL_BACK": {"en": "Add the number you saved for this person to compare. Either way, call them back on that saved number before sending money", "hi": "तुलना के लिए इस व्यक्ति का सेव किया नंबर जोड़ें। हर हाल में, पैसे भेजने से पहले उसी सेव नंबर पर वापस कॉल करें", "te": "పోల్చడానికి ఈ వ్యక్తి కోసం మీరు సేవ్ చేసిన నంబర్ ఇవ్వండి. ఏదేమైనా, డబ్బు పంపే ముందు ఆ సేవ్ చేసిన నంబర్‌కే తిరిగి కాల్ చేయండి"}, "APK_LINK": {"en": "Asks you to install an app from a link instead of the official app store", "hi": "आधिकारिक ऐप स्टोर के बजाय लिंक से ऐप इंस्टॉल करने को कहता है", "te": "అధికారిక యాప్ స్టోర్ నుంచి కాకుండా లింక్ ద్వారా యాప్ ఇన్‌స్టాల్ చేయమంటోంది"}, "APP_IMPERSONATION": {"en": "The app's name uses the brand {brand}, but its publisher is not that company", "hi": "ऐप के नाम में {brand} ब्रांड है, पर उसका प्रकाशक वह कंपनी नहीं है", "te": "యాప్ పేరులో {brand} బ్రాండ్ ఉంది, కానీ దాని పబ్లిషర్ ఆ కంపెనీ కాదు"}, "APP_BRAND_UNVERIFIED": {"en": "The app's name uses the brand {brand}; check in the official store that the publisher is the real company", "hi": "ऐप के नाम में {brand} ब्रांड है; आधिकारिक स्टोर में देखें कि प्रकाशक असली कंपनी ही है", "te": "యాప్ పేరులో {brand} బ్రాండ్ ఉంది; అధికారిక స్టోర్‌లో పబ్లిషర్ అసలు కంపెనీయేనా చూడండి"}, "OFFICIAL_RBI_ALERT": {"en": "Matches {name} on the RBI Alert List of unauthorised forex trading platforms (list dated {as_of})", "hi": "आरबीआई की अनधिकृत फ़ॉरेक्स ट्रेडिंग प्लेटफ़ॉर्म अलर्ट सूची में {name} से मेल खाता है (सूची की तारीख {as_of})", "te": "RBI అనధికార ఫారెక్స్ ట్రేడింగ్ ప్లాట్‌ఫారమ్‌ల అలర్ట్ జాబితాలోని {name} తో సరిపోతోంది (జాబితా తేదీ {as_of})"}, "OFFICIAL_NSE_CAUTION": {"en": "Matches {name} in an NSE investor caution notice (list dated {as_of})", "hi": "एनएसई की निवेशक चेतावनी सूचना में {name} से मेल खाता है (सूची की तारीख {as_of})", "te": "NSE పెట్టుబడిదారుల హెచ్చరిక నోటీసులోని {name} తో సరిపోతోంది (జాబితా తేదీ {as_of})"}, "SAFE_BROWSING_HIT": {"en": "Google Safe Browsing lists this website as possibly unsafe ({threat})", "hi": "गूगल सेफ़ ब्राउज़िंग इस वेबसाइट को संभवतः असुरक्षित बताता है ({threat})", "te": "గూగుల్ సేఫ్ బ్రౌజింగ్ ఈ వెబ్‌సైట్ అసురక్షితం కావచ్చని చూపుతోంది ({threat})"}, "SEBI_REGISTERED_MATCH": {"en": "{name} appears in SEBI's list of registered {kind} (list dated {as_of}); check the payee matches this entity", "hi": "{name} सेबी की पंजीकृत {kind} सूची में है (सूची की तारीख {as_of}); देखें कि प्राप्तकर्ता यही संस्था है", "te": "{name} సెబీ రిజిస్టర్డ్ {kind} జాబితాలో ఉంది (జాబితా తేదీ {as_of}); చెల్లింపుదారు ఈ సంస్థేనా చూడండి"}, "SEBI_LIST_NOT_LOADED": {"en": "SEBI's registered list has not been loaded yet, so registration could not be checked here; use SEBI's own search", "hi": "सेबी की पंजीकृत सूची अभी लोड नहीं हुई है, इसलिए यहाँ पंजीकरण नहीं जाँचा जा सका; सेबी की अपनी खोज का उपयोग करें", "te": "సెబీ రిజిస్టర్డ్ జాబితా ఇంకా లోడ్ కాలేదు, కాబట్టి ఇక్కడ రిజిస్ట్రేషన్ తనిఖీ చేయలేకపోయాం; సెబీ సొంత సెర్చ్ వాడండి"}, "SEBI_NOT_FOUND": {"en": "{name} was not found in SEBI's registered lists (list dated {as_of})", "hi": "{name} सेबी की पंजीकृत सूचियों में नहीं मिला (सूची की तारीख {as_of})", "te": "{name} సెబీ రిజిస్టర్డ్ జాబితాల్లో కనిపించలేదు (జాబితా తేదీ {as_of})"}}, "summary": {"low": {"en": "We found few warning signs. That is not a guarantee of safety.", "hi": "हमें कम चेतावनी संकेत मिले। यह सुरक्षा की गारंटी नहीं है।", "te": "మాకు కొన్ని హెచ్చరిక సంకేతాలు మాత్రమే కనిపించాయి. ఇది సురక్షితమని హామీ కాదు."}, "caution": {"en": "Some warning signs. Verify everything below before you pay.", "hi": "कुछ चेतावनी संकेत हैं। पैसे देने से पहले नीचे दी गई हर बात जाँचें।", "te": "కొన్ని హెచ్చరిక సంకేతాలు ఉన్నాయి. డబ్బు కట్టే ముందు కింద ఉన్న ప్రతిదీ నిర్ధారించుకోండి."}, "high": {"en": "High risk: several strong warning signs. Do not pay until every item below is verified.", "hi": "उच्च जोखिम: कई गंभीर चेतावनी संकेत। नीचे दी गई हर बात की पुष्टि होने तक पैसे न दें।", "te": "అధిక ప్రమాదం: చాలా బలమైన హెచ్చరిక సంకేతాలు. కింద ఉన్న ప్రతి విషయం నిర్ధారణ అయ్యే వరకు డబ్బు కట్టకండి."}, "very_high": {"en": "Very high risk. Do not pay. If you have already paid, call 1930 now.", "hi": "बहुत उच्च जोखिम। पैसे न दें। अगर पहले ही दे चुके हैं, तो अभी 1930 पर कॉल करें।", "te": "చాలా అధిక ప్రమాదం. డబ్బు కట్టకండి. ఇప్పటికే కట్టి ఉంటే, వెంటనే 1930 కి కాల్ చేయండి."}}, "nextSteps": {"CALL_1930": {"en": "If you have already paid, call 1930 or report at cybercrime.gov.in immediately", "hi": "अगर पैसे दे चुके हैं, तो तुरंत 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें", "te": "ఇప్పటికే డబ్బు కట్టి ఉంటే, వెంటనే 1930 కి కాల్ చేయండి లేదా cybercrime.gov.in లో ఫిర్యాదు చేయండి"}, "DO_SEBI_CHECK": {"en": "Check the UPI ID or bank account on SEBI Check before paying", "hi": "पैसे देने से पहले UPI ID या बैंक खाते को सेबी चेक पर जाँचें", "te": "డబ్బు కట్టే ముందు UPI ID లేదా బ్యాంక్ అకౌంట్‌ను సెబీ చెక్‌లో తనిఖీ చేయండి"}, "DO_NCRP_CHECK": {"en": "Search the UPI ID or phone number in the NCRP suspect search", "hi": "UPI ID या फ़ोन नंबर को NCRP संदिग्ध खोज में खोजें", "te": "UPI ID లేదా ఫోన్ నంబర్‌ను NCRP అనుమానితుల సెర్చ్‌లో వెతకండి"}, "REPORT_CHAKSHU": {"en": "Report the message on Sanchar Saathi (Chakshu) so others are protected", "hi": "दूसरों की सुरक्षा के लिए संदेश को संचार साथी (चक्षु) पर रिपोर्ट करें", "te": "ఇతరుల రక్షణ కోసం ఈ మెసేజ్‌ను సంచార్ సాథీ (చక్షు) లో రిపోర్ట్ చేయండి"}, "NEVER_SHARE_OTP": {"en": "Never share an OTP, PIN or CVV, and never install a screen-sharing app because a caller asked", "hi": "OTP, PIN या CVV कभी न बताएं, और किसी कॉल करने वाले के कहने पर स्क्रीन-शेयरिंग ऐप कभी इंस्टॉल न करें", "te": "OTP, PIN లేదా CVV ఎప్పుడూ చెప్పకండి, కాల్ చేసినవారు అడిగారని స్క్రీన్-షేరింగ్ యాప్ ఎప్పుడూ ఇన్‌స్టాల్ చేయకండి"}, "CALL_KNOWN_BACK": {"en": "Hang up and call the person back on the number you saved for them, or ask something only they would know", "hi": "फ़ोन काटें और उस व्यक्ति को उनके सेव किए नंबर पर वापस कॉल करें, या कुछ ऐसा पूछें जो सिर्फ़ वही जानते हों", "te": "ఫోన్ పెట్టేసి, ఆ వ్యక్తికి మీరు సేవ్ చేసిన నంబర్‌కే తిరిగి కాల్ చేయండి, లేదా వాళ్లకు మాత్రమే తెలిసినది ఏదైనా అడగండి"}, "HANG_UP_CALL_BACK": {"en": "Hang up, then call the organisation yourself on the number from its official website", "hi": "फ़ोन काटें, फिर संस्था की आधिकारिक वेबसाइट पर दिए नंबर पर खुद कॉल करें", "te": "ఫోన్ పెట్టేసి, ఆ సంస్థ అధికారిక వెబ్‌సైట్‌లోని నంబర్‌కి మీరే కాల్ చేయండి"}, "NEVER_SHARE_LOGIN": {"en": "Never share your trading login, password or OTP with anyone", "hi": "अपना ट्रेडिंग लॉगिन, पासवर्ड या OTP कभी किसी से साझा न करें", "te": "మీ ట్రేడింగ్ లాగిన్, పాస్‌వర్డ్ లేదా OTP ఎవరికీ ఎప్పుడూ ఇవ్వకండి"}}, "disclaimer": {"en": "This score is an informational assessment based on the checks listed. It is not a guarantee of safety or financial advice.", "hi": "यह स्कोर ऊपर दी गई जाँचों पर आधारित जानकारी भर है। यह सुरक्षा की गारंटी या वित्तीय सलाह नहीं है।", "te": "ఈ స్కోర్ పైన ఉన్న చెక్‌ల ఆధారంగా ఇచ్చిన సమాచారం మాత్రమే. ఇది సురక్షితమని హామీ కాదు, ఆర్థిక సలహా కూడా కాదు."}, "genuineDomains": ["sebi.gov.in", "rbi.org.in", "nseindia.com", "bseindia.com", "cybercrime.gov.in", "sancharsaathi.gov.in", "zerodha.com", "groww.in", "upstox.com", "angelone.in", "icicidirect.com", "hdfcsec.com", "kotaksecurities.com", "5paisa.com", "paytmmoney.com", "dhan.co", "motilaloswal.com", "sharekhan.com", "sbisecurities.in", "amfiindia.com", "mfcentral.com", "camsonline.com", "kfintech.com"], "brands": ["sebi", "nse", "bse", "zerodha", "kite", "groww", "upstox", "angel one", "angelone", "icici direct", "hdfc securities", "kotak securities", "5paisa", "paytm money", "dhan", "motilal oswal", "sharekhan", "sbi securities"], "regulatorTokens": {"sebi": "sebi.gov.in", "rbi": "rbi.org.in", "nse": "nseindia.com", "bse": "bseindia.com", "nseindia": "nseindia.com", "bseindia": "bseindia.com"}, "secondLevel": ["ac.in", "co.in", "co.uk", "firm.in", "gen.in", "gov.in", "ind.in", "net.in", "org.in"], "homoglyphs": {"0": "o", "1": "l", "3": "e", "5": "s", "7": "t", "@": "a", "$": "s", "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y", "і": "i", "ј": "j", "ο": "o", "α": "a", "ν": "v", "τ": "t", "ι": "i"}, "lists": {"rbi": [{"name": "Starnet FX", "website": "starnetfx.com", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}, {"name": "CapPlace", "website": "capplace.com", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}, {"name": "Mirrox", "website": "mirrox.com", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}, {"name": "Fusion Markets", "website": "fusionmarkets.com", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}, {"name": "Trive", "website": "", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}, {"name": "NXG Markets", "website": "nxgmarkets.com", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}, {"name": "Nord FX", "website": "nordfx.com", "as_of": "2025-11-19", "source": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=61646"}], "nse": [{"name": "Nifty Banknifty Calls", "website": "", "phone": "", "as_of": "2026-11-12", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "GX TRADER MADHAV", "website": "", "phone": "", "as_of": "2026-12-03", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "RISE WITH RADHIKA", "website": "", "phone": "", "as_of": "2026-12-03", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "NSE Stock PRO (Profit Everyday)", "website": "", "phone": "", "as_of": "2026-10-12", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "Garg Traders", "website": "", "phone": "", "as_of": "2026-10-14", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "Trade Titan", "website": "", "phone": "", "as_of": "2026-10-14", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "King of Nifty", "website": "", "phone": "", "as_of": "2026-10-14", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "Everyday Trading", "website": "", "phone": "", "as_of": "2026-10-14", "source": "https://www.nseindia.com/static/invest/advisory-for-investors"}, {"name": "lootdealsoffersbest", "website": "t.me/lootdealsoffersbest", "phone": "", "as_of": "2026-06-24", "source": "https://nsearchives.nseindia.com//web/pressrelease/2026-06/PR_cc_24062026_20260624124933.pdf"}, {"name": "bankniftycalls", "website": "bankniftycalls.vercel.app", "phone": "", "as_of": "2026-06-24", "source": "https://nsearchives.nseindia.com//web/pressrelease/2026-06/PR_cc_24062026_20260624124933.pdf"}, {"name": "dabbatradingmx", "website": "t.me/dabbatradingmx", "phone": "", "as_of": "2026-06-29", "source": "https://nsearchives.nseindia.com/web/pressrelease/2026-06/PR_cc_29062026_1_20260629145556.pdf"}, {"name": "thenkblife", "website": "thenkblife.life", "phone": "", "as_of": "2026-06-29", "source": "https://nsearchives.nseindia.com/web/pressrelease/2026-06/PR_cc_29062026_1_20260629145556.pdf"}, {"name": "Tanvi Kamble", "website": "", "phone": "7080007189", "as_of": "2026-06-11", "source": "https://nsearchives.nseindia.com/web/pressrelease/2026-06/PR_cc_11062026_20260611105641.pdf"}, {"name": "Jeewan", "website": "", "phone": "9945731932", "as_of": "2026-08-12", "source": "https://nsearchives.nseindia.com//web/pressrelease/2026-08/PR_cc_12082026_0_20260812111815.pdf"}, {"name": "Nitin Kumar (DEMAT ACCOUNT HANDLING SERVICE)", "website": "", "phone": "7052850220", "as_of": "2026-09-04", "source": "https://www.moneylife.in/article/nse-warns-investors-against-8-entities-offering-assured-returns-dabba-trading-and-accounthandling-services/81631.html"}, {"name": "Amol", "website": "", "phone": "7972088527", "as_of": "2026-12-11", "source": "https://www.moneylife.in/article/nse-warns-about-8-individuals-offering-stock-market-tips-assured-returns-and-account-handling-services/82425.html"}, {"name": "Unidentified operator (two numbers)", "website": "", "phone": "9828755289", "as_of": "2026-11-23", "source": "https://www.moneylife.in/article/nse-warns-investors-against-telegram-trading-channels-dabba-trading-platforms-offering-illegal-market-tips/82294.html"}, {"name": "Unidentified operator (two numbers) ", "website": "", "phone": "9414355289", "as_of": "2026-11-23", "source": "https://www.moneylife.in/article/nse-warns-investors-against-telegram-trading-channels-dabba-trading-platforms-offering-illegal-market-tips/82294.html"}]}};
+// InvestGuard browser engine: a line-by-line port of the Python AI service core
+// (extract.py, rules.py, upi.py, lookalike.py, lists.py, risk.py, analyzer.py).
+// It reads the same rules, texts and lists, exported by build_config.py.
+(function (root) {
+  function makeEngine(C) {
+    const LANGS = ["en", "hi", "te"];
+    const EMAIL = new Set(["gmail", "yahoo", "outlook", "hotmail", "rediffmail", "icloud", "proton"]);
+    const UPI_RE = /\b([a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255})@([a-zA-Z][a-zA-Z0-9]{1,63})\b(?!\.[a-zA-Z])/g;
+    const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|in|net|org|io|co|app|xyz|top|online|site|info|live|life|world|vip|club|pro|biz|me|cc)(?:\/[^\s<>"']*)?)/gi;
+    const PHONE_RE = /(?<!\d)(?:\+91[\s-]?|0)?([6-9]\d{4}[\s-]?\d{5})(?!\d)/g;
+    const SEBI_REG_RE = /\b(IN[AHZP])\s?-?\s?(\d{9})\b/gi;
+    const SEBI_PREFIX = { INA: "investment_adviser", INH: "research_analyst", INZ: "stock_broker", INP: "portfolio_manager" };
+    const APK_RE = /\.apk\b|download\s+(?:the\s+)?apk|apk\s+download/gi;
+    const APP_HINT_RE = /(?:download|install|use)\s+(?:our\s+|the\s+)?(?:app\s+)?["']?([A-Z][A-Za-z0-9 ]{2,30}?)["']?\s+(?:app|application)\b/g;
+    const SEBI_CLAIM_RE = /sebi\s*(?:-|\s)?(?:registered|regd|approved|certified|authori[sz]ed|licensed)|सेबी\s*(?:पंजीकृत|रजिस्टर्ड|मान्यता)|సెబీ\s*(?:రిజిస్టర్డ్|నమోదిత|ఆమోదం)/gi;
+    const VALID_HANDLE = /^([a-zA-Z0-9.\-_]+)\.([a-z]{2,4})@valid([a-z]{2,20})$/i;
+    const UPI_FORMAT = /^[a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
+    const RULES = C.rules.map((r) => ({ ...r, res: r.patterns.map((p) => new RegExp(p, "i")) }));
+    const CALL_RULES = C.callRules.map((r) => ({ ...r, res: r.patterns.map((p) => new RegExp(p, "i")) }));
+    const ORG_WORDS = new RegExp(C.orgWords, "i");
+    const looksLikePerson = (n) => !!(n || "").trim() && !ORG_WORDS.test(n);
+    function analyzeNumber(raw) {
+      const P = C.phone;
+      const m = (raw || "").match(/^\s*(?:\+91[\s-]?|0)(\d{2,4})[\s-]/);
+      if (m && P.std_codes[m[1]]) return { kind: "indian_landline", country: "India", country_code: "+91", region: P.std_codes[m[1]], national: (raw.replace(/\D/g, "")).slice(-10) };
+      let s = (raw || "").replace(/[^\d+]/g, "");
+      if (!s || s.replace(/\D/g, "").length < 3) return { kind: "invalid", country: null, region: null };
+      const intl = s.startsWith("+") || s.startsWith("00");
+      s = s.replace(/^\+/, ""); if (s.startsWith("00")) s = s.slice(2);
+      if (!intl) {
+        if (s.startsWith("0")) s = "91" + s.slice(1);
+        else if (s.length === 10 && "6789".includes(s[0])) s = "91" + s;
+        else if (s.startsWith("1600") || s.startsWith("1800")) s = "91" + s;
+        else if (!(s.length === 12 && s.startsWith("91"))) s = "91" + s;
+      }
+      let cc = null;
+      for (const size of [3, 2, 1]) if (P.countries[s.slice(0, size)]) { cc = s.slice(0, size); break; }
+      if (!cc) return { kind: "international", country: "Unknown country", region: null };
+      const nat = s.slice(cc.length);
+      if (cc !== "91") return { kind: "international", country: P.countries[cc], country_code: "+" + cc, region: null };
+      if (nat.startsWith("1600")) return { kind: "bfsi_service", country: "India", country_code: "+91", region: null };
+      if (nat.startsWith("1800")) return { kind: "toll_free", country: "India", country_code: "+91", region: null };
+      if (nat.length === 10 && "6789".includes(nat[0])) return { kind: "indian_mobile", country: "India", country_code: "+91", region: null };
+      for (const size of [4, 3, 2]) if (P.std_codes[nat.slice(0, size)]) return { kind: "indian_landline", country: "India", country_code: "+91", region: P.std_codes[nat.slice(0, size)] };
+      return { kind: "indian_other", country: "India", country_code: "+91", region: null };
+    }
+
+    const all = (re, text) => Array.from(text.matchAll(re));
+    const dedupe = (arr) => { const s = new Set(); return arr.filter((x) => { const k = x.text.toLowerCase(); if (s.has(k)) return false; s.add(k); return true; }); };
+    const span = (m, g = 0) => ({ text: m[g], start: m.index + (g ? m[0].indexOf(m[g]) : 0), end: m.index + (g ? m[0].indexOf(m[g]) : 0) + m[g].length });
+
+    function normaliseUrl(raw) { raw = raw.trim().replace(/[.,);\]]+$/, ""); return /^https?:\/\//i.test(raw) ? raw : "http://" + raw; }
+    function domainOf(url) { try { return new URL(normaliseUrl(url)).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; } }
+
+    function extract(text) {
+      const e = { upi_ids: [], urls: [], phones: [], sebi_reg_nos: [], apk_links: [], app_names: [], sebi_claims: [] };
+      if (!text) return e;
+      for (const m of all(UPI_RE, text)) if (!EMAIL.has(m[2].toLowerCase())) e.upi_ids.push(span(m));
+      const upiSpans = e.upi_ids.map((s) => [s.start, s.end]);
+      for (const m of all(URL_RE, text)) {
+        if (upiSpans.some(([a, b]) => a <= m.index && m.index < b)) continue;
+        e.urls.push({ text: m[0].replace(/[.,);\]]+$/, ""), start: m.index, end: m.index + m[0].length });
+      }
+      for (const m of all(PHONE_RE, text)) e.phones.push({ text: m[0].trim(), start: m.index, end: m.index + m[0].length });
+      for (const m of all(SEBI_REG_RE, text)) { const p = m[1].toUpperCase(); e.sebi_reg_nos.push({ text: m[0], reg_no: p + m[2], type: SEBI_PREFIX[p], start: m.index, end: m.index + m[0].length }); }
+      for (const m of all(APK_RE, text)) e.apk_links.push(span(m));
+      for (const u of e.urls) if (u.text.toLowerCase().split("?")[0].endsWith(".apk")) e.apk_links.push(u);
+      for (const m of all(APP_HINT_RE, text)) e.app_names.push({ ...span(m, 1), text: m[1].trim() });
+      for (const m of all(SEBI_CLAIM_RE, text)) e.sebi_claims.push(span(m));
+      for (const k of ["upi_ids", "urls", "phones", "apk_links", "app_names"]) e[k] = dedupe(e[k]);
+      return e;
+    }
+
+    function runRules(text, rules = RULES) {
+      const hits = [];
+      if (!text) return hits;
+      for (const r of rules) {
+        let best = null;
+        for (const re of r.res) { const m = re.exec(text); if (m && (!best || m.index < best.index)) best = m; }
+        if (best) hits.push({ code: r.code, weight: r.weight, text: best[0], start: best.index, end: best.index + best[0].length });
+      }
+      return hits;
+    }
+
+    function detectScript(t) {
+      let te = 0, hi = 0;
+      for (const ch of t) { const c = ch.codePointAt(0); if (c >= 0xc00 && c <= 0xc7f) te++; else if (c >= 0x900 && c <= 0x97f) hi++; }
+      return te === 0 && hi === 0 ? "en" : te >= hi ? "te" : "hi";
+    }
+
+    function checkUpi(upi) {
+      upi = (upi || "").trim();
+      if (!UPI_FORMAT.test(upi)) return { upi_id: upi, format_valid: false, is_valid_handle: false };
+      const m = upi.match(VALID_HANDLE);
+      return m ? { upi_id: upi, format_valid: true, is_valid_handle: true, category: { brk: "stock broker", mf: "mutual fund" }[m[2].toLowerCase()] || "category not recognised", bank: m[3].toLowerCase() }
+               : { upi_id: upi, format_valid: true, is_valid_handle: false };
+    }
+
+    // --- lookalikes
+    const skeleton = (s) => Array.from(s.toLowerCase()).map((ch) => C.homoglyphs[ch] ?? ch).join("").replaceAll("rn", "m").replaceAll("vv", "w").replace(/[-_ ]/g, "");
+    function registrable(domain) {
+      const p = domain.toLowerCase().replace(/^\.+|\.+$/g, "").split(".");
+      if (p.length >= 3 && C.secondLevel.includes(p.slice(-2).join("."))) return [p.at(-3), p.slice(-3).join(".")];
+      if (p.length >= 2) return [p.at(-2), p.slice(-2).join(".")];
+      return [domain, domain];
+    }
+    function lev(a, b) {
+      if (a === b) return 0;
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const cur = [i];
+        for (let j = 1; j <= b.length; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] !== b[j - 1])));
+        prev = cur;
+      }
+      return prev.at(-1);
+    }
+    function checkDomain(domain) {
+      try { if (domain.includes("xn--")) domain = new URL("http://" + domain).hostname; } catch {}
+      domain = domain.toLowerCase().replace(/^www\./, "");
+      const [label, reg] = registrable(domain);
+      for (const g of C.genuineDomains) if (reg === g || domain.endsWith("." + g)) return { domain, is_genuine: true };
+      const tokens = new Set(label.toLowerCase().split(/[-_.]/));
+      for (const [t, d] of Object.entries(C.regulatorTokens)) if (tokens.has(t)) return { domain, is_genuine: false, lookalike_of: d, reason: "uses a regulator's name in another domain" };
+      const sk = skeleton(label);
+      for (const g of C.genuineDomains) {
+        const [gl] = registrable(g), gs = skeleton(gl);
+        if (gl.length < 4) continue;
+        if (sk === gs) return { domain, is_genuine: false, lookalike_of: g, reason: "swaps look-alike characters" };
+        const maxEdits = gl.length >= 8 ? 2 : 1;
+        if (gl.length >= 5 && lev(sk, gs) <= maxEdits) return { domain, is_genuine: false, lookalike_of: g, reason: "differs by one or two letters" };
+        if (gl.length >= 5 && sk.includes(gs)) return { domain, is_genuine: false, lookalike_of: g, reason: "adds words to a real brand name" };
+      }
+      return { domain, is_genuine: false };
+    }
+    function brandIn(text) {
+      const sk = skeleton(text);
+      const words = new Set((Array.from(text.toLowerCase()).map((ch) => C.homoglyphs[ch] ?? ch).join("").match(/[a-z0-9]+/g)) || []);
+      for (const b of [...C.brands].sort((x, y) => y.length - x.length)) {
+        if (b.length <= 3) { if (words.has(b)) return b; } else if (sk.includes(skeleton(b))) return b;
+      }
+      return null;
+    }
+
+    // --- lists
+    const STOP = new Set(["pvt", "ltd", "private", "limited", "the", "llp", "india", "co", "company"]);
+    const normName = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w)).join(" ");
+    const normSite = (s) => s.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+    function ratio(a, b) { // difflib-like similarity: 2*LCS-ish via edit distance fallback
+      if (!a.length && !b.length) return 1;
+      return 1 - lev(a, b) / Math.max(a.length, b.length);
+    }
+    const last10 = (s) => { const d = (s || "").replace(/\D/g, ""); return d.length >= 10 ? d.slice(-10) : ""; };
+    function matchList(names, sites, source, phones = []) {
+      const out = [], seen = new Set(), tels = new Set(phones.map(last10).filter(Boolean));
+      const nn = names.map(normName).filter(Boolean), ns = sites.filter(Boolean).map(normSite);
+      for (const row of C.lists[source] || []) {
+        if (seen.has(row.name)) continue;
+        const site = normSite(row.website || "");
+        let hit = null;
+        const tel = last10(row.phone || "");
+        if (tel && tels.has(tel)) hit = "phone";
+        else if (site && ns.some((s) => s === site || s.startsWith(site + "/") || s.endsWith("." + site))) hit = "website";
+        else { const rn = normName(row.name); for (const n of nn) if (ratio(n, rn) >= 0.88 || (rn.length >= 6 && n.includes(rn))) { hit = "name"; break; } }
+        if (hit) { seen.add(row.name); out.push({ name: row.name, match_type: hit, as_of: row.as_of, source: row.source }); }
+      }
+      return out;
+    }
+
+    // --- risk engine
+    const BANDS = [[75, "very_high"], [50, "high"], [25, "caution"], [0, "low"]];
+    const categoryFor = (s) => BANDS.find(([t]) => s >= t)[1];
+    function score(items, applicable, completed) {
+      const totals = {};
+      for (const it of items) if (it.kind === "warning" || it.kind === "positive") totals[it.module] = (totals[it.module] || 0) + it.weight;
+      const capped = {};
+      for (const [m, v] of Object.entries(totals)) capped[m] = Math.max(0, Math.min(C.caps[m] ?? 30, v));
+      const sub = Object.values(capped).reduce((a, b) => a + b, 0);
+      const official = items.filter((i) => i.kind === "official_match");
+      const floor = official.length ? C.floor : 0;
+      const final = Math.min(100, Math.max(floor, sub));
+      const done = [...completed].filter((c) => applicable.has(c));
+      const conf = applicable.size ? Math.round((done.length / applicable.size) * 100) / 100 : 0;
+      return { score: final, category: categoryFor(final), module_totals: capped, floor, floor_reason: official[0]?.code || null, confidence: conf,
+        confidence_label: conf >= 0.8 ? "high" : conf >= 0.5 ? "medium" : "low", checks_applicable: [...applicable].sort(), checks_completed: done.sort(), engine_version: C.engineVersion };
+    }
+
+    function label(code, lang, facts = {}) {
+      if (facts.claimed && C.claims[facts.claimed]) facts = { ...facts, claimed: C.claims[facts.claimed][lang] };
+      const t = (C.labels[code] || {})[lang] || (C.labels[code] || {}).en || code;
+      return t.replace(/\{(\w+)\}/g, (_, k) => (facts[k] ?? `{${k}}`));
+    }
+
+    const ev = (code, module, kind, weight = 0, extra = {}) => ({ code, module, kind, weight: ["context", "unknown", "official_match"].includes(kind) ? 0 : weight, facts: {}, ...extra });
+
+    function analyze(inp) {
+      const items = [], applicable = new Set(), completed = new Set();
+      const text = (inp.text || "").slice(0, 5000), ents = extract(text);
+      if (text.trim()) {
+        applicable.add("message"); completed.add("message");
+        for (const h of runRules(text)) items.push(ev(h.code, "message", h.weight ? "warning" : "context", h.weight, { span: { text: h.text, start: h.start, end: h.end } }));
+      }
+      const claims = ents.sebi_claims.length > 0 || ents.sebi_reg_nos.length > 0;
+      const upi = inp.upi_id || ents.upi_ids[0]?.text || null;
+      let upiRes = null;
+      if (upi) {
+        ["payment", "sebi_check", "ncrp"].forEach((c) => applicable.add(c));
+        upiRes = checkUpi(upi);
+        if (upiRes.format_valid) {
+          completed.add("payment");
+          if (upiRes.is_valid_handle) items.push(ev("VALID_HANDLE_FORMAT", "payment", "context", 0, { facts: { upi_id: upi } }));
+          else if (claims) items.push(ev("NON_VALID_UPI_WITH_CLAIM", "payment", "warning", 25, { facts: { upi_id: upi } }));
+        }
+      }
+      if (ents.phones.length) applicable.add("ncrp");
+      const chk = Object.fromEntries((inp.user_checks || []).map((c) => [c.portal, c]));
+      if (applicable.has("sebi_check")) {
+        const sc = chk.sebi_check;
+        if (sc?.result === "found") { completed.add("sebi_check"); items.push(ev("SEBI_CHECK_CONFIRMED", "payment", "positive", -20, { source: "SEBI Check (user-checked)", checked_at: sc.checked_at })); }
+        else if (sc?.result === "not_found") { completed.add("sebi_check"); const w = claims ? 20 : 0; items.push(ev("SEBI_CHECK_NOT_FOUND", "payment", w ? "warning" : "context", w, { source: "SEBI Check (user-checked)", checked_at: sc.checked_at })); }
+        else items.push(ev("SEBI_CHECK_PENDING", "payment", "unknown"));
+      }
+      if (applicable.has("ncrp")) {
+        const nc = chk.ncrp;
+        if (nc?.result === "found") { completed.add("ncrp"); items.push(ev("NCRP_MATCH", "payment", "warning", 20, { source: "NCRP suspect search (user-checked)", checked_at: nc.checked_at })); }
+        else if (nc?.result === "not_found") { completed.add("ncrp"); items.push(ev("NCRP_NO_MATCH", "payment", "context", 0, { source: "NCRP suspect search (user-checked)", checked_at: nc.checked_at })); }
+        else items.push(ev("NCRP_PENDING", "payment", "unknown"));
+      }
+      const url = inp.url || ents.urls[0]?.text || null;
+      const names = [inp.advisor_name, inp.app_name].filter(Boolean);
+      const sites = ents.urls.map((u) => u.text).concat(inp.url ? [inp.url] : []);
+      const regs = ents.sebi_reg_nos.map((r) => r.reg_no);
+      if (names.length || sites.length || regs.length) {
+        applicable.add("registry"); completed.add("registry");
+        for (const [src, code] of [["rbi", "OFFICIAL_RBI_ALERT"], ["nse", "OFFICIAL_NSE_CAUTION"]])
+          for (const m of matchList(names, sites, src)) items.push(ev(code, "registry", "official_match", 0, { facts: { name: m.name, as_of: m.as_of }, source: m.source }));
+        if (names.length || regs.length) { items.push(ev("SEBI_LIST_NOT_LOADED", "registry", "unknown")); completed.delete("registry"); }
+      }
+      if (url) {
+        applicable.add("website");
+        const look = checkDomain(domainOf(url));
+        if (look.is_genuine) items.push(ev("GENUINE_DOMAIN", "website", "context", 0, { facts: { target: look.domain } }));
+        else if (look.lookalike_of) items.push(ev("LOOKALIKE_DOMAIN", "website", "warning", 20, { facts: { target: look.lookalike_of, reason: look.reason } }));
+        if (/^http:\/\//i.test(url)) items.push(ev("NO_HTTPS", "website", "warning", 5));
+        items.push(ev("DOMAIN_AGE_UNKNOWN", "website", "unknown"));
+      }
+      const app = inp.app_name || ents.app_names[0]?.text || null;
+      if (app || ents.apk_links.length) {
+        applicable.add("app"); completed.add("app");
+        if (ents.apk_links.length) { const a = ents.apk_links[0]; items.push(ev("APK_LINK", "app", "warning", 15, { span: a })); }
+        if (app) {
+          const b = brandIn(app);
+          if (b && inp.app_publisher) { if (!brandIn(inp.app_publisher)) items.push(ev("APP_IMPERSONATION", "app", "warning", 20, { facts: { brand: b, publisher: inp.app_publisher } })); }
+          else if (b) items.push(ev("APP_BRAND_UNVERIFIED", "app", "context", 0, { facts: { brand: b } }));
+        }
+      }
+      let origin = null;
+      if (inp.phone_number || (inp.call_text || "").trim()) {
+        applicable.add("call"); completed.add("call");
+        const claimed = inp.claimed_identity || "unknown";
+        const ORIG = { international: "ORIGIN_INTERNATIONAL", indian_mobile: "ORIGIN_INDIAN_MOBILE", indian_landline: "ORIGIN_LANDLINE", bfsi_service: "ORIGIN_1600", toll_free: "ORIGIN_TOLL_FREE", indian_other: "ORIGIN_OTHER", invalid: "ORIGIN_INVALID" };
+        if (inp.phone_number) {
+          applicable.add("ncrp");
+          origin = analyzeNumber(inp.phone_number);
+          items.push(ev(ORIG[origin.kind], "call", "context", 0, { facts: { country: origin.country, cc: origin.country_code, region: origin.region } }));
+          items.push(ev("NAME_NOT_LOOKED_UP", "call", "context"));
+          if (origin.kind === "international" && ["bank", "regulator", "police", "broker"].includes(claimed)) items.push(ev("INTL_CLAIMS_INDIAN_ORG", "call", "warning", 20, { facts: { country: origin.country, claimed } }));
+          if (claimed === "bank" || claimed === "broker") {
+            if (origin.kind === "bfsi_service") items.push(ev("BFSI_USES_1600", "call", "context"));
+            else if (origin.kind !== "invalid") items.push(ev("BFSI_NOT_1600", "call", "warning", 15, { source: "TRAI Direction, 19 Nov 2025" }));
+          }
+          for (const m of matchList([], [], "nse", [inp.phone_number])) { items.push(ev("OFFICIAL_NSE_CAUTION", "registry", "official_match", 0, { facts: { name: m.name, as_of: m.as_of }, source: m.source })); applicable.add("registry"); completed.add("registry"); }
+        }
+        if (inp.cnap_name) {
+          if (["bank", "regulator", "police", "broker", "company"].includes(claimed) && looksLikePerson(inp.cnap_name)) items.push(ev("CNAP_PERSON_NAME", "call", "warning", 20, { facts: { name: inp.cnap_name, claimed } }));
+          else items.push(ev("CNAP_SHOWN", "call", "context", 0, { facts: { name: inp.cnap_name } }));
+        }
+        if (claimed === "police" || claimed === "regulator") items.push(ev("OFFICIAL_CLAIM_VERIFY", "call", "context"));
+        if (claimed === "known") {
+          const saved = last10(inp.saved_number || ""), now10 = last10(inp.phone_number || "");
+          if (saved && now10 && saved !== now10) items.push(ev("KNOWN_CONTACT_MISMATCH", "call", "warning", 30));
+          else if (saved && now10) items.push(ev("KNOWN_CONTACT_MATCH", "call", "context"));
+          else items.push(ev("KNOWN_CALL_BACK", "call", "context"));
+        }
+        for (const h of runRules(inp.call_text || "", CALL_RULES).concat(runRules(inp.call_text || ""))) items.push(ev(h.code, "call", h.weight ? "warning" : "context", h.weight, { span: { text: h.text, start: h.start, end: h.end, field: "call_text" } }));
+        if (applicable.has("ncrp") && !items.some((i) => i.code.startsWith("NCRP"))) {
+          const nc = chk.ncrp;
+          if (nc?.result === "found") { completed.add("ncrp"); items.push(ev("NCRP_MATCH", "payment", "warning", 20, { source: "NCRP suspect search (user-checked)", checked_at: nc.checked_at })); }
+          else if (nc?.result === "not_found") { completed.add("ncrp"); items.push(ev("NCRP_NO_MATCH", "payment", "context", 0, { source: "NCRP suspect search (user-checked)", checked_at: nc.checked_at })); }
+          else items.push(ev("NCRP_PENDING", "payment", "unknown"));
+        }
+      }
+      const r = score(items, applicable, completed);
+      const codes = new Set(items.map((i) => i.code)), steps = [];
+      if (r.category === "high" || r.category === "very_high") steps.push("CALL_1930");
+      if (codes.has("SEBI_CHECK_PENDING")) steps.push("DO_SEBI_CHECK");
+      if (codes.has("NCRP_PENDING")) steps.push("DO_NCRP_CHECK");
+      if (codes.has("ACCOUNT_HANDLING")) steps.push("NEVER_SHARE_LOGIN");
+      if (codes.has("OTP_REQUEST") || codes.has("REMOTE_ACCESS")) steps.push("NEVER_SHARE_OTP");
+      if (["BFSI_NOT_1600", "CNAP_PERSON_NAME", "INTL_CLAIMS_INDIAN_ORG", "OFFICIAL_CLAIM_VERIFY", "DIGITAL_ARREST"].some((c) => codes.has(c))) steps.push("HANG_UP_CALL_BACK");
+      if (["KNOWN_CONTACT_MISMATCH", "KNOWN_CONTACT_MATCH", "KNOWN_CALL_BACK"].some((c) => codes.has(c))) steps.push("CALL_KNOWN_BACK");
+      if (r.category !== "low") steps.push("REPORT_CHAKSHU");
+      return { ...r, detected_language: text ? detectScript(text) : null, entities: ents, upi: upiRes,
+        evidence: items.map((i) => ({ ...i, label: Object.fromEntries(LANGS.map((l) => [l, label(i.code, l, i.facts)])) })),
+        phone_origin: origin, summary: C.summary[r.category], next_steps: steps.map((s) => ({ code: s, text: C.nextSteps[s] })), disclaimer: C.disclaimer };
+    }
+    return { analyze, extract, runRules, checkUpi, checkDomain, brandIn, score, analyzeNumber };
+  }
+  if (typeof module !== "undefined") module.exports = makeEngine; else root.makeEngine = makeEngine;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+{
+const E = makeEngine(CONFIG);
+const T = {
+  en:{empty:"Your risk report will appear here.",cats:{low:"Lower detected risk",caution:"Caution",high:"High risk",very_high:"Very high risk"},conf:"Confidence",kinds:{warning:"Warning",official_match:"Official list",positive:"Checked",context:"Info",unknown:"Not checked"},guided_t:"Check it yourself on the official sites",guided_d:"These official tools have no public API, so InvestGuard opens them for you and records what you saw.",open_sebi:"Open SEBI Check",open_ncrp:"Open NCRP suspect search",found:"Found",notfound:"Not found",unsure:"Not sure",sebi_q:"Did SEBI Check confirm this payee?",ncrp_q:"Did the NCRP search find this UPI ID or number?",next:"What to do next",your_msg:"Your message, with warning signs marked",err:"Add a message, UPI ID, website, app or advisor name first.",mods:{message:"Message",payment:"Payment",registry:"Lists",website:"Website",app:"App"}},
+  hi:{empty:"आपकी जोखिम रिपोर्ट यहाँ दिखेगी।",cats:{low:"कम जोखिम मिला",caution:"सावधानी",high:"उच्च जोखिम",very_high:"बहुत उच्च जोखिम"},conf:"भरोसा",kinds:{warning:"चेतावनी",official_match:"आधिकारिक सूची",positive:"जाँचा गया",context:"जानकारी",unknown:"जाँच नहीं हुई"},guided_t:"आधिकारिक साइटों पर खुद जाँचें",guided_d:"इन आधिकारिक टूल का कोई सार्वजनिक API नहीं है, इसलिए InvestGuard इन्हें आपके लिए खोलता है और आपने जो देखा उसे दर्ज करता है।",open_sebi:"सेबी चेक खोलें",open_ncrp:"NCRP संदिग्ध खोज खोलें",found:"मिला",notfound:"नहीं मिला",unsure:"पक्का नहीं",sebi_q:"क्या सेबी चेक ने इस प्राप्तकर्ता की पुष्टि की?",ncrp_q:"क्या NCRP खोज में यह UPI ID या नंबर मिला?",next:"आगे क्या करें",your_msg:"आपका संदेश, चेतावनी संकेतों के साथ",err:"पहले संदेश, UPI ID, वेबसाइट, ऐप या सलाहकार का नाम डालें।",mods:{message:"संदेश",payment:"भुगतान",registry:"सूचियाँ",website:"वेबसाइट",app:"ऐप"}},
+  te:{empty:"మీ రిస్క్ రిపోర్ట్ ఇక్కడ కనిపిస్తుంది.",cats:{low:"తక్కువ ప్రమాదం కనిపించింది",caution:"జాగ్రత్త",high:"అధిక ప్రమాదం",very_high:"చాలా అధిక ప్రమాదం"},conf:"నమ్మకం",kinds:{warning:"హెచ్చరిక",official_match:"అధికారిక జాబితా",positive:"తనిఖీ అయింది",context:"సమాచారం",unknown:"తనిఖీ కాలేదు"},guided_t:"అధికారిక సైట్లలో మీరే తనిఖీ చేయండి",guided_d:"ఈ అధికారిక టూల్స్‌కి పబ్లిక్ API లేదు, అందుకే InvestGuard వాటిని మీ కోసం తెరిచి, మీరు చూసినదాన్ని నమోదు చేస్తుంది.",open_sebi:"సెబీ చెక్ తెరవండి",open_ncrp:"NCRP అనుమానితుల సెర్చ్ తెరవండి",found:"కనిపించింది",notfound:"కనిపించలేదు",unsure:"ఖచ్చితంగా తెలియదు",sebi_q:"సెబీ చెక్ ఈ చెల్లింపుదారుని నిర్ధారించిందా?",ncrp_q:"NCRP సెర్చ్‌లో ఈ UPI ID లేదా నంబర్ కనిపించిందా?",next:"తర్వాత ఏం చేయాలి",your_msg:"మీ మెసేజ్, హెచ్చరిక సంకేతాలతో",err:"ముందు మెసేజ్, UPI ID, వెబ్‌సైట్, యాప్ లేదా సలహాదారు పేరు ఇవ్వండి.",mods:{message:"మెసేజ్",payment:"చెల్లింపు",registry:"జాబితాలు",website:"వెబ్‌సైట్",app:"యాప్"}}
+};
+const UI = {
+  hi:{nav_how:"यह कैसे काम करता है",nav_check:"ऑफ़र जाँचें",nav_new:"नया क्या है",nav_status:"प्रोजेक्ट स्थिति",hero_title:"पैसे देने से पहले निवेश ऑफ़र जाँचें।",hero_sub:"व्हाट्सऐप या टेलीग्राम संदेश, UPI ID, वेबसाइट या ऐप का नाम डालें। InvestGuard पाँच जाँचें करता है और हर चेतावनी संकेत हिंदी, तेलुगु या अंग्रेज़ी में समझाता है।",cta_check:"संदेश जाँचें",cta_try:"धोखाधड़ी का उदाहरण देखें",hero_note:"मुफ़्त और सिर्फ़ जानकारी के लिए। InvestGuard कभी आपका UPI PIN, OTP या पासवर्ड नहीं मांगता।",s_scam:"धोखाधड़ी नमूना",s_gen:"असली नमूना",drag:"घुमाने के लिए खींचें",score:"जोखिम स्कोर",st1:"2025 में भारत में साइबर धोखाधड़ी से गया 76% पैसा निवेश घोटालों में गया",st2:"2025 में भारत में साइबर धोखाधड़ी से नुकसान",st3:"2025 में तेलंगाना में साइबर अपराध शिकायतें, ₹1,524 करोड़ का नुकसान",how_t:"पाँच जाँचें, एक साफ़ जवाब",how_l:"स्कोर का हर अंक किसी नामित जाँच से आता है, ताकि आप देख सकें कि ऑफ़र जोखिम भरा क्यों है।",m1:"संदेश",m1d:"गारंटीड रिटर्न, रोज़ का मुनाफ़ा, जल्दबाज़ी और ट्रेडिंग लॉगिन मांगने जैसे वादे पकड़ता है।",m2:"भुगतान",m2d:"सेबी का @valid UPI फ़ॉर्मेट जाँचता है, फिर सेबी चेक और NCRP संदिग्ध खोज में मदद करता है।",m3:"आधिकारिक सूचियाँ",m3d:"नाम और वेबसाइटों को आरबीआई अलर्ट सूची और एनएसई चेतावनियों से मिलाता है।",m4:"वेबसाइट",m4d:"असली ब्रोकर और नियामकों की नकली दिखने वाली वेबसाइटें पकड़ता है।",m5:"ऐप",m5d:"APK डाउनलोड लिंक और मशहूर ब्रांड का नाम इस्तेमाल करने वाले ऐप पकड़ता है।",chk_t:"ऑफ़र या कॉल जाँचें",chk_l:"जो जानकारी हो, वह भरें। इस डेमो में आपका लिखा कुछ भी आपके ब्राउज़र से बाहर नहीं जाता।",samples:"नमूने:",f1:"अंग्रेज़ी धोखाधड़ी",f2:"तेलुगु धोखाधड़ी",f3:"असली ब्रोकर",sample_note:"नमूना संदेश परीक्षण के लिए बनाए गए हैं।",l_text:"संदेश या विज्ञापन",l_upi:"जिस UPI ID पर पैसे मांगे गए",l_url:"वेबसाइट या लिंक",l_app:"ऐप का नाम",l_pub:"ऐप प्रकाशक (स्टोर पेज से)",l_adv:"सलाहकार या कंपनी का नाम",analyze:"यह ऑफ़र जाँचें",new_t:"InvestGuard क्या नया जोड़ता है",new_l:"दूसरे टूल आम तौर पर धोखाधड़ी संदेशों की चेतावनी देते हैं। InvestGuard सलाहकार, प्राप्तकर्ता, वेबसाइट और ऐप को एक साथ जाँचता है।",c0:"सुविधा",r1:"धोखाधड़ी वाले शब्दों की चेतावनी",r2:"प्राप्तकर्ता का UPI ID जाँचता है",r3:"आरबीआई और एनएसई चेतावनी सूचियाँ",r4:"नकली वेबसाइटें और ऐप",r5:"तेलुगु में समझाता है",guided:"मार्गदर्शित",st_t:"प्रोजेक्ट की असली स्थिति",k1:"इस पेज पर काम करता है",k1a:"हिंदी, तेलुगु, अंग्रेज़ी में संदेश चेतावनी संकेत",k1b:"@valid UPI नियम और सेबी चेक व NCRP के मार्गदर्शित चरण",k1c:"आरबीआई और एनएसई सूची मिलान (आंशिक सूचियाँ)",k1d:"नकली वेबसाइटें, APK लिंक, ब्रांड की नकल वाले ऐप",k1e:"जोखिम स्कोर, भरोसा, तीन भाषाओं में रिपोर्ट",k2:"बना हुआ, पूरे ऐप में चलता है",k2a:"डोमेन की उम्र (RDAP) और गूगल सेफ़ ब्राउज़िंग",k2b:"SSRF से सुरक्षित वेबसाइट जाँच",k2c:"स्क्रीनशॉट OCR",k2d:"77 स्वचालित टेस्ट",k3:"आगे आने वाला",k3a:"लॉगिन, सहेजा गया इतिहास, एडमिन डैशबोर्ड",k3b:"हिंदी और तेलुगु के असली भारतीय संदेशों पर प्रशिक्षित क्लासिफ़ायर",k3c:"पूरी सेबी, आरबीआई और एनएसई सूचियाँ",lists_note:"यहाँ आरबीआई सूची में सिर्फ़ 19 नवंबर 2025 को जोड़े गए 7 प्लेटफ़ॉर्म हैं, और एनएसई सूची 2026 की कुछ चेतावनियों का नमूना है। सेबी की पंजीकृत सूची लोड नहीं है, इसलिए पंजीकरण का दावा कभी नहीं किया जाता।",foot:"अगर पैसे गँवा चुके हैं, तो 1930 पर कॉल करें या यहाँ शिकायत करें:",foot2:"संदिग्ध धोखाधड़ी संदेश यहाँ रिपोर्ट करें:"},
+  te:{nav_how:"ఇది ఎలా పనిచేస్తుంది",nav_check:"ఆఫర్ తనిఖీ",nav_new:"కొత్తగా ఏముంది",nav_status:"ప్రాజెక్ట్ స్థితి",hero_title:"డబ్బు కట్టే ముందు పెట్టుబడి ఆఫర్‌ను తనిఖీ చేయండి.",hero_sub:"వాట్సాప్ లేదా టెలిగ్రామ్ మెసేజ్, UPI ID, వెబ్‌సైట్ లేదా యాప్ పేరు ఇవ్వండి. InvestGuard ఐదు తనిఖీలు చేసి, ప్రతి హెచ్చరిక సంకేతాన్ని తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో వివరిస్తుంది.",cta_check:"మెసేజ్ తనిఖీ చేయండి",cta_try:"మోసం ఉదాహరణ చూడండి",hero_note:"ఉచితం, సమాచారం కోసం మాత్రమే. InvestGuard మీ UPI PIN, OTP లేదా పాస్‌వర్డ్‌లు ఎప్పుడూ అడగదు.",s_scam:"మోసం నమూనా",s_gen:"నిజమైన నమూనా",drag:"తిప్పడానికి లాగండి",score:"రిస్క్ స్కోర్",st1:"2025లో భారత్‌లో సైబర్ మోసాల్లో పోయిన డబ్బులో 76% పెట్టుబడి మోసాలదే",st2:"2025లో భారత్‌లో సైబర్ మోసాల వల్ల నష్టం",st3:"2025లో తెలంగాణలో సైబర్ నేర ఫిర్యాదులు, ₹1,524 కోట్ల నష్టం",how_t:"ఐదు తనిఖీలు, ఒక స్పష్టమైన జవాబు",how_l:"స్కోర్‌లో ప్రతి పాయింట్ ఒక తనిఖీ నుంచే వస్తుంది, కాబట్టి ఆఫర్ ఎందుకు ప్రమాదకరంగా ఉందో మీరు చూడొచ్చు.",m1:"మెసేజ్",m1d:"గ్యారంటీ లాభాలు, రోజువారీ లాభం, తొందర పెట్టడం, ట్రేడింగ్ లాగిన్ అడగడం లాంటి వాటిని పట్టుకుంటుంది.",m2:"చెల్లింపు",m2d:"సెబీ @valid UPI ఫార్మాట్‌ను తనిఖీ చేసి, సెబీ చెక్, NCRP అనుమానితుల సెర్చ్‌లో మీకు దారి చూపిస్తుంది.",m3:"అధికారిక జాబితాలు",m3d:"పేర్లు, వెబ్‌సైట్లను RBI అలర్ట్ జాబితా, NSE హెచ్చరికలతో పోలుస్తుంది.",m4:"వెబ్‌సైట్",m4d:"అసలు బ్రోకర్లు, నియంత్రణ సంస్థల్లా కనిపించే నకిలీ వెబ్‌సైట్లను పట్టుకుంటుంది.",m5:"యాప్",m5d:"APK డౌన్‌లోడ్ లింకులను, పేరున్న బ్రాండ్ పేరు వాడే యాప్‌లను గుర్తిస్తుంది.",chk_t:"ఆఫర్ లేదా కాల్ తనిఖీ చేయండి",chk_l:"మీ దగ్గర ఉన్న వివరాలు నింపండి. ఈ డెమోలో మీరు టైప్ చేసినది మీ బ్రౌజర్ దాటి ఎక్కడికీ వెళ్లదు.",samples:"నమూనాలు:",f1:"ఇంగ్లీష్ మోసం",f2:"తెలుగు మోసం",f3:"నిజమైన బ్రోకర్",sample_note:"నమూనా మెసేజ్‌లు పరీక్ష కోసం తయారుచేసినవి.",l_text:"మెసేజ్ లేదా ప్రకటన",l_upi:"డబ్బు కట్టమన్న UPI ID",l_url:"వెబ్‌సైట్ లేదా లింక్",l_app:"యాప్ పేరు",l_pub:"యాప్ పబ్లిషర్ (స్టోర్ పేజీ నుంచి)",l_adv:"సలహాదారు లేదా కంపెనీ పేరు",analyze:"ఈ ఆఫర్ తనిఖీ చేయండి",new_t:"InvestGuard కొత్తగా ఇచ్చేది",new_l:"ఇతర టూల్స్ సాధారణంగా మోస మెసేజ్‌ల గురించి హెచ్చరిస్తాయి. InvestGuard సలహాదారు, చెల్లింపుదారు, వెబ్‌సైట్, యాప్‌ను కలిపి తనిఖీ చేస్తుంది.",c0:"ఫీచర్",r1:"మోసపు పదాల హెచ్చరిక",r2:"చెల్లింపుదారు UPI ID తనిఖీ",r3:"RBI, NSE హెచ్చరిక జాబితాలు",r4:"నకిలీ వెబ్‌సైట్లు, యాప్‌లు",r5:"తెలుగులో వివరణ",guided:"మార్గదర్శకంతో",st_t:"ప్రాజెక్ట్ అసలు స్థితి",k1:"ఈ పేజీలో పనిచేసేవి",k1a:"తెలుగు, హిందీ, ఇంగ్లీష్ మెసేజ్ హెచ్చరిక సంకేతాలు",k1b:"@valid UPI నియమం, సెబీ చెక్, NCRP మార్గదర్శక దశలు",k1c:"RBI, NSE జాబితాల పోలిక (పాక్షిక జాబితాలు)",k1d:"నకిలీ వెబ్‌సైట్లు, APK లింకులు, బ్రాండ్ కాపీ యాప్‌లు",k1e:"రిస్క్ స్కోర్, నమ్మకం, మూడు భాషల్లో రిపోర్ట్",k2:"తయారైంది, పూర్తి యాప్‌లో పనిచేస్తుంది",k2a:"డొమైన్ వయసు (RDAP), గూగుల్ సేఫ్ బ్రౌజింగ్",k2b:"SSRF నుంచి సురక్షిత వెబ్‌సైట్ తనిఖీ",k2c:"స్క్రీన్‌షాట్ OCR",k2d:"77 ఆటోమేటిక్ టెస్టులు",k3:"తర్వాత రాబోయేవి",k3a:"లాగిన్, సేవ్ చేసిన చరిత్ర, అడ్మిన్ డ్యాష్‌బోర్డ్",k3b:"హిందీ, తెలుగు నిజమైన భారతీయ మెసేజ్‌లపై శిక్షణ పొందిన క్లాసిఫైయర్",k3c:"పూర్తి సెబీ, RBI, NSE జాబితాలు",lists_note:"ఇక్కడ RBI జాబితాలో 19 నవంబర్ 2025న చేర్చిన 7 ప్లాట్‌ఫారమ్‌లే ఉన్నాయి, NSE జాబితా 2026 హెచ్చరికల నమూనా మాత్రమే. సెబీ రిజిస్టర్డ్ జాబితా లోడ్ కాలేదు, కాబట్టి రిజిస్ట్రేషన్ ఉందని ఎప్పుడూ చెప్పదు.",foot:"ఇప్పటికే డబ్బు పోయి ఉంటే, 1930 కి కాల్ చేయండి లేదా ఇక్కడ ఫిర్యాదు చేయండి:",foot2:"అనుమానాస్పద మోస మెసేజ్‌లను ఇక్కడ రిపోర్ట్ చేయండి:"}
+};
+Object.assign(UI.hi, {nav_call:"अनजान कॉल",cn_t:"नया: अनजान कॉल जाँचें",cn_d:"किसी ने खुद को आपका बैंक, ब्रोकर, सेबी या पुलिस बताकर कॉल किया? InvestGuard वही पढ़ता है जो नंबर खुद बताता है (देश कोड, लैंडलाइन का शहर कोड, बैंकों के लिए ज़रूरी 1600 सीरीज़), आपके फ़ोन पर दिखे नाम की तुलना उनके दावे से करता है, और उनकी बातों में चेतावनी संकेत चिह्नित करता है।",cn_b:"कॉल जाँचें",tab_offer:"ऑफ़र",tab_call:"अनजान कॉल",cf1:"विदेश से नकली पुलिस",cf2:"मोबाइल से नकली बैंक",cf3:"1600 पर असली बैंक",c_priv:"InvestGuard कभी नहीं खोजता कि नंबर किसका है या व्यक्ति कहाँ है। यह सिर्फ़ वही पढ़ता है जो नंबर खुद बताता है, जैसे देश कोड या लैंडलाइन का शहर कोड।",l_cnum:"जिस नंबर से कॉल आया",l_cnap:"आपके फ़ोन पर दिखा नाम (अगर दिखा)",l_claim:"उन्होंने खुद को कौन बताया?",o_unknown:"नहीं बताया, या कोई और",o_bank:"बैंक",o_broker:"ब्रोकर या निवेश सलाहकार",o_regulator:"सेबी या आरबीआई",o_police:"पुलिस, CBI या कस्टम",o_company:"कोई कंपनी",l_ctext:"उन्होंने क्या कहा या क्या मांगा?",analyze_call:"यह कॉल जाँचें",k1f:"अनजान कॉल जाँच: नंबर का मूल, 1600 नियम, कॉलर नाम में अंतर, बातचीत के चेतावनी संकेत"});
+Object.assign(UI.te, {nav_call:"తెలియని కాల్",cn_t:"కొత్తది: తెలియని కాల్ తనిఖీ",cn_d:"మీ బ్యాంక్, బ్రోకర్, సెబీ లేదా పోలీస్ అని ఎవరైనా కాల్ చేశారా? నంబర్ స్వయంగా చూపేదాన్నే InvestGuard చదువుతుంది (దేశ కోడ్, ల్యాండ్‌లైన్ ఊరి కోడ్, బ్యాంకులు తప్పనిసరిగా వాడాల్సిన 1600 సిరీస్), మీ ఫోన్‌లో కనిపించిన పేరును వాళ్లు చెప్పినదానితో పోలుస్తుంది, వాళ్ల మాటల్లో హెచ్చరిక సంకేతాలను గుర్తిస్తుంది.",cn_b:"కాల్ తనిఖీ చేయండి",tab_offer:"ఆఫర్",tab_call:"తెలియని కాల్",cf1:"విదేశం నుంచి నకిలీ పోలీస్",cf2:"మొబైల్ నుంచి నకిలీ బ్యాంక్",cf3:"1600 పై అసలు బ్యాంక్",c_priv:"నంబర్ ఎవరిదో, ఆ వ్యక్తి ఎక్కడ ఉన్నారో InvestGuard ఎప్పుడూ వెతకదు. దేశ కోడ్ లేదా ల్యాండ్‌లైన్ ఊరి కోడ్ లాగా నంబర్ స్వయంగా చూపేదాన్నే చదువుతుంది.",l_cnum:"మీకు కాల్ వచ్చిన నంబర్",l_cnap:"మీ ఫోన్‌లో కనిపించిన పేరు (ఉంటే)",l_claim:"వాళ్లు ఎవరమని చెప్పారు?",o_unknown:"చెప్పలేదు, లేదా ఇంకెవరో",o_bank:"బ్యాంక్",o_broker:"బ్రోకర్ లేదా పెట్టుబడి సలహాదారు",o_regulator:"సెబీ లేదా RBI",o_police:"పోలీస్, CBI లేదా కస్టమ్స్",o_company:"ఒక కంపెనీ",l_ctext:"వాళ్లు ఏం చెప్పారు లేదా ఏం అడిగారు?",analyze_call:"ఈ కాల్ తనిఖీ చేయండి",k1f:"తెలియని కాల్ తనిఖీ: నంబర్ మూలం, 1600 నియమం, కాలర్ పేరు తేడా, మాటల్లో హెచ్చరిక సంకేతాలు"});
+Object.assign(UI.hi, {hero_sub:"व्हाट्सऐप या टेलीग्राम संदेश, UPI ID, वेबसाइट, ऐप का नाम या किसी अनजान कॉल करने वाले का नंबर डालें। InvestGuard छह जाँचें करता है और हर चेतावनी संकेत हिंदी, तेलुगु या अंग्रेज़ी में समझाता है।",how_t:"छह जाँचें, एक साफ़ जवाब",m6:"अनजान कॉल",m6d:"नंबर कहाँ का है यह पढ़ता है, बैंक और ब्रोकर के लिए 1600 नियम जाँचता है, फ़ोन पर दिखे नाम की तुलना करता है, और OTP व गिरफ्तारी की धमकियाँ पकड़ता है।",cb_l:"धोखाधड़ी वाली कॉल चार जगह पकड़ में आती है। InvestGuard चारों जाँचता है।",cb1:"नंबर कहाँ का है: देश, या लैंडलाइन का शहर",cb2:"1600 नियम: बैंक, म्यूचुअल फ़ंड और स्टॉकब्रोकर को सर्विस कॉल 1600 नंबरों से करनी होती है",cb3:"आपके फ़ोन पर दिखा नाम (CNAP), उनके दावे से मिलाकर",cb4:"उनकी बातों में OTP की माँग, स्क्रीन-शेयरिंग ऐप और \"डिजिटल अरेस्ट\" की धमकियाँ",drag:"घुमाने के लिए खींचें",s_you:"आपकी जाँच",nav_story:"धोखाधड़ी कैसे होती है",cta_film:"3D फ़िल्म देखें",sv_t:"निवेश धोखाधड़ी कैसे होती है",sv_l:"49 सेकंड की 3D फ़िल्म: पहले संदेश से पैसे गायब होने तक, और पैसे देने से पहले इसे कैसे रोकें।",sv_note:"फ़िल्म में नाम, नंबर और ऐप काल्पनिक हैं।",sv_t2:"देखें: धोखाधड़ी कैसे होती है और InvestGuard कैसे मदद करता है",k2e:"खाते, सहेजा गया इतिहास और एडमिन डैशबोर्ड (Node API)",k2f:"7,298 असली सार्वजनिक SMS (UCI, NCSU) पर जाँचा गया क्लासिफ़ायर",k3d:"सार्वजनिक लॉन्च और असली उपयोगकर्ताओं के साथ पायलट",vt_scam:"धोखाधड़ी कैसे होती है · 49 से.",vt_explain:"InvestGuard की पूरी जानकारी · 2 मिनट (अंग्रेज़ी)",nav_acct:"मेरी जाँचें",sv_l3:"आवाज़ के साथ दो छोटी फ़िल्में: निवेश धोखाधड़ी कैसे होती है, पहले संदेश से पैसे गायब होने तक, और InvestGuard की पूरी जानकारी। धोखाधड़ी वाली फ़िल्म ऊपर चुनी गई भाषा में चलती है।",sv_l2:"आवाज़ के साथ 49 सेकंड की 3D फ़िल्म: पहले संदेश से पैसे गायब होने तक, और पैसे देने से पहले इसे कैसे रोकें। यह ऊपर चुनी गई भाषा में चलती है।",bk_t:"बैकएंड के अंदर",fl_msg:"धोखाधड़ी संदेश",fl_pay:"भुगतान",fl_web:"वेबसाइट",fl_call:"फ़ोन कॉल",fl_known:"जानकार की कॉल",bk_hint2:"3D में हर चरण से गुज़रता पैकेट देखें, या किसी चरण पर क्लिक करके वहीं रोकें। नीचे जाँच करें, वह यहाँ भी चलेगी।",hero_sub2:"धोखाधड़ी संदेश, भुगतान, वेबसाइट या फ़ोन कॉल चुनें और देखें कि बैकएंड के अंदर हर चरण में क्या होता है, जब तक जोखिम स्कोर और हर चेतावनी संकेत की व्याख्या नहीं मिल जाती।",o_known:"मेरा कोई जानकार (दोस्त या परिवार)",l_csaved:"उस व्यक्ति के लिए आपने जो नंबर सेव किया है",h_csaved:"सिर्फ़ कॉल करने वाले नंबर से मिलाया जाता है। कुछ खोजा या सहेजा नहीं जाता।",cf4:"जानकार का \"नया नंबर\"",drag2:"दृश्य घुमाने के लिए खींचें। नीचे जाँच करें, वह यहाँ भी चलेगी।"});
+Object.assign(UI.te, {hero_sub:"వాట్సాప్ లేదా టెలిగ్రామ్ మెసేజ్, UPI ID, వెబ్‌సైట్, యాప్ పేరు లేదా తెలియని కాలర్ నంబర్ ఇవ్వండి. InvestGuard ఆరు తనిఖీలు చేసి, ప్రతి హెచ్చరిక సంకేతాన్ని తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో వివరిస్తుంది.",how_t:"ఆరు తనిఖీలు, ఒక స్పష్టమైన జవాబు",m6:"తెలియని కాల్",m6d:"నంబర్ ఎక్కడిదో చదువుతుంది, బ్యాంకులు, బ్రోకర్లకు 1600 నియమాన్ని తనిఖీ చేస్తుంది, మీ ఫోన్‌లో కనిపించిన పేరును పోలుస్తుంది, OTP, అరెస్ట్ బెదిరింపులను గుర్తిస్తుంది.",cb_l:"మోసపు కాల్ నాలుగు చోట్ల బయటపడుతుంది. InvestGuard నాలుగింటినీ తనిఖీ చేస్తుంది.",cb1:"నంబర్ ఎక్కడిది: దేశం, లేదా ల్యాండ్‌లైన్ ఊరు",cb2:"1600 నియమం: బ్యాంకులు, మ్యూచువల్ ఫండ్లు, స్టాక్‌బ్రోకర్లు సర్వీస్ కాల్స్ 1600 నంబర్ల నుంచే చేయాలి",cb3:"మీ ఫోన్‌లో కనిపించిన పేరు (CNAP), వాళ్లు చెప్పినదానితో పోల్చి",cb4:"వాళ్ల మాటల్లో OTP అడగడం, స్క్రీన్-షేరింగ్ యాప్‌లు, \"డిజిటల్ అరెస్ట్\" బెదిరింపులు",drag:"తిప్పడానికి లాగండి",s_you:"మీ తనిఖీ",nav_story:"మోసాలు ఎలా జరుగుతాయి",cta_film:"3D సినిమా చూడండి",sv_t:"పెట్టుబడి మోసం ఎలా జరుగుతుంది",sv_l:"49 సెకన్ల 3D సినిమా: మొదటి మెసేజ్ నుంచి డబ్బు మాయమయ్యే వరకు, డబ్బు కట్టే ముందే దాన్ని ఎలా ఆపాలి.",sv_note:"సినిమాలోని పేర్లు, నంబర్లు, యాప్‌లు కల్పితం.",sv_t2:"చూడండి: మోసాలు ఎలా జరుగుతాయి, InvestGuard ఎలా సహాయపడుతుంది",k2e:"ఖాతాలు, సేవ్ చేసిన చరిత్ర, అడ్మిన్ డ్యాష్‌బోర్డ్ (Node API)",k2f:"7,298 నిజమైన పబ్లిక్ SMS (UCI, NCSU) పై పరీక్షించిన క్లాసిఫైయర్",k3d:"పబ్లిక్ లాంచ్, నిజమైన వినియోగదారులతో పైలట్",vt_scam:"మోసం ఎలా జరుగుతుంది · 49 సె.",vt_explain:"InvestGuard పూర్తి వివరణ · 2 నిమి. (ఇంగ్లీష్)",nav_acct:"నా తనిఖీలు",sv_l3:"సౌండ్‌తో రెండు చిన్న సినిమాలు: పెట్టుబడి మోసం ఎలా జరుగుతుంది, మొదటి మెసేజ్ నుంచి డబ్బు మాయమయ్యే వరకు, మరియు InvestGuard పూర్తి వివరణ. మోసం సినిమా మీరు పైన ఎంచుకున్న భాషలో ప్లే అవుతుంది.",sv_l2:"సౌండ్‌తో 49 సెకన్ల 3D సినిమా: మొదటి మెసేజ్ నుంచి డబ్బు మాయమయ్యే వరకు, డబ్బు కట్టే ముందే దాన్ని ఎలా ఆపాలి. మీరు పైన ఎంచుకున్న భాషలో ప్లే అవుతుంది.",bk_t:"బ్యాకెండ్ లోపల",fl_msg:"మోసపు మెసేజ్",fl_pay:"చెల్లింపు",fl_web:"వెబ్‌సైట్",fl_call:"ఫోన్ కాల్",fl_known:"తెలిసినవారి కాల్",bk_hint2:"3Dలో ప్రతి దశ గుండా వెళ్లే ప్యాకెట్‌ను చూడండి, లేదా ఏదైనా దశపై క్లిక్ చేసి అక్కడే ఆపండి. కింద తనిఖీ చేస్తే, అది ఇక్కడ కూడా ప్లే అవుతుంది.",hero_sub2:"మోసపు మెసేజ్, చెల్లింపు, వెబ్‌సైట్ లేదా ఫోన్ కాల్ ఎంచుకుని, బ్యాకెండ్ లోపల ప్రతి దశలో ఏం జరుగుతుందో చూడండి, చివరికి రిస్క్ స్కోర్, ప్రతి హెచ్చరిక సంకేతం వివరణ వస్తుంది.",o_known:"నాకు తెలిసిన వ్యక్తి (స్నేహితులు లేదా కుటుంబం)",l_csaved:"ఆ వ్యక్తి కోసం మీరు సేవ్ చేసిన నంబర్",h_csaved:"కాల్ చేసిన నంబర్‌తో పోల్చడానికి మాత్రమే. ఏదీ వెతకదు, దాచదు.",cf4:"తెలిసినవారి \"కొత్త నంబర్\"",drag2:"దృశ్యాన్ని తిప్పడానికి లాగండి. కింద తనిఖీ చేస్తే, అది ఇక్కడ కూడా ప్లే అవుతుంది."});
+
+Object.assign(UI.hi, {k2g:"इंस्टॉल होने वाला फ़ोन ऐप: कोई संदेश या स्क्रीनशॉट InvestGuard पर शेयर करें",inst:"ऐप इंस्टॉल करें",ph_t:"इसे अपने फ़ोन पर इस्तेमाल करें",ph1:"Android पर Chrome में यह साइट खोलें और ऐप इंस्टॉल करें दबाएँ।",ph2:"जब व्हाट्सऐप, टेलीग्राम या SMS में कोई संदिग्ध संदेश आए, उसे देर तक दबाएँ, शेयर दबाएँ और InvestGuard चुनें।",ph3:"जाँच तुरंत चलती है। आप स्क्रीनशॉट भी शेयर कर सकते हैं।",ph_note:"InvestGuard आपके संदेश खुद कभी नहीं पढ़ता: यह सिर्फ़ वही जाँचता है जो आप शेयर करते हैं।"});
+Object.assign(UI.te, {k2g:"ఇన్‌స్టాల్ చేసుకునే ఫోన్ యాప్: మెసేజ్ లేదా స్క్రీన్‌షాట్‌ను InvestGuardకి షేర్ చేయండి",inst:"యాప్ ఇన్‌స్టాల్ చేయండి",ph_t:"మీ ఫోన్‌లో వాడండి",ph1:"Androidలో Chromeలో ఈ సైట్ తెరిచి, యాప్ ఇన్‌స్టాల్ చేయండి నొక్కండి.",ph2:"వాట్సాప్, టెలిగ్రామ్ లేదా SMSలో అనుమానాస్పద మెసేజ్ వస్తే, దాన్ని నొక్కి పట్టుకుని, షేర్ నొక్కి, InvestGuard ఎంచుకోండి.",ph3:"తనిఖీ వెంటనే జరుగుతుంది. స్క్రీన్‌షాట్ కూడా షేర్ చేయవచ్చు.",ph_note:"InvestGuard మీ మెసేజ్‌లను తనంతట తానుగా ఎప్పుడూ చదవదు: మీరు షేర్ చేసినదాన్నే తనిఖీ చేస్తుంది."});
+const CALL_T = {
+  en:{call:"Call",origin_t:"What the number itself shows",o_type:"Type",o_country:"Country",o_city:"Landline city",o_not:"Not shown on purpose: the owner's name and where they are. No legitimate public source gives these, and a tool that did could be used to track people.",kinds:{international:"International number",indian_mobile:"Indian mobile",indian_landline:"Indian landline",bfsi_service:"1600 series (banks, regulated firms, government)",toll_free:"Toll-free 1800",indian_other:"Indian number, unusual format",invalid:"Incomplete number"},said:"What they said, with warning signs marked",err:"Add the number or what the caller said first."},
+  hi:{call:"कॉल",origin_t:"नंबर खुद क्या बताता है",o_type:"प्रकार",o_country:"देश",o_city:"लैंडलाइन शहर",o_not:"जानबूझकर नहीं दिखाया: मालिक का नाम और वह कहाँ है। कोई वैध सार्वजनिक स्रोत यह नहीं देता, और जो टूल ऐसा करे उससे लोगों का पीछा किया जा सकता है।",kinds:{international:"अंतरराष्ट्रीय नंबर",indian_mobile:"भारतीय मोबाइल",indian_landline:"भारतीय लैंडलाइन",bfsi_service:"1600 सीरीज़ (बैंक, विनियमित संस्थाएँ, सरकार)",toll_free:"टोल-फ़्री 1800",indian_other:"भारतीय नंबर, असामान्य फ़ॉर्मेट",invalid:"अधूरा नंबर"},said:"उन्होंने क्या कहा, चेतावनी संकेत चिह्नित",err:"पहले नंबर या कॉल करने वाले की बात लिखें।"},
+  te:{call:"కాల్",origin_t:"నంబర్ స్వయంగా చూపేది",o_type:"రకం",o_country:"దేశం",o_city:"ల్యాండ్‌లైన్ ఊరు",o_not:"కావాలనే చూపలేదు: యజమాని పేరు, వాళ్లు ఎక్కడ ఉన్నారో. ఏ చట్టబద్ధమైన పబ్లిక్ మూలమూ ఇవి ఇవ్వదు, ఇచ్చే టూల్‌తో మనుషులను వెంటాడవచ్చు.",kinds:{international:"అంతర్జాతీయ నంబర్",indian_mobile:"భారతీయ మొబైల్",indian_landline:"భారతీయ ల్యాండ్‌లైన్",bfsi_service:"1600 సిరీస్ (బ్యాంకులు, నియంత్రిత సంస్థలు, ప్రభుత్వం)",toll_free:"టోల్-ఫ్రీ 1800",indian_other:"భారతీయ నంబర్, అసాధారణ ఫార్మాట్",invalid:"అసంపూర్ణ నంబర్"},said:"వాళ్లు చెప్పినది, హెచ్చరిక సంకేతాలు గుర్తించి",err:"ముందు నంబర్ లేదా కాల్ చేసినవారు చెప్పినది రాయండి."}
+};
+for (const l of ["en", "hi", "te"]) T[l].mods.call = CALL_T[l].call;
+const CALL_SAMPLES = {
+  police:{num:"+855 12 345 678",cnap:"",claim:"police",text:"This is CBI. Drugs were found in a parcel in your name. You will be arrested. Stay on video call and don't tell anyone. Install AnyDesk so we can verify your account."},
+  bank:{num:"98765 43210",cnap:"Ramesh Kumar",claim:"bank",text:"Your KYC has expired and your account will be blocked today. Tell me the OTP you just received to update it."},
+  known:{num:"+91 87654 32109",cnap:"",claim:"known",saved:"+91 98480 12345",text:"Hi, it's me, Ravi. This is my new number, my phone broke. I'm in hospital, please send Rs 20,000 on UPI urgently."},
+  real:{num:"1600 123 456",cnap:"State Bank of India",claim:"bank",text:"Calling to confirm a change of address request on your account."}
+};
+let mode = "offer", world = null, G3 = null, customInfo = null;
+const SAMPLES = {
+  scam_en:{text:"SEBI registered advisor! Guaranteed 5% daily returns. Send the amount to rajesh.k@okaxis and join our VIP group. Trade on www.nordfx.com",upi:"",url:"",app:"",pub:"",adv:""},
+  scam_te:{text:"మా టెలిగ్రామ్ గ్రూప్‌లో చేరండి! రోజుకు 3% లాభం, రిస్క్ లేదు. మీ లాగిన్ ఐడి పంపండి, మేమే ట్రేడ్ చేస్తాం. ఈరోజే చివరి అవకాశం. యాప్: zer0dha-pro.top/app.apk",upi:"profit.raju@ybl",url:"",app:"Zerodha Pro",pub:"Quick Gain Labs",adv:""},
+  genuine:{text:"Your contract note for 12 Dec is ready. Pay margin only to abc.brk@validhdfc. Investments in securities market are subject to market risks.",upi:"",url:"https://zerodha.com",app:"",pub:"",adv:""}
+};
+let lang = "en", last = null, lastInput = null, checks = {};
+try { lang = localStorage.getItem("ig-lang") || "en"; } catch {}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const EN_UI = {};
+document.querySelectorAll("[data-t]").forEach((el) => (EN_UI[el.dataset.t] = el.textContent));
+
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("ig-lang", l); } catch {}
+  document.documentElement.lang = l;
+  document.querySelectorAll(".langs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = (UI[l] && UI[l][el.dataset.t]) || EN_UI[el.dataset.t]; });
+  $("report").dataset.empty = T[l].empty;
+  if (last) render(last);
+  if (world) world.relabel();
+  if (typeof filmLang === "function") filmLang();
+  sceneSample(currentSample);
+}
+
+function gauge(score, cat) {
+  const r = 48, c = 2 * Math.PI * r, frac = score / 100;
+  const color = { low: "var(--low)", caution: "var(--caution)", high: "var(--high)", very_high: "var(--vhigh)" }[cat];
+  return `<svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="${score} / 100"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c * frac} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="30" fill="currentColor">${score}</text></svg>`;
+}
+
+function highlight(text, items, field) {
+  const spans = items.filter((i) => i.span && (i.span.field || "text") === field && text.slice(i.span.start, i.span.end) === i.span.text).map((i) => i.span).sort((a, b) => a.start - b.start);
+  let out = "", pos = 0;
+  for (const s of spans) { if (s.start < pos) continue; out += esc(text.slice(pos, s.start)) + "<mark>" + esc(text.slice(s.start, s.end)) + "</mark>"; pos = s.end; }
+  return out + esc(text.slice(pos));
+}
+
+function render(r) {
+  const t = T[lang];
+  const order = { official_match: 0, warning: 1, positive: 2, unknown: 3, context: 4 };
+  const ev = [...r.evidence].sort((a, b) => order[a.kind] - order[b.kind]);
+  const catColor = { low: "var(--low)", caution: "var(--caution)", high: "var(--high)", very_high: "var(--vhigh)" }[r.category];
+  let h = `<div class="top"><div class="gwrap" id="gwrap">${G3 ? `<b class="gnum">${r.score}</b>` : gauge(r.score, r.category)}</div><div><div class="cat" style="color:${catColor}">${t.cats[r.category]}</div><p class="sum">${esc(r.summary[lang])}</p><p class="small" style="margin:.3em 0 0">${t.conf}: ${Math.round(r.confidence * 100)}% · ${r.checks_completed.length}/${r.checks_applicable.length}</p></div></div>`;
+  if (r.phone_origin) {
+    const o = r.phone_origin, c = CALL_T[lang];
+    h += `<dl class="origin"><h3>${c.origin_t}</h3><dt>${c.o_type}</dt><dd>${esc(c.kinds[o.kind])}</dd>${o.country ? `<dt>${c.o_country}</dt><dd>${esc(o.country)}${o.country_code ? " (" + esc(o.country_code) + ")" : ""}</dd>` : ""}${o.region ? `<dt>${c.o_city}</dt><dd>${esc(o.region)}</dd>` : ""}<p class="small">${c.o_not}</p></dl>`;
+  }
+  h += `<ul class="ev">` + ev.map((e) => `<li><span class="tag t-${e.kind}">${t.kinds[e.kind]}</span><span>${esc(e.label[lang])}<br><span class="small">${t.mods[e.module] || e.module}${e.source ? " · " + esc(e.source) : ""}</span></span><span class="pts">${e.weight ? (e.weight > 0 ? "+" : "") + e.weight : ""}</span></li>`).join("") + `</ul>`;
+  if (lastInput.text) h += `<p class="small" style="margin:14px 0 0">${t.your_msg}</p><div class="msg">${highlight(lastInput.text.slice(0, 5000), r.evidence, "text")}</div>`;
+  if (lastInput.call_text) h += `<p class="small" style="margin:14px 0 0">${CALL_T[lang].said}</p><div class="msg">${highlight(lastInput.call_text.slice(0, 3000), r.evidence, "call_text")}</div>`;
+  const needSebi = r.checks_applicable.includes("sebi_check"), needNcrp = r.checks_applicable.includes("ncrp");
+  if (needSebi || needNcrp) {
+    h += `<div class="guided"><h3>${t.guided_t}</h3><p class="small" style="margin:0">${t.guided_d}</p>`;
+    if (needSebi) h += `<div class="gbtns"><a class="sbtn" href="https://siportal.sebi.gov.in/intermediary/sebi-check" target="_blank" rel="noopener">${t.open_sebi} ↗</a><span class="small">${t.sebi_q}</span>${["found", "not_found", "unsure"].map((v) => `<button type="button" class="sbtn" data-check="sebi_check" data-val="${v}" aria-pressed="${checks.sebi_check === v}">${t[v === "not_found" ? "notfound" : v]}</button>`).join("")}</div>`;
+    if (needNcrp) h += `<div class="gbtns"><a class="sbtn" href="https://cybercrime.gov.in/Webform/suspect_search_repository.aspx" target="_blank" rel="noopener">${t.open_ncrp} ↗</a><span class="small">${t.ncrp_q}</span>${["found", "not_found", "unsure"].map((v) => `<button type="button" class="sbtn" data-check="ncrp" data-val="${v}" aria-pressed="${checks.ncrp === v}">${t[v === "not_found" ? "notfound" : v]}</button>`).join("")}</div>`;
+    h += `</div>`;
+  }
+  if (r.next_steps.length) h += `<h3 style="margin:16px 0 0;font-size:16px">${t.next}</h3><ul class="next">` + r.next_steps.map((s) => `<li>${esc(s.text[lang])}</li>`).join("") + `</ul>`;
+  if (world) h += `<p style="margin:14px 0 0"><button type="button" class="sbtn" id="see3d">${SC[lang].see3d} ↑</button></p>`;
+  h += `<p class="disc">${esc(r.disclaimer[lang])} · ${r.engine_version}</p>`;
+  $("report").innerHTML = h;
+  if (G3) G3.show($("gwrap"), r.score, r.category);
+}
+
+function readForm() {
+  return { text: $("text").value, upi_id: $("upi").value.trim() || null, url: $("url").value.trim() || null, app_name: $("app").value.trim() || null, app_publisher: $("pub").value.trim() || null, advisor_name: $("adv").value.trim() || null };
+}
+function readCall() {
+  return { text: "", phone_number: $("cnum").value.trim() || null, cnap_name: $("cnap").value.trim() || null, claimed_identity: $("claim").value, call_text: $("ctext").value, saved_number: $("claim").value === "known" ? $("csaved").value.trim() || null : null };
+}
+function run(quiet) {
+  lastInput = mode === "call" ? readCall() : readForm();
+  const empty = mode === "call" ? !(lastInput.phone_number || lastInput.call_text.trim()) : !(lastInput.text.trim() || lastInput.upi_id || lastInput.url || lastInput.app_name || lastInput.advisor_name);
+  if (empty) { $("formErr").textContent = mode === "call" ? CALL_T[lang].err : T[lang].err; return; }
+  $("formErr").textContent = "";
+  const user_checks = Object.entries(checks).map(([portal, result]) => ({ portal, result, checked_at: new Date().toLocaleDateString() }));
+  last = E.analyze({ ...lastInput, user_checks });
+  render(last);
+  if (!quiet) {
+    customInfo = { r: last, inp: lastInput, call: mode === "call", text: (mode === "call" ? [lastInput.phone_number, lastInput.call_text] : [lastInput.text, lastInput.upi_id, lastInput.url, lastInput.app_name, lastInput.advisor_name]).filter((x) => x && String(x).trim()).join(" · ") };
+    $("youBtn").hidden = false;
+    if (currentSample === "custom") sceneSample("custom");
+  }
+}
+$("form").addEventListener("submit", (e) => { e.preventDefault(); checks = {}; run(); $("report").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+$("callForm").addEventListener("submit", (e) => { e.preventDefault(); checks = {}; run(); $("report").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+function setMode(m) {
+  mode = m;
+  $("form").hidden = m !== "offer"; $("callForm").hidden = m !== "call";
+  $("tab-offer").setAttribute("aria-selected", String(m === "offer")); $("tab-call").setAttribute("aria-selected", String(m === "call"));
+  $("formErr").textContent = "";
+}
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+function cfill(key) { const s = CALL_SAMPLES[key]; $("cnum").value = s.num; $("cnap").value = s.cnap; $("claim").value = s.claim; $("ctext").value = s.text; $("csaved").value = s.saved || ""; showSaved(); }
+document.querySelectorAll("[data-cfill]").forEach((b) => b.addEventListener("click", () => { cfill(b.dataset.cfill); checks = {}; run(); }));
+$("report").addEventListener("click", (e) => { const b = e.target.closest("[data-check]"); if (!b) return; checks[b.dataset.check] = b.dataset.val; run(); });
+function fill(key) { const s = SAMPLES[key]; $("text").value = s.text; $("upi").value = s.upi; $("url").value = s.url; $("app").value = s.app; $("pub").value = s.pub; $("adv").value = s.adv; }
+document.querySelectorAll("[data-fill]").forEach((b) => b.addEventListener("click", () => { setMode("offer"); fill(b.dataset.fill); checks = {}; run(); }));
+$("tryScam").addEventListener("click", () => { setMode("offer"); fill("scam_en"); checks = {}; run(); $("check").scrollIntoView({ behavior: "smooth" }); });
+document.querySelectorAll(".langs button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+// ---------------- 3D world ----------------
+const MODS = ["message", "payment", "registry", "website", "app", "call"];
+const SCENE_SAMPLES = { scam: SAMPLES.scam_en, genuine: SAMPLES.genuine };
+const SC = {
+  en: { ph_in: "Incoming call", ph_cnap: "Name from your network (CNAP)", tag_a: "Says: your bank", tag_b: "Not a 1600 number", tag_c: "Asks for your OTP", tag_d: "Indian mobile · city unknown", see3d: "See this check in 3D", you_msg: "Your message", you_call: "Your call" },
+  hi: { ph_in: "आने वाली कॉल", ph_cnap: "आपके नेटवर्क से दिखा नाम (CNAP)", tag_a: "कहता है: आपका बैंक", tag_b: "1600 नंबर नहीं", tag_c: "आपका OTP मांगता है", tag_d: "भारतीय मोबाइल · शहर पता नहीं", see3d: "इस जाँच को 3D में देखें", you_msg: "आपका संदेश", you_call: "आपकी कॉल" },
+  te: { ph_in: "ఇన్‌కమింగ్ కాల్", ph_cnap: "మీ నెట్‌వర్క్ చూపిన పేరు (CNAP)", tag_a: "చెబుతున్నది: మీ బ్యాంక్", tag_b: "1600 నంబర్ కాదు", tag_c: "మీ OTP అడుగుతున్నాడు", tag_d: "భారతీయ మొబైల్ · ఊరు తెలియదు", see3d: "ఈ తనిఖీని 3Dలో చూడండి", you_msg: "మీ మెసేజ్", you_call: "మీ కాల్" }
+};
+const BK = {
+  en: { st: ["Input", "Extract", "Checks", "Official lists", "Verify", "Risk engine"], never: "PIN, OTP and passwords are never asked for", nothing: "Nothing to extract", link: "Link", claim: "Claims", number: "Number", cnap: "Name shown", saved: "Saved number", says: "says:", no_warn: "No warning signs found", no_list: "No match in the RBI and NSE lists loaded", server: "Domain age and Google Safe Browsing run on the server", none_left: "Nothing left to confirm", score: "Score", no_points: "No points added", floor: "Official-list match: the score starts at 75", claims: { bank: "bank", broker: "broker", regulator: "SEBI or RBI", police: "police", company: "company", known: "someone you know" } },
+  hi: { st: ["इनपुट", "पहचान", "जाँच नियम", "आधिकारिक सूचियाँ", "पुष्टि", "जोखिम इंजन"], never: "PIN, OTP और पासवर्ड कभी नहीं मांगे जाते", nothing: "पहचानने को कुछ नहीं", link: "लिंक", claim: "दावा", number: "नंबर", cnap: "दिखा नाम", saved: "सेव नंबर", says: "कहता है:", no_warn: "कोई चेतावनी संकेत नहीं मिला", no_list: "लोड की गई आरबीआई और एनएसई सूचियों में कोई मिलान नहीं", server: "डोमेन की उम्र और गूगल सेफ़ ब्राउज़िंग सर्वर पर चलते हैं", none_left: "पुष्टि के लिए कुछ बाकी नहीं", score: "स्कोर", no_points: "कोई अंक नहीं जुड़े", floor: "आधिकारिक सूची में मिलान: स्कोर 75 से शुरू होता है", claims: { bank: "बैंक", broker: "ब्रोकर", regulator: "सेबी या आरबीआई", police: "पुलिस", company: "कंपनी", known: "कोई जानकार" } },
+  te: { st: ["ఇన్‌పుట్", "గుర్తింపు", "తనిఖీ నియమాలు", "అధికారిక జాబితాలు", "ధృవీకరణ", "రిస్క్ ఇంజిన్"], never: "PIN, OTP, పాస్‌వర్డ్‌లు ఎప్పుడూ అడగరు", nothing: "గుర్తించడానికి ఏమీ లేదు", link: "లింక్", claim: "చెప్పుకున్నది", number: "నంబర్", cnap: "కనిపించిన పేరు", saved: "సేవ్ చేసిన నంబర్", says: "చెబుతున్నది:", no_warn: "హెచ్చరిక సంకేతాలు ఏమీ కనిపించలేదు", no_list: "లోడ్ చేసిన RBI, NSE జాబితాల్లో సరిపోలిక లేదు", server: "డొమైన్ వయసు, గూగుల్ సేఫ్ బ్రౌజింగ్ సర్వర్‌లో నడుస్తాయి", none_left: "నిర్ధారించాల్సింది ఏమీ లేదు", score: "స్కోర్", no_points: "పాయింట్లు ఏమీ కలవలేదు", floor: "అధికారిక జాబితాలో సరిపోలిక: స్కోర్ 75 నుంచి మొదలవుతుంది", claims: { bank: "బ్యాంక్", broker: "బ్రోకర్", regulator: "సెబీ లేదా RBI", police: "పోలీస్", company: "కంపెనీ", known: "తెలిసిన వ్యక్తి" } }
+};
+const callInput = (c) => ({ text: "", phone_number: c.num, cnap_name: c.cnap || null, claimed_identity: c.claim, call_text: c.text, saved_number: c.saved || null });
+const FLOWS = {
+  message: () => ({ text: SAMPLES.scam_en.text }),
+  payment: () => ({ text: "SEBI registered advisor. Pay the Rs 4,999 joining fee to rajesh.k@okaxis today.", upi_id: "rajesh.k@okaxis" }),
+  website: () => ({ text: "Install the official trading app: https://zer0dha-pro.top/ZerodhaPro.apk", url: "https://zer0dha-pro.top/ZerodhaPro.apk" }),
+  call: () => callInput(CALL_SAMPLES.bank),
+  known: () => callInput(CALL_SAMPLES.known)
+};
+let currentSample = "message", pinned = null;
+const cut = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+function stageData(inp, r) {
+  const B = BK[lang], ev = r.evidence, L = (e) => e.label[lang] + (e.weight ? ` (${e.weight > 0 ? "+" : ""}${e.weight})` : "");
+  const raw = inp.phone_number
+    ? [inp.phone_number, inp.claimed_identity && inp.claimed_identity !== "unknown" ? `${B.says} ${B.claims[inp.claimed_identity]}` : ""].filter(Boolean).join(" · ")
+    : [inp.text, inp.upi_id, inp.url, inp.app_name, inp.advisor_name].filter((x, i, arr) => x && String(x).trim() && !arr.some((y, j) => j !== i && y && y !== x && String(y).includes(x))).join(" · ");
+  const ents = E.extract([inp.text, inp.call_text].filter(Boolean).join("\n")), found = [], o = r.phone_origin;
+  if (o) found.push(`${B.number}: ${CALL_T[lang].kinds[o.kind]}${o.kind === "international" && o.country ? " · " + o.country : ""}${o.region ? " · " + o.region : ""}`);
+  if (inp.cnap_name) found.push(`${B.cnap}: ${inp.cnap_name}`);
+  if (inp.saved_number) found.push(`${B.saved}: ${inp.saved_number}`);
+  new Set([...ents.upi_ids.map((u) => u.text), inp.upi_id].filter(Boolean)).forEach((u) => found.push("UPI: " + u));
+  new Set([...ents.urls.map((u) => u.text), inp.url].filter(Boolean)).forEach((u) => found.push(`${B.link}: ${u}`));
+  ents.sebi_claims.forEach((c) => found.push(`${B.claim}: “${c.text}”`));
+  const warn = ev.filter((e) => e.module !== "registry" && (e.kind === "warning" || e.kind === "positive")).sort((a, b) => b.weight - a.weight);
+  const off = ev.filter((e) => e.kind === "official_match");
+  const ver = r.next_steps.filter((x) => x.code === "CALL_KNOWN_BACK" || x.code === "HANG_UP_CALL_BACK").map((x) => x.text[lang])
+    .concat(ev.filter((e) => e.kind === "unknown" || ["KNOWN_CALL_BACK", "KNOWN_CONTACT_MATCH", "OFFICIAL_CLAIM_VERIFY", "NAME_NOT_LOOKED_UP"].includes(e.code)).map((e) => e.label[lang]));
+  if (inp.url || ents.urls.length) ver.push(B.server);
+  const tot = Object.entries(r.module_totals || {}).filter(([, v]) => v).map(([m, v]) => `${T[lang].mods[m] || m} ${v}`);
+  return [
+    { state: "ok", lines: [cut(raw, 90) || "–", B.never] },
+    { state: "ok", lines: found.length ? found : [B.nothing] },
+    { state: warn.some((e) => e.kind === "warning") ? "warn" : "ok", lines: warn.length ? warn.map(L) : [B.no_warn] },
+    { state: off.length ? "warn" : "ok", lines: off.length ? off.map((e) => e.label[lang]) : [B.no_list] },
+    { state: ev.some((e) => e.kind === "unknown") ? "idle" : "ok", lines: ver.length ? ver : [B.none_left] },
+    { state: r.category === "low" ? "ok" : "warn", lines: [`${B.score}: ${r.score}/100 · ${T[lang].cats[r.category]}`, tot.length ? tot.join(" + ") : B.no_points].concat(off.length ? [B.floor] : []) }
+  ];
+}
+function sceneSample(key) {
+  if (!FLOWS[key] && !(key === "custom" && customInfo)) key = "message";
+  currentSample = key; pinned = null;
+  document.querySelectorAll("[data-flow]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.flow === key)));
+  const inp = key === "custom" ? customInfo.inp : FLOWS[key](), r = key === "custom" ? customInfo.r : E.analyze(inp), st = stageData(inp, r);
+  $("stages").innerHTML = st.map((x, i) => `<li class="stg ${x.state}"><button type="button" data-stage="${i}" aria-pressed="false"><i></i><b>${esc(BK[lang].st[i])}</b><span>${esc(x.lines[0])}</span></button></li>`).join("");
+  $("dialScore").textContent = r.score;
+  $("dialScore").style.color = `var(--c-${r.category})`;
+  $("dialCat").textContent = T[lang].cats[r.category];
+  lastStages = st; calloutFor = -1;
+  const info = { stages: st, score: r.score, category: r.category, outcome: r.category === "low" ? "pass" : r.category === "caution" ? "hold" : "block" };
+  if (world) world.setSample(info);
+}
+let calloutFor = -1;
+function calloutHook(i, x, y, k) {
+  const el = $("callout");
+  if (i < 0 || !k || k < 0.03) { el.hidden = true; return; }
+  if (calloutFor !== i) {
+    calloutFor = i; const st = lastStages[i];
+    el.className = "callout " + st.state;
+    el.innerHTML = `<b>${esc(BK[lang].st[i])}</b><ul>${st.lines.slice(0, 4).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  }
+  const hero = $("top").getBoundingClientRect();
+  if (y < hero.top + 40 || y > hero.bottom - 10) { el.hidden = true; return; }
+  el.hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const minX = innerWidth >= 900 ? document.querySelector(".hero .wrap > div").getBoundingClientRect().right + 20 : 12;
+  const left = Math.max(minX, Math.min(innerWidth - w - 12, x - w / 2)), top = Math.max(8, y - hero.top - h - 18);
+  el.style.transform = `translate(${Math.round(left - hero.left)}px,${Math.round(top)}px)`;
+  el.style.opacity = Math.min(1, k * 1.4);
+  el.style.setProperty("--ax", `${Math.round(Math.max(18, Math.min(w - 18, x - left)))}px`);
+}
+let lastStages = [];
+function stageHook(i) { document.querySelectorAll(".stg").forEach((li, k) => li.classList.toggle("on", k === i)); }
+document.querySelectorAll("[data-flow]").forEach((b) => b.addEventListener("click", () => sceneSample(b.dataset.flow)));
+$("stages").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-stage]"); if (!b) return;
+  const i = +b.dataset.stage; pinned = pinned === i ? null : i;
+  document.querySelectorAll("[data-stage]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.stage === pinned)));
+  if (world) world.pin(pinned); else stageHook(pinned);
+});
+function showSaved() { $("savedRow").hidden = $("claim").value !== "known"; }
+$("claim").addEventListener("change", showSaved); showSaved();
+
+const FONT = '"Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif';
+function rrPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function wrapLines(g, text, maxW) {
+  const out = []; let line = "";
+  for (const w of text.split(/\s+/)) { const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out;
+}
+function canvasTex(w, h, draw, mip) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  draw(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  if (!mip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
+  return t;
+}
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, ...o });
+function rrShape(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+function slab(w, h, d, r, m) {
+  const g = new THREE.ExtrudeGeometry(rrShape(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: Math.min(0.03, d / 3), bevelSize: Math.min(0.03, r / 2), bevelSegments: 2, curveSegments: 10 });
+  g.center(); return new THREE.Mesh(g, m);
+}
+function face(w, h, t) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true })); }
+function swapMap(m, t) { if (m.material.map) m.material.map.dispose(); m.material.map = t; m.material.needsUpdate = true; }
+function bars(g, w, h, rows, bg) {
+  g.fillStyle = bg || "#ffffff"; rrPath(g, 0, 0, w, h, 26); g.fill();
+  rows.forEach(([c, x, y, bw, bh]) => { g.fillStyle = c; rrPath(g, x * w, y * h, bw * w, bh * h, Math.min(bh * h, bw * w) / 2); g.fill(); });
+}
+
+function makeWorld() {
+  if (!window.THREE) throw new Error("three.js not loaded");
+  const canvas = $("world");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0d4479, 16, 42);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 160);
+  scene.add(new THREE.HemisphereLight(0xe0edff, 0x09213a, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.95); sun.position.set(-6, 10, 8); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x8ec5ff, 0.5); rim.position.set(7, 4, -8); scene.add(rim);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const FLOOR = -1.25, WHITE = 0xf8fafc, STEEL = 0x174a7a;
+  const COL = { idle: 0x45719c, ok: 0x2dd4bf, warn: 0xff3b4e, dim: 0x24507c };
+
+  // ground, shadows, dust
+  const grid = canvasTex(256, 256, (g) => { g.fillStyle = "#0b3d6c"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(160,200,255,.18)"; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256); }, true);
+  grid.wrapS = grid.wrapT = THREE.RepeatWrapping; grid.repeat.set(90, 24);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 64), new THREE.MeshLambertMaterial({ map: grid }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(40, FLOOR, -10); scene.add(floor);
+  const blobTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); r.addColorStop(0, "rgba(1,10,22,.6)"); r.addColorStop(1, "rgba(1,10,22,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+  function blob(w, d) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = FLOOR + 0.01; return m; }
+  const pts = new Float32Array(700 * 3);
+  for (let i = 0; i < 700; i++) { pts[i * 3] = -20 + Math.random() * 125; pts[i * 3 + 1] = FLOOR + Math.random() * 9; pts[i * 3 + 2] = -18 + Math.random() * 24; }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pts, 3));
+  const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xa9d0ff, size: 0.05, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(dust);
+
+  // labels
+  function sprite(h) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false })); s.userData.h = h; return s; }
+  function setLabel(s, text, o = {}) {
+    const fs = 44, pad = 26;
+    const c = document.createElement("canvas"), g = c.getContext("2d");
+    g.font = `600 ${fs}px ${FONT}`;
+    const w = Math.ceil(g.measureText(text).width) + pad * 2, h = Math.round(fs * 1.75);
+    c.width = w; c.height = h; g.font = `600 ${fs}px ${FONT}`;
+    g.fillStyle = o.bg || "rgba(6,31,56,.92)"; rrPath(g, 0, 0, w, h, h / 2); g.fill();
+    g.strokeStyle = o.border || "rgba(108,184,255,.55)"; g.lineWidth = 4; rrPath(g, 2, 2, w - 4, h - 4, h / 2 - 2); g.stroke();
+    g.fillStyle = o.color || "#eaf2fb"; g.textBaseline = "middle"; g.fillText(text, pad, h / 2 + 2);
+    const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+    if (s.material.map) s.material.map.dispose();
+    s.material.map = t; s.material.needsUpdate = true; s.scale.set((s.userData.h * w) / h, s.userData.h, 1);
+  }
+
+  // ---- station 1: the scanner (hero) ----
+  const scanner = new THREE.Group(); scene.add(scanner);
+  const SK = 0.62; scanner.scale.setScalar(SK); scanner.position.set(0.8, FLOOR * (1 - SK), 0);
+  const path = new THREE.CatmullRomCurve3([V(-6.4, 0.5, 4.4), V(-4.3, 0.58, 2.7), V(-2.2, 0.66, 1.0), V(-0.1, 0.72, -0.7), V(2.0, 0.78, -2.4), V(3.7, 0.84, -3.8)]);
+  const COL2 = { ok: COL.ok, warn: COL.warn, idle: 0xfacc15 };
+  const ICON_DRAW = [
+    (g) => { g.beginPath(); g.moveTo(128, 30); g.lineTo(128, 118); g.moveTo(94, 86); g.lineTo(128, 120); g.lineTo(162, 86); g.moveTo(62, 116); g.lineTo(62, 160); g.lineTo(194, 160); g.lineTo(194, 116); g.stroke(); },
+    (g) => { g.beginPath(); g.arc(112, 88, 44, 0, 7); g.stroke(); g.beginPath(); g.moveTo(144, 120); g.lineTo(188, 164); g.stroke(); },
+    (g) => { [[52, 1], [100, 0], [148, 1]].forEach(([y, ok]) => { g.beginPath(); if (ok) { g.moveTo(52, y); g.lineTo(64, y + 12); g.lineTo(86, y - 12); } else { g.moveTo(56, y - 11); g.lineTo(80, y + 11); g.moveTo(80, y - 11); g.lineTo(56, y + 11); } g.stroke(); g.beginPath(); g.moveTo(112, y); g.lineTo(198, y); g.stroke(); }); },
+    (g) => { g.strokeRect(72, 24, 112, 150); [60, 88, 116].forEach((y) => { g.beginPath(); g.moveTo(94, y); g.lineTo(162, y); g.stroke(); }); g.beginPath(); g.arc(166, 156, 20, 0, 7); g.stroke(); },
+    (g) => { g.beginPath(); g.arc(96, 70, 28, 0, 7); g.stroke(); g.beginPath(); g.arc(96, 172, 58, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.font = `700 96px ${FONT}`; g.fillText("?", 150, 134); },
+    (g) => { g.beginPath(); g.arc(128, 142, 80, Math.PI, 0); g.stroke(); g.beginPath(); g.moveTo(128, 142); g.lineTo(178, 94); g.stroke(); g.beginPath(); g.arc(128, 142, 11, 0, 7); g.fill(); }
+  ];
+  const iconTex = (i) => canvasTex(256, 200, (g, w, h) => { g.fillStyle = "#0e3a63"; rrPath(g, 0, 0, w, h, 22); g.fill(); g.strokeStyle = g.fillStyle = "#cfe3fa"; g.lineWidth = 12; g.lineCap = "round"; g.lineJoin = "round"; ICON_DRAW[i](g); });
+  const ST_T = [0.15, 0.28, 0.41, 0.54, 0.67, 0.8];
+  scanner.add(new THREE.Mesh(new THREE.TubeGeometry(path, 160, 0.07, 10), new THREE.MeshStandardMaterial({ color: 0x2f7fe0, emissive: 0x1d4f8a, emissiveIntensity: 0.7, roughness: 0.3 })));
+  const stations = ST_T.map((t, i) => {
+    const p = path.getPointAt(t), g = new THREE.Group(); g.position.copy(p); g.rotation.y = 0.2; scanner.add(g);
+    g.add(slab(1.3, 1.0, 0.95, 0.14, mat(STEEL, { metalness: 0.4, roughness: 0.38 })));
+    const front = face(1.02, 0.8, iconTex(i)); front.position.z = 0.51; g.add(front);
+    const light = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.07, 0.85), new THREE.MeshBasicMaterial({ color: COL.dim })); light.position.y = 0.54; g.add(light);
+    const len = p.y - 0.5 - FLOOR;
+    [-0.44, 0.44].forEach((x) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 10), mat(0x123d66)); leg.position.set(x, -0.5 - len / 2, 0); g.add(leg); });
+    const label = sprite(0.32); label.position.y = 0.98; g.add(label);
+    const sh = blob(2.0, 1.2); sh.position.x = p.x; sh.position.z = p.z; scanner.add(sh);
+    return { g, light, label, t, p };
+  });
+  // shield, from the logo outline
+  const S = 0.11, P = (x, y) => [(x - 12) * S, (12 - y) * S], shp = new THREE.Shape();
+  shp.moveTo(...P(12, 2)); shp.lineTo(...P(20, 5)); shp.lineTo(...P(20, 11)); shp.bezierCurveTo(...P(20, 16), ...P(16.6, 20.4), ...P(12, 22));
+  shp.bezierCurveTo(...P(7.4, 20.4), ...P(4, 16), ...P(4, 11)); shp.lineTo(...P(4, 5)); shp.lineTo(...P(12, 2));
+  const sg = new THREE.ExtrudeGeometry(shp, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3, curveSegments: 24 }); sg.center();
+  const shield = new THREE.Group();
+  shield.add(new THREE.Mesh(sg, mat(0x0b4f8a, { metalness: 0.35, roughness: 0.32 })));
+  const tick = new THREE.CurvePath(); const a = V(...P(8, 12), 0.27), b = V(...P(11, 15), 0.27), c = V(...P(16.5, 8.5), 0.27);
+  tick.add(new THREE.LineCurve3(a, b)); tick.add(new THREE.LineCurve3(b, c));
+  const tickMat = mat(WHITE, { emissive: 0x000000, roughness: 0.3 });
+  shield.add(new THREE.Mesh(new THREE.TubeGeometry(tick, 40, 0.1, 10), tickMat));
+  const aura = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.05, 10, 90), new THREE.MeshBasicMaterial({ color: 0x2a5f93 })); aura.position.z = -0.3; shield.add(aura);
+  shield.scale.setScalar(1.5); shield.position.set(4.5, 1.15, -4.9); shield.rotation.y = -0.6; scanner.add(shield);
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 0.3, 48), mat(0x123d66, { metalness: 0.3 })); plinth.position.set(4.5, FLOOR + 0.15, -4.9); scanner.add(plinth);
+  const ps = blob(4.2, 2.6); ps.position.set(4.6, FLOOR + 0.01, -4.7); scanner.add(ps);
+  // the data packet
+  const packetMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const packet = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16), packetMat); scanner.add(packet);
+  const glowTex = canvasTex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, "rgba(255,255,255,.95)"); r.addColorStop(0.35, "rgba(160,210,255,.45)"); r.addColorStop(1, "rgba(160,210,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); glow.scale.set(1.1, 1.1, 1); packet.add(glow);
+  const packetShadow = blob(0.9, 0.5); scanner.add(packetShadow);
+  const MOVE = 0.6, DWELL = 2.1, OUTRO = 2.8, CYC = ST_T.length * (MOVE + DWELL) + MOVE + OUTRO;
+  const ease = (x) => x * x * (3 - 2 * x);
+  function timeline(tm) {
+    let x = tm % CYC, prev = 0.02;
+    for (let i = 0; i < ST_T.length; i++) {
+      if (x < MOVE) return { t: prev + (ST_T[i] - prev) * ease(x / MOVE), stage: -1 };
+      x -= MOVE;
+      if (x < DWELL) return { t: ST_T[i], stage: i, dwell: x / DWELL };
+      x -= DWELL; prev = ST_T[i];
+    }
+    if (x < MOVE) return { t: prev + (0.985 - prev) * ease(x / MOVE), stage: -1 };
+    return { t: 0.985, stage: 6, out: (x - MOVE) / OUTRO };
+  }
+  // score badge floating over the shield
+  const OUT = { block: ["#c1121f", 0xff3b4e], hold: ["#a16207", 0xfacc15], pass: ["#0f766e", 0x2dd4bf] };
+  const badge = sprite(1.25); badge.position.set(4.5, 3.75, -4.9); scanner.add(badge);
+  const BADGE = { low: "#2dd4bf", caution: "#facc15", high: "#fb923c", very_high: "#ff5c66" };
+  function badgeTexture(info) {
+    const t = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "rgba(6,31,56,.95)"; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill();
+      g.strokeStyle = BADGE[info.category]; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 110, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0.02, info.score / 100)); g.stroke();
+      g.fillStyle = "#ffffff"; g.textAlign = "center"; g.font = `700 92px ${FONT}`; g.fillText(String(info.score), 128, 142);
+      const word = T[lang].cats[info.category]; let fs = 26; g.font = `600 ${fs}px ${FONT}`;
+      while (g.measureText(word).width > 170 && fs > 14) { fs -= 2; g.font = `600 ${fs}px ${FONT}`; }
+      g.fillStyle = BADGE[info.category]; g.fillText(word, 128, 186);
+    });
+    return t;
+  }
+  const BADGE_HEX = { low: 0x2dd4bf, caution: 0xfacc15, high: 0xfb923c, very_high: 0xff5c66 };
+  let lastStage = -2;
+  function heroFrame(tm, still, pin) {
+    const tl = pin != null ? { t: ST_T[pin], stage: pin, dwell: 0.5 } : still ? { t: ST_T[5], stage: 5, dwell: 0.5 } : timeline(tm);
+    const p = path.getPointAt(Math.min(1, tl.t)), sts = info.stages || [];
+    packet.position.copy(p); packet.scale.setScalar(1);
+    stations.forEach((s, i) => {
+      const done = sts[i] && tl.t >= s.t - 1e-4;
+      s.light.material.color.setHex(done ? COL2[sts[i].state] : COL.dim);
+      s.g.scale.setScalar(i === tl.stage && !still && pin == null ? 1 + Math.sin(tl.dwell * Math.PI) * 0.06 : 1);
+    });
+    let pc = 0xffffff;
+    if (sts[2] && tl.t > ST_T[2] + 1e-4) pc = sts[2].state === "warn" ? 0xff8a95 : 0x9ff5e6;
+    if (tl.stage === 6 || (tl.stage === 5 && tl.dwell > 0.4)) pc = BADGE_HEX[info.category];
+    packetMat.color.setHex(pc); glow.material.color.setHex(pc);
+    if (tl.stage >= 0 && tl.stage < 6 && sts[tl.stage] && station === "hero") {
+      const v = new THREE.Vector3(); stations[tl.stage].g.getWorldPosition(v); v.y += 0.72 * SK; v.project(camera);
+      calloutHook(tl.stage, (v.x + 1) / 2 * W, (1 - v.y) / 2 * H, still || pin != null ? 1 : Math.min(1, tl.dwell * 7, (1 - tl.dwell) * 7));
+    } else calloutHook(-1);
+    let flash = 0;
+    aura.material.color.setHex(0x2a5f93); aura.scale.setScalar(1); tickMat.emissiveIntensity = 0;
+    if (tl.stage === 6) {
+      const k = tl.out; flash = Math.sin(Math.min(1, k * 2.2) * Math.PI);
+      if (info.outcome === "block") { const f = Math.min(1, Math.max(0, k - 0.1) / 0.5); packet.position.y = p.y - (p.y - FLOOR - 0.17) * f * f; packet.position.x += f * 0.5; }
+      else if (info.outcome === "hold") packet.position.y += Math.sin(k * Math.PI * 6) * 0.1;
+      else packet.scale.setScalar(Math.max(0.001, 1 - k * 1.6));
+      aura.material.color.setHex(flash > 0.03 ? OUT[info.outcome][1] : 0x2a5f93); aura.scale.setScalar(1 + flash * 0.14);
+      tickMat.emissive.setHex(info.outcome === "pass" ? 0x14b8a6 : 0x000000); tickMat.emissiveIntensity = flash * 0.9;
+    }
+    badge.scale.set(1.25 * (1 + flash * 0.15), 1.25 * (1 + flash * 0.15), 1);
+    packetShadow.position.set(packet.position.x, FLOOR + 0.012, packet.position.z);
+    packetShadow.scale.setScalar(Math.max(0.3, 1.1 - (packet.position.y - FLOOR) * 0.25) * packet.scale.x);
+    if (tl.stage !== lastStage) { lastStage = tl.stage; stageHook(tl.stage); }
+  }
+
+  // ---- station 2: the six checks ----
+  const tint = (c, rows, bg) => canvasTex(512, 512 * c, (g, w, h) => bars(g, w, h, rows, bg));
+  const ICONS = [
+    () => { // message bubble
+      const g = new THREE.Group(), m = mat(WHITE, { roughness: 0.4 });
+      g.add(slab(1.15, 0.74, 0.1, 0.2, m));
+      const tail = new THREE.Shape(); tail.moveTo(-0.34, -0.3); tail.lineTo(-0.52, -0.62); tail.lineTo(-0.08, -0.34);
+      const tg = new THREE.ExtrudeGeometry(tail, { depth: 0.1, bevelEnabled: false }); tg.translate(0, 0, -0.05); g.add(new THREE.Mesh(tg, m));
+      const f = face(1.05, 0.64, tint(0.61, [["#0b4f8a", 0.08, 0.18, 0.55, 0.13], ["#c1121f", 0.08, 0.43, 0.38, 0.13], ["#9fb3c8", 0.08, 0.68, 0.72, 0.13]])); f.position.z = 0.085; g.add(f);
+      return g;
+    },
+    () => { // coin with the rupee sign
+      const top = canvasTex(256, 256, (g) => { g.fillStyle = "#e8eef5"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "#9fb3c8"; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke(); g.fillStyle = "#0b4f8a"; g.font = `700 140px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("₹", 128, 138); });
+      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 56), mat(0xc9d5e2, { metalness: 0.6, roughness: 0.3 }));
+      coin.rotation.x = Math.PI / 2; const g = new THREE.Group(); g.add(coin);
+      [1, -1].forEach((sd) => { const f = new THREE.Mesh(new THREE.CircleGeometry(0.53, 56), new THREE.MeshStandardMaterial({ map: top, roughness: 0.4, metalness: 0.2 })); f.position.z = 0.071 * sd; if (sd < 0) f.rotation.y = Math.PI; g.add(f); });
+      return g;
+    },
+    () => { // official list, two sheets
+      const g = new THREE.Group(), back = slab(0.8, 1.05, 0.04, 0.05, mat(0xdbe4ee)); back.position.set(0.12, 0.08, -0.1); g.add(back);
+      g.add(slab(0.8, 1.05, 0.04, 0.05, mat(WHITE)));
+      const f = face(0.76, 1.0, canvasTex(380, 500, (c, w, h) => { bars(c, w, h, [["#0b4f8a", 0.1, 0.08, 0.6, 0.06], ["#9fb3c8", 0.1, 0.24, 0.8, 0.04], ["#9fb3c8", 0.1, 0.34, 0.7, 0.04], ["#c1121f", 0.1, 0.44, 0.8, 0.04], ["#9fb3c8", 0.1, 0.54, 0.65, 0.04], ["#9fb3c8", 0.1, 0.64, 0.75, 0.04]]); c.strokeStyle = "#c1121f"; c.lineWidth = 9; c.beginPath(); c.arc(w * 0.72, h * 0.84, 42, 0, 7); c.stroke(); }));
+      f.position.z = 0.036; g.add(f); return g;
+    },
+    () => { // browser window with a lookalike address
+      const g = new THREE.Group(); g.add(slab(1.3, 0.88, 0.07, 0.08, mat(WHITE)));
+      const f = face(1.24, 0.82, canvasTex(620, 410, (c, w, h) => {
+        bars(c, w, h, [["#dbe4ee", 0, 0, 1, 0.2], ["#9fb3c8", 0.06, 0.32, 0.5, 0.08], ["#9fb3c8", 0.06, 0.48, 0.86, 0.06], ["#9fb3c8", 0.06, 0.6, 0.7, 0.06], ["#0b4f8a", 0.06, 0.76, 0.3, 0.1]]);
+        ["#c1121f", "#a16207", "#0f766e"].forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.arc(30 + i * 30, 41, 9, 0, 7); c.fill(); });
+        c.fillStyle = "#ffffff"; rrPath(c, 130, 20, 440, 42, 21); c.fill(); c.fillStyle = "#c1121f"; c.font = `700 26px ${FONT}`; c.fillText("zer0dha-pro.top", 150, 50);
+      }));
+      f.position.z = 0.067; g.add(f); return g;
+    },
+    () => { // phone with an APK icon
+      const g = new THREE.Group(); g.add(slab(0.62, 1.22, 0.09, 0.12, mat(0x1a1f29, { metalness: 0.5, roughness: 0.35 })));
+      const cols = ["#2f7fe0", "#0f766e", "#a16207", "#6b7a90", "#c1121f", "#2f7fe0", "#6b7a90", "#0f766e", "#2f7fe0"];
+      const f = face(0.54, 1.12, canvasTex(270, 560, (c, w, h) => {
+        c.fillStyle = "#0f172a"; rrPath(c, 0, 0, w, h, 30); c.fill();
+        cols.forEach((col, i) => { const x = 28 + (i % 3) * 78, y = 90 + Math.floor(i / 3) * 96; c.fillStyle = col; rrPath(c, x, y, 58, 58, 14); c.fill(); });
+        c.fillStyle = "#fff"; c.font = `700 19px ${FONT}`; c.textAlign = "center"; c.fillText("APK", 28 + 78 + 29, 90 + 96 + 36);
+      }));
+      f.position.z = 0.08; g.add(f); return g;
+    },
+    () => { // handset with ring waves
+      const g = new THREE.Group(), hs = new THREE.Group(), m = mat(0x1a1f29, { metalness: 0.45, roughness: 0.35 });
+      hs.rotation.z = 0.55; hs.position.set(-0.1, -0.1, 0); g.add(hs);
+      hs.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-0.5, -0.22, 0), V(0, 0.4, 0), V(0.5, -0.22, 0)), 28, 0.1, 12), m));
+      [-1, 1].forEach((s) => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.2, 24), m); cup.position.set(0.5 * s, -0.3, 0); cup.rotation.z = s * 0.45; hs.add(cup); });
+      [0.55, 0.78].forEach((r) => { const w = new THREE.Mesh(new THREE.TorusGeometry(r, 0.03, 6, 32, 1.3), new THREE.MeshBasicMaterial({ color: COL.warn })); w.rotation.z = Math.PI / 2 - 1.1; w.position.set(0.15, 0.15, 0); g.add(w); });
+      return g;
+    }
+  ];
+  const BOARDS = [
+    [["“Guaranteed 5% daily returns”", "bad"], ["“Last chance, join VIP group”", "bad"]],
+    [["abc.brk@validhdfc", "ok"], ["rajesh.k@okaxis", "bad"]],
+    [["RBI Alert List", null], ["NSE investor cautions", null]],
+    [["zerodha.com", "ok"], ["zer0dha-pro.top", "bad"]],
+    [["Play Store: official publisher", "ok"], ["ZerodhaPro.apk", "bad"]],
+    [["1600 123 456 · bank", "ok"], ["98765 43210 · “bank”", "bad"]]
+  ];
+  function mark(g, x, y, kind) {
+    g.lineWidth = 7; g.lineCap = "round"; g.strokeStyle = kind === "ok" ? "#2dd4bf" : "#ff5c66";
+    g.beginPath(); g.arc(x, y, 19, 0, 7); g.stroke(); g.beginPath();
+    if (kind === "ok") { g.moveTo(x - 9, y + 1); g.lineTo(x - 2, y + 8); g.lineTo(x + 10, y - 7); }
+    else { g.moveTo(x - 7, y - 7); g.lineTo(x + 7, y + 7); g.moveTo(x + 7, y - 7); g.lineTo(x - 7, y + 7); }
+    g.stroke();
+  }
+  const boardTex = (rows) => canvasTex(720, 300, (g, w, h) => {
+    g.fillStyle = "rgba(6,31,56,.9)"; rrPath(g, 4, 4, w - 8, h - 8, 28); g.fill();
+    g.strokeStyle = "rgba(108,184,255,.5)"; g.lineWidth = 4; rrPath(g, 4, 4, w - 8, h - 8, 28); g.stroke();
+    rows.forEach(([text, kind], i) => {
+      const y = 108 + i * 96; g.font = `600 40px ${FONT}`;
+      g.fillStyle = kind === "bad" ? "#ffc2c7" : kind === "ok" ? "#b7f5ea" : "#eaf2fb";
+      g.fillText(text, kind ? 96 : 48, y + 14); if (kind) mark(g, 58, y, kind);
+    });
+  });
+  const checks = new THREE.Group(); checks.position.x = 40; scene.add(checks);
+  const peds = MODS.map((m, i) => {
+    const x = (i - 2.5) * 2.7, z = -Math.abs(i - 2.5) * 0.35;
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -x * 0.04;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.72, 0.5, 40), mat(0x123f6b, { metalness: 0.3, roughness: 0.45 })); base.position.y = FLOOR + 0.25;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.035, 8, 48), new THREE.MeshBasicMaterial({ color: COL.dim })); ring.rotation.x = Math.PI / 2; ring.position.y = FLOOR + 0.5;
+    const icon = ICONS[i](); icon.position.y = 0.25;
+    const label = sprite(0.32); label.position.y = 1.62;
+    const board = face(2.35, 0.98, boardTex(BOARDS[i])); board.position.set(0, 2.55, -1.7); board.rotation.x = -0.06;
+    g.add(base, ring, icon, label, board, blob(1.7, 1.1)); checks.add(g);
+    return { g, ring, icon, label, board, x, z };
+  });
+
+  // ---- station 3: the unknown call ----
+  const callG = new THREE.Group(); callG.position.x = 80; scene.add(callG);
+  const phone = new THREE.Group(); phone.position.set(0, 0.5, 0); callG.add(phone);
+  phone.add(slab(1.6, 3.2, 0.12, 0.26, mat(0x1a1f29, { metalness: 0.55, roughness: 0.3 })));
+  const screen = face(1.46, 3.04, null); screen.position.z = 0.1; phone.add(screen);
+  const waves = [0, 1, 2].map(() => { const w = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 8, 90), new THREE.MeshBasicMaterial({ color: 0x8ec5ff, transparent: true, depthWrite: false })); w.position.z = -0.2; phone.add(w); return w; });
+  const ph = blob(2.6, 1.3); ph.position.set(0, FLOOR + 0.01, 0.2); callG.add(ph);
+  const TAGS = [["tag_a", -1, 1.75, true], ["tag_b", 1, 1.05, true], ["tag_c", -1, 0.1, true], ["tag_d", 1, -0.7, false]];
+  const tags = TAGS.map(([, side, y]) => { const s = sprite(0.27); s.position.set(side, y, 0.75); callG.add(s); return s; });
+  function phoneTex() {
+    const s = SC[lang];
+    return canvasTex(600, 1250, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#1e3350"); gr.addColorStop(1, "#0d1626");
+      g.fillStyle = gr; rrPath(g, 0, 0, w, h, 70); g.fill();
+      g.textAlign = "center"; g.fillStyle = "#c3d6ee"; g.font = `500 36px ${FONT}`; g.fillText(s.ph_in, w / 2, 170);
+      g.fillStyle = "#33496a"; g.beginPath(); g.arc(w / 2, 360, 112, 0, 7); g.fill();
+      g.fillStyle = "#e2e8f0"; g.font = `700 82px ${FONT}`; g.fillText("RK", w / 2, 390);
+      g.fillStyle = "#ffffff"; g.font = `700 58px ${FONT}`; g.fillText("Ramesh Kumar", w / 2, 575);
+      g.fillStyle = "#c3d6ee"; g.font = `500 40px ${FONT}`; g.fillText("+91 98765 43210", w / 2, 640);
+      g.fillStyle = "#8ea9c7"; g.font = `500 29px ${FONT}`; wrapLines(g, s.ph_cnap, w - 90).forEach((l, i) => g.fillText(l, w / 2, 705 + i * 40));
+      [["#dc2626", w * 0.28, 2.36], ["#16a34a", w * 0.72, 0]].forEach(([col, x, rot]) => {
+        g.fillStyle = col; g.beginPath(); g.arc(x, h - 210, 74, 0, 7); g.fill();
+        g.save(); g.translate(x, h - 210); g.rotate(rot); g.strokeStyle = "#fff"; g.lineWidth = 16; g.lineCap = "round"; g.beginPath(); g.arc(0, 14, 30, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.restore();
+      });
+    });
+  }
+
+  // ---- camera, layout, loop ----
+  let W = 1, H = 1, last = performance.now(), time = 0, active = 0, info = { outcome: "block", stages: [], score: 0, category: "low" }, pinStage = null, need = true, drag = 0, station = "hero", vis = 1, first = true;
+  const bands = [...document.querySelectorAll("[data-station]")], steps = [...document.querySelectorAll(".step")];
+  const cur = { pos: V(0, 0, 0), look: V(0, 0, 0), ox: 0, oy: 0 };
+  function target() {
+    let pos, look;
+    if (station === "checks") { const p = peds[active]; pos = V(40 + p.x * 0.85, 2.6, 10.6); look = V(40 + p.x, 0.75, -0.8); }
+    else if (station === "call") { pos = V(80.5, 1.2, 11.2); look = V(80, 0.45, 0); }
+    else { pos = V(1.2, 2.4, 11.6); look = V(0.9, 0.35, -1.0); }
+    const wide = W >= 900, asp = W / H;
+    let k = wide ? 1 : (asp < 1 ? 1 + (1 - asp) * 1.05 : 1.08) * (station === "call" ? 0.8 : station === "hero" ? 1.08 : 1);
+    if (!wide && station === "hero") { look.x -= 0.35; pos.x -= 0.35; }
+    if (wide && station === "hero") k = Math.max(1, (0.9 * H) / Math.max(320, W - 680));
+    pos = look.clone().add(pos.sub(look).multiplyScalar(k));
+    return { pos, look, ox: wide ? (station === "hero" ? -370 : -W * (station === "checks" ? 0.22 : 0.18)) : 0, oy: wide ? (station === "hero" ? -H * 0.04 : 0) : H * (station === "checks" ? 0.2 : 0.23) };
+  }
+  function pick() {
+    let best = null, bv = 0;
+    for (const b of bands) { const r = b.getBoundingClientRect(), v = Math.min(r.bottom, H) - Math.max(r.top, 0); if (v > bv) { bv = v; best = b; } }
+    vis = bv; if (best && best.dataset.station !== station) { station = best.dataset.station; need = true; }
+    if (station === "checks") {
+      let bi = active, bd = 1e9;
+      steps.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - H * 0.55); if (d < bd) { bd = d; bi = i; } });
+      if (bi !== active) { active = bi; need = true; steps.forEach((s, i) => s.classList.toggle("on", i === bi)); }
+    }
+  }
+  function resize() {
+    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, W < 700 ? 1.5 : 1.75));
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.fov = W < 900 ? 46 : 38; camera.updateProjectionMatrix(); need = true;
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (document.hidden) return;
+    pick();
+    if (vis <= 0 || (reduced && !need)) return;
+    need = false;
+    if (!reduced) time += dt;
+    const tg = target(), f = first || reduced ? 1 : 1 - Math.exp(-dt * 3.2); first = false;
+    cur.pos.lerp(tg.pos, f); cur.look.lerp(tg.look, f); cur.ox += (tg.ox - cur.ox) * f; cur.oy += (tg.oy - cur.oy) * f;
+    camera.position.copy(cur.pos); camera.lookAt(cur.look); camera.setViewOffset(W, H, cur.ox, cur.oy, W, H);
+    heroFrame(time, reduced, pinStage);
+    scanner.rotation.y += (drag - scanner.rotation.y) * (reduced ? 1 : 0.12);
+    peds.forEach((p, i) => {
+      const on = i === active;
+      p.icon.position.y += ((on ? 0.62 : 0.22) - p.icon.position.y) * (reduced ? 1 : 0.1);
+      p.icon.rotation.y = on && !reduced ? Math.sin(time * 1.3) * 0.45 : p.icon.rotation.y * 0.9;
+      p.ring.material.color.setHex(on ? 0x6cb8ff : COL.dim);
+      p.label.material.opacity = on ? 1 : 0.6;
+      p.board.material.opacity += ((on ? 1 : 0.28) - p.board.material.opacity) * (reduced ? 1 : 0.12);
+    });
+    phone.rotation.set(-0.04, -0.3 + (reduced ? 0 : Math.sin(time * 0.8) * 0.07), 0);
+    waves.forEach((w, i) => { const q = reduced ? (i + 1) / 4 : (time * 0.45 + i / 3) % 1; w.scale.setScalar(1.4 + q * 1.7); w.material.opacity = (1 - q) * 0.7; });
+    dust.position.y = reduced ? 0 : Math.sin(time * 0.25) * 0.3;
+    renderer.render(scene, camera);
+  }
+
+  const hero = $("top"); let x0 = null, r0 = 0;
+  hero.addEventListener("pointerdown", (e) => { if (e.target.closest("a,button,input,textarea,select,.live")) return; x0 = e.clientX; r0 = drag; hero.classList.add("dragging"); });
+  addEventListener("pointermove", (e) => { if (x0 === null) return; drag = Math.max(-0.75, Math.min(0.75, r0 + (e.clientX - x0) / 260)); need = true; });
+  const stop = () => { x0 = null; hero.classList.remove("dragging"); };
+  addEventListener("pointerup", stop); addEventListener("pointercancel", stop);
+  addEventListener("scroll", () => (need = true), { passive: true });
+  const worldRO = new ResizeObserver(resize); worldRO.observe(canvas);
+  resize();
+
+  function relabel() {
+    stations.forEach((st, i) => setLabel(st.label, BK[lang].st[i]));
+    peds.forEach((p, i) => setLabel(p.label, T[lang].mods[MODS[i]]));
+    tags.forEach((s, i) => { setLabel(s, SC[lang][TAGS[i][0]], TAGS[i][3] ? { border: "#ff5c66", color: "#ffd5d9", bg: "rgba(60,8,16,.94)" } : {}); s.position.x = TAGS[i][1] * (0.35 + s.scale.x / 2); });
+    swapMap(screen, phoneTex());
+    need = true;
+  }
+  function setSample(inf) {
+    info = inf; time = 0; pinStage = null; lastStage = -2; calloutFor = -1;
+    if (badge.material.map) badge.material.map.dispose(); badge.material.map = badgeTexture(info); badge.material.needsUpdate = true;
+    need = true;
+  }
+  function pin(i) { pinStage = i; need = true; }
+  if (document.fonts) document.fonts.ready.then(() => { relabel(); sceneSample(currentSample); });
+  requestAnimationFrame(frame);
+  return { relabel, setSample, pin };
+}
+
+$("report").addEventListener("click", (e) => { if (!e.target.closest("#see3d")) return; sceneSample("custom"); $("top").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+const navLinks = [...document.querySelectorAll("nav a")];
+const navSpy = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) navLinks.forEach((a) => a.getAttribute("href") === "#" + e.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")); }), { rootMargin: "-45% 0px -50% 0px" });
+["top", "how", "call", "check", "new", "status"].forEach((id) => $(id) && navSpy.observe($(id)));
+
+// The 3D film: chapters and captions in the page language
+const CH = [0, 6, 13, 20, 27, 34, 41], FILM_END = 49;
+const SV = {
+  en: { ch: ["Across borders", "The hook", "Fake group", "Fake profits", "Money trail", "The trap", "Check first"], cap: [
+    "Investment scams cross borders. The message can come from anywhere, to anyone.",
+    "It starts with a message or an ad: guaranteed daily returns, no risk, a \"SEBI registered\" advisor.",
+    "You are added to a \"VIP\" group. The members posting profits are fake accounts or paid helpers.",
+    "A lookalike app shows your money growing fast. The balance is only a number on their screen.",
+    "You pay by UPI to personal accounts. The money is quickly passed through other accounts and out of reach.",
+    "When you try to withdraw, they ask for \"tax\" or a \"fee\" first. Then the app and the group disappear.",
+    "Check before you pay. InvestGuard flags the warning signs. Lost money? Call 1930 or report at cybercrime.gov.in."], play: "Play the film", pause: "Pause the film", sOn: "Sound on", sOff: "Sound off" },
+  hi: { ch: ["सीमाओं के पार", "चारा", "नकली ग्रुप", "नकली मुनाफ़ा", "पैसे का रास्ता", "फंदा", "पहले जाँचें"], cap: [
+    "निवेश धोखाधड़ी सीमाओं के पार चलती है। संदेश कहीं से भी, किसी को भी आ सकता है।",
+    "शुरुआत एक संदेश या विज्ञापन से होती है: रोज़ गारंटीड रिटर्न, कोई जोखिम नहीं, \"सेबी पंजीकृत\" सलाहकार।",
+    "आपको एक \"VIP\" ग्रुप में जोड़ा जाता है। मुनाफ़ा दिखाने वाले सदस्य नकली खाते या पैसे लेकर काम करने वाले होते हैं।",
+    "एक नकली ऐप आपका पैसा तेज़ी से बढ़ता दिखाता है। बैलेंस सिर्फ़ उनकी स्क्रीन पर एक संख्या है।",
+    "आप UPI से निजी खातों में पैसे भेजते हैं। पैसा जल्दी से दूसरे खातों से होकर पहुँच से बाहर कर दिया जाता है।",
+    "जब आप पैसे निकालना चाहते हैं, तो पहले \"टैक्स\" या \"फ़ीस\" मांगी जाती है। फिर ऐप और ग्रुप गायब हो जाते हैं।",
+    "पैसे देने से पहले जाँचें। InvestGuard चेतावनी संकेत दिखाता है। पैसे गँवाए? 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।"], play: "फ़िल्म चलाएँ", pause: "फ़िल्म रोकें", sOn: "आवाज़ चालू करें", sOff: "आवाज़ बंद करें" },
+  te: { ch: ["సరిహద్దుల దాటి", "ఎర", "నకిలీ గ్రూప్", "నకిలీ లాభాలు", "డబ్బు దారి", "ఉచ్చు", "ముందే తనిఖీ"], cap: [
+    "పెట్టుబడి మోసాలు సరిహద్దులు దాటుతాయి. మెసేజ్ ఎక్కడి నుంచైనా, ఎవరికైనా రావచ్చు.",
+    "ఒక మెసేజ్ లేదా ప్రకటనతో మొదలవుతుంది: రోజూ గ్యారంటీ లాభాలు, రిస్క్ లేదు, \"సెబీ రిజిస్టర్డ్\" సలహాదారు.",
+    "మిమ్మల్ని ఒక \"VIP\" గ్రూప్‌లో చేరుస్తారు. లాభాలు పోస్ట్ చేసే సభ్యులు నకిలీ ఖాతాలు లేదా డబ్బు తీసుకుని పనిచేసేవాళ్లు.",
+    "ఒక నకిలీ యాప్ మీ డబ్బు వేగంగా పెరుగుతున్నట్టు చూపిస్తుంది. బ్యాలెన్స్ వాళ్ల స్క్రీన్‌పై ఒక అంకె మాత్రమే.",
+    "మీరు UPIతో వ్యక్తిగత ఖాతాలకు డబ్బు పంపుతారు. ఆ డబ్బును వేగంగా వేరే ఖాతాల ద్వారా అందకుండా తరలిస్తారు.",
+    "మీరు డబ్బు తీయాలనుకున్నప్పుడు, ముందు \"ట్యాక్స్\" లేదా \"ఫీజు\" అడుగుతారు. తర్వాత యాప్, గ్రూప్ మాయమవుతాయి.",
+    "డబ్బు కట్టే ముందు తనిఖీ చేయండి. InvestGuard హెచ్చరిక సంకేతాలను చూపిస్తుంది. డబ్బు పోయిందా? 1930కి కాల్ చేయండి లేదా cybercrime.gov.inలో ఫిర్యాదు చేయండి."], play: "సినిమా ప్లే చేయండి", pause: "సినిమా ఆపండి", sOn: "సౌండ్ ఆన్", sOff: "సౌండ్ ఆఫ్" }
+};
+const EX = {
+  ch: [0, 6, 13.5, 39.9, 61.9, 70.9, 77.9, 99.9, 107.9], end: 113.4,
+  en: { ch: ["Welcome", "The problem", "How a scam works", "Inside the backend", "Six checks", "Unknown caller", "Live demo", "Never does", "Get help"], cap: [
+    "InvestGuard checks investment offers and phone calls for the warning signs of a scam.",
+    "Investment scams take most of the money lost to cyber fraud in India.",
+    "How a scam works: the hook, a fake group, fake profits, the money trail and the trap.",
+    "Inside the backend: a data packet moves through six stages to a risk score.",
+    "Six checks, each shown in 3D with a safe and a risky example.",
+    "Unknown caller: where the number is from, the 1600 rule, the name shown and what they asked for.",
+    "Live demo: paste a message, get a score with every warning sign, and check a \"new number\" call.",
+    "InvestGuard never asks for your PIN, OTP or passwords, and never looks up who owns a number.",
+    "Check before you pay. Lost money? Call 1930 or report at cybercrime.gov.in."] },
+  hi: { ch: ["परिचय", "समस्या", "धोखाधड़ी कैसे होती है", "बैकएंड के अंदर", "छह जाँचें", "अनजान कॉल", "लाइव डेमो", "कभी नहीं करता", "मदद"], cap: [
+    "InvestGuard निवेश ऑफ़र और फ़ोन कॉल में धोखाधड़ी के चेतावनी संकेत जाँचता है।",
+    "भारत में साइबर धोखाधड़ी से गया ज़्यादातर पैसा निवेश घोटालों में जाता है।",
+    "धोखाधड़ी कैसे होती है: चारा, नकली ग्रुप, नकली मुनाफ़ा, पैसे का रास्ता और फंदा।",
+    "बैकएंड के अंदर: एक डेटा पैकेट छह चरणों से होकर जोखिम स्कोर तक पहुँचता है।",
+    "छह जाँचें, हर एक 3D में सुरक्षित और जोखिम भरे उदाहरण के साथ।",
+    "अनजान कॉल: नंबर कहाँ का है, 1600 नियम, दिखा नाम और उन्होंने क्या मांगा।",
+    "लाइव डेमो: संदेश डालें, हर चेतावनी संकेत के साथ स्कोर पाएँ, और \"नया नंबर\" वाली कॉल जाँचें।",
+    "InvestGuard कभी आपका PIN, OTP या पासवर्ड नहीं मांगता, और कभी नहीं खोजता कि नंबर किसका है।",
+    "पैसे देने से पहले जाँचें। पैसे गँवाए? 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।"] },
+  te: { ch: ["పరిచయం", "సమస్య", "మోసం ఎలా జరుగుతుంది", "బ్యాకెండ్ లోపల", "ఆరు తనిఖీలు", "తెలియని కాల్", "లైవ్ డెమో", "ఎప్పుడూ చేయనిది", "సహాయం"], cap: [
+    "InvestGuard పెట్టుబడి ఆఫర్లు, ఫోన్ కాల్స్‌లో మోసపు హెచ్చరిక సంకేతాలను తనిఖీ చేస్తుంది.",
+    "భారత్‌లో సైబర్ మోసాల్లో పోయే డబ్బులో ఎక్కువ భాగం పెట్టుబడి మోసాలదే.",
+    "మోసం ఎలా జరుగుతుంది: ఎర, నకిలీ గ్రూప్, నకిలీ లాభాలు, డబ్బు దారి, ఉచ్చు.",
+    "బ్యాకెండ్ లోపల: ఒక డేటా ప్యాకెట్ ఆరు దశల గుండా వెళ్లి రిస్క్ స్కోర్ వస్తుంది.",
+    "ఆరు తనిఖీలు, ప్రతిదీ 3Dలో సురక్షిత, ప్రమాదకర ఉదాహరణలతో.",
+    "తెలియని కాల్: నంబర్ ఎక్కడిది, 1600 నియమం, కనిపించిన పేరు, వాళ్లు ఏం అడిగారు.",
+    "లైవ్ డెమో: మెసేజ్ ఇవ్వండి, ప్రతి హెచ్చరిక సంకేతంతో స్కోర్ పొందండి, \"కొత్త నంబర్\" కాల్‌ను తనిఖీ చేయండి.",
+    "InvestGuard మీ PIN, OTP, పాస్‌వర్డ్‌లు ఎప్పుడూ అడగదు, నంబర్ ఎవరిదో ఎప్పుడూ వెతకదు.",
+    "డబ్బు కట్టే ముందు తనిఖీ చేయండి. డబ్బు పోయిందా? 1930కి కాల్ చేయండి లేదా cybercrime.gov.inలో ఫిర్యాదు చేయండి."] }
+};
+let vid = "scam";
+const vCH = () => (vid === "scam" ? CH : EX.ch), vEND = () => (vid === "scam" ? FILM_END : EX.end), vTXT = () => (vid === "scam" ? SV[lang] : EX[lang]);
+const vSRC = () => (vid === "scam" ? `media/scam-story-${lang}.mp4` : "media/investguard-explained.mp4");
+const film = $("film"), player = $("player"), filmReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let userPaused = false, capIdx = -1, filmRAF = 0;
+const chapterAt = (t) => vCH().reduce((n, c, k) => (t >= c ? k : n), 0);
+function filmTick() {
+  const t = film.currentTime || 0, i = chapterAt(t);
+  if (i !== capIdx) { capIdx = i; $("capLine").textContent = vTXT().cap[i]; }
+  const ch = vCH(), end = vEND();
+  document.querySelectorAll("#chapters button").forEach((b, k) => {
+    const a = ch[k], z = ch[k + 1] || end;
+    b.querySelector("i").style.width = Math.max(0, Math.min(1, (t - a) / (z - a))) * 100 + "%";
+    b.classList.toggle("on", k === i);
+  });
+}
+function soundLabel() { $("filmSound").setAttribute("aria-pressed", String(!film.muted)); $("filmSoundTxt").textContent = film.muted ? SV[lang].sOn : SV[lang].sOff; }
+function filmLang() {
+  const want = vSRC();
+  if (film.dataset.src !== want) {   // each language has its own scam film, with built-in titles and subtitles
+    const at = film.dataset.vid === vid ? film.currentTime || 0 : 0, wasPlaying = !film.paused || film.dataset.vid !== vid;
+    film.dataset.src = want; film.dataset.vid = vid; film.src = want;
+    film.poster = vid === "scam" ? "media/scam-poster.jpg" : "media/explained-poster.jpg";
+    film.addEventListener("loadedmetadata", () => { try { if (at) film.currentTime = at; } catch (e) {} if (wasPlaying && !userPaused) playFilm(); }, { once: true });
+  }
+  soundLabel();
+  $("chapters").style.setProperty("--n", vCH().length);
+  $("chapters").innerHTML = vCH().map((c, i) => `<button type="button" data-ch="${i}"><span class="bar"><i></i></span>${esc(vTXT().ch[i])}</button>`).join("");
+  $("filmPlay").setAttribute("aria-label", SV[lang].play); capIdx = -1; filmTick();
+}
+const filmLoop = () => { filmTick(); if (!film.paused) filmRAF = requestAnimationFrame(filmLoop); };
+const playFilm = () => { userPaused = false; const p = film.play(); if (p) p.catch(() => { if (!film.muted) { film.muted = true; soundLabel(); const q = film.play(); if (q) q.catch(() => {}); } }); };
+film.addEventListener("playing", () => { player.classList.add("playing"); cancelAnimationFrame(filmRAF); filmLoop(); });
+film.addEventListener("error", () => player.classList.remove("playing"));
+film.addEventListener("pause", () => { player.classList.remove("playing"); filmTick(); });
+film.addEventListener("ended", () => { player.classList.remove("playing"); userPaused = true; });
+film.addEventListener("seeked", filmTick);
+film.addEventListener("click", () => { if (film.paused) playFilm(); else { userPaused = true; film.pause(); } });
+$("filmPlay").addEventListener("click", playFilm);
+$("filmSound").addEventListener("click", () => { film.muted = !film.muted; soundLabel(); if (!film.muted && film.paused) playFilm(); });
+film.addEventListener("volumechange", soundLabel);
+$("watchFilm").addEventListener("click", playFilm);
+$("chapters").addEventListener("click", (e) => { const b = e.target.closest("[data-ch]"); if (!b) return; film.currentTime = vCH()[+b.dataset.ch] + 0.01; playFilm(); });
+document.querySelectorAll("[data-vid]").forEach((b) => b.addEventListener("click", () => {
+  if (vid === b.dataset.vid) return;
+  vid = b.dataset.vid; document.querySelectorAll("[data-vid]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  filmLang();
+}));
+const filmIO = new IntersectionObserver((es) => {
+  const e = es[es.length - 1];
+  if (e.intersectionRatio >= 0.5 && !userPaused && !filmReduced) playFilm();
+  else if (e.intersectionRatio < 0.2 && !film.paused) film.pause();
+}, { threshold: [0, 0.2, 0.5] });
+filmIO.observe(player);
+filmLang();
+
+// The score in the report as a small 3D ring
+function makeGauge() {
+  if (!window.THREE) throw new Error("three.js not loaded");
+  const canvas = document.createElement("canvas"); canvas.setAttribute("aria-hidden", "true");
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(132, 132, false);
+  const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0, 7.6);
+  s.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.95)); const d = new THREE.DirectionalLight(0xffffff, 0.8); d.position.set(-3, 5, 6); s.add(d);
+  const g = new THREE.Group(); g.rotation.x = -0.5; s.add(g);
+  const trackMat = mat(0xdde3ea, { roughness: 0.7 }), arcMat = mat(0xc1121f, { roughness: 0.32, metalness: 0.1 });
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.17, 18, 120), trackMat));
+  let arc = null, shown = 0, raf = 0;
+  function setArc(fr) {
+    if (arc) { g.remove(arc); arc.geometry.dispose(); arc = null; }
+    if (fr < 0.004) return;
+    arc = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.25, 18, Math.max(6, Math.round(120 * fr)), Math.PI * 2 * fr), arcMat);
+    arc.rotation.z = -Math.PI / 2; arc.scale.x = -1; arc.position.z = 0.02; g.add(arc);
+  }
+  const probe = document.createElement("span"); probe.style.display = "none"; document.body.appendChild(probe);
+  const css = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+  function show(host, score, cat) {
+    host.appendChild(canvas);
+    arcMat.color.set(css({ low: "--low", caution: "--caution", high: "--high", very_high: "--vhigh" }[cat]));
+    trackMat.color.set(css("--line"));
+    const from = shown, to = score / 100, t0 = performance.now(), dur = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700;
+    cancelAnimationFrame(raf);
+    const step = (now) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - (1 - k) ** 3;
+      shown = from + (to - from) * e; setArc(shown); g.rotation.y = (1 - e) * 0.6; r.render(s, cam);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  return { show };
+}
+
+// When this site is served by the InvestGuard API, checks run on the server too (adding domain age
+// and Google Safe Browsing) and are saved for signed-in users. On its own the page works without it.
+let apiOn = false;
+const apiToken = () => { try { return localStorage.getItem("ig-token"); } catch (e) { return null; } };
+if (/^https?:$/.test(location.protocol)) fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.status === "ok") { apiOn = true; $("acctLink").hidden = false; } }).catch(() => {});
+const localRun = run;
+run = function (quiet) {
+  localRun(quiet);
+  if (!apiOn || quiet || !lastInput) return;
+  const sent = lastInput, t = apiToken();
+  fetch("/api/analyze", { method: "POST", headers: { "content-type": "application/json", ...(t ? { authorization: "Bearer " + t } : {}) },
+    body: JSON.stringify({ ...sent, language: lang, user_checks: Object.entries(checks).map(([portal, result]) => ({ portal, result })) }) })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => { if (!r || r.error || lastInput !== sent) return; last = r; render(r); if (customInfo) customInfo.r = r; });
+};
+
+try { world = makeWorld(); } catch (err) { document.documentElement.classList.add("no3d"); console.warn("3D world off:", err.message); }
+try { G3 = makeGauge(); } catch (err) { G3 = null; }
+setLang(lang);
+fill("scam_en"); run(true);
+
+// Installable app and "Share to InvestGuard". The service worker receives what another app shares
+// (WhatsApp, Telegram, SMS, a screenshot), keeps it only until this page picks it up, and the
+// check runs at once. Nothing is read from the phone unless the user shares it.
+const SH = {
+  en: { reading: "Reading the screenshot…", ocr_off: "Reading screenshots needs the InvestGuard server. Paste the message text instead.", ocr_fail: "Could not read text from that screenshot. Paste the message text instead." },
+  hi: { reading: "स्क्रीनशॉट पढ़ा जा रहा है…", ocr_off: "स्क्रीनशॉट पढ़ने के लिए InvestGuard सर्वर चाहिए। इसकी जगह संदेश का टेक्स्ट पेस्ट करें।", ocr_fail: "उस स्क्रीनशॉट से टेक्स्ट नहीं पढ़ा जा सका। इसकी जगह संदेश का टेक्स्ट पेस्ट करें।" },
+  te: { reading: "స్క్రీన్‌షాట్ చదువుతున్నాం…", ocr_off: "స్క్రీన్‌షాట్ చదవడానికి InvestGuard సర్వర్ కావాలి. బదులుగా మెసేజ్ టెక్స్ట్ పేస్ట్ చేయండి.", ocr_fail: "ఆ స్క్రీన్‌షాట్ నుంచి టెక్స్ట్ చదవలేకపోయాం. బదులుగా మెసేజ్ టెక్స్ట్ పేస్ట్ చేయండి." },
+};
+let installEvt = null;
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+}
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").hidden = false; });
+addEventListener("appinstalled", () => { installEvt = null; $("installBtn").hidden = true; });
+$("installBtn").addEventListener("click", async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch (e) {}
+  installEvt = null; $("installBtn").hidden = true;
+});
+
+async function readShare() {
+  let data = null, image = null;
+  try {
+    const cache = await caches.open("ig-share");
+    const r = await cache.match("shared");
+    if (r) {
+      data = await r.json();
+      if (data.image) { const ir = await cache.match("shared-image"); if (ir) image = await ir.blob(); }
+      await cache.delete("shared"); await cache.delete("shared-image");
+    }
+  } catch (e) {}
+  return { data, image };
+}
+
+async function ocrShared(image) {
+  try {
+    const h = await fetch("/api/health").then((r) => (r.ok ? r.json() : null));
+    if (!h || h.status !== "ok") return { off: true };
+    const r = await fetch("/api/ocr", { method: "POST", headers: { "content-type": image.type || "image/png" }, body: image });
+    const j = r.ok ? await r.json() : null;
+    return { text: j && j.text ? j.text : "" };
+  } catch (e) { return { off: true }; }
+}
+
+async function takeShared() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("shared")) return;
+  history.replaceState(null, "", location.pathname + "#check");
+  const { data, image } = await readShare();
+  let text = data && data.text ? data.text : [q.get("title"), q.get("text"), q.get("url")].filter(Boolean).join("\n");
+  setMode("offer");
+  ["upi", "url", "app", "pub", "adv"].forEach((id) => { $(id).value = ""; });
+  $("text").value = text;
+  $("check").scrollIntoView();
+  let note = "";
+  if (image) {
+    $("formErr").textContent = SH[lang].reading;
+    const o = await ocrShared(image);
+    if (o.text) text = [text, o.text].filter(Boolean).join("\n").slice(0, 5000);
+    $("text").value = text;
+    note = o.off ? SH[lang].ocr_off : o.text ? "" : SH[lang].ocr_fail;
+  }
+  if (text.trim()) { checks = {}; run(); $("report").scrollIntoView({ block: "nearest" }); }
+  $("formErr").textContent = note;
+}
+takeShared();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

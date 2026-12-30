@@ -1,0 +1,17 @@
+# secrets
+.env
+# Python
+__pycache__/
+.pytest_cache/
+.coverage
+ai-service/ml/model.joblib
+# real training data: rebuilt by `python -m ml.fetch_data` (not redistributed: phishing texts can hold recipients' names)
+ai-service/data/ml/raw/
+ai-service/data/ml/messages.csv
+# Node
+node_modules/
+api/dist/
+# render scratch (rebuildable)
+web-demo/film/out/
+web-demo/explainer/out/
+web-demo/film/three.min.js

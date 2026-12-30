@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>InvestGuard explainer cards</title>
+<style>
+@font-face{font-family:Literata;font-weight:600;src:url(fonts/literata-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans";font-weight:400;src:url(fonts/noto-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Sans";font-weight:600;src:url(fonts/noto-sans-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Sans";font-weight:700;src:url(fonts/noto-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Noto Sans";font-weight:400;src:url(fonts/noto-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+20A0-20C0,U+2113}
+@font-face{font-family:"Noto Sans";font-weight:600;src:url(fonts/noto-sans-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+20A0-20C0,U+2113}
+@font-face{font-family:"Noto Sans";font-weight:700;src:url(fonts/noto-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+20A0-20C0,U+2113}
+*{box-sizing:border-box}
+html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#061a30;color:#eaf2fb;font-family:"Noto Sans",sans-serif}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 520px at 78% 18%,#0f4479 0%,transparent 62%),radial-gradient(700px 500px at 10% 100%,#0b3a66 0%,transparent 60%),#061a30}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+.card{position:absolute;inset:0;padding:84px 96px;display:none}
+.card.on{display:block}
+h1{font:600 54px/1.08 Literata,Georgia,serif;margin:0 0 14px;color:#fff;letter-spacing:-.01em}
+.kick{font-weight:700;font-size:22px;color:#6cb8ff;margin:0 0 14px}
+.lead{font-size:24px;color:#a9c3df;margin:0;max-width:900px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:56px}
+.stat{border-left:4px solid #ff5c66;padding:4px 0 4px 22px}
+.stat b{display:block;font:600 64px/1 Literata,Georgia,serif;color:#ff5c66;margin-bottom:12px}
+.stat span{font-size:21px;line-height:1.45;color:#d3e3f5}
+.src{position:absolute;left:96px;bottom:54px;font-size:16px;color:#8ea9c7}
+.list{list-style:none;margin:48px 0 0;padding:0;display:grid;gap:26px;max-width:1000px}
+.list li{display:grid;grid-template-columns:52px 1fr;gap:20px;align-items:center;font-size:28px;line-height:1.35;font-weight:600;color:#fff}
+.list i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#3c0810;border:3px solid #ff5c66}
+.list small{display:block;font-weight:400;font-size:20px;color:#a9c3df;margin-top:4px}
+.outro{text-align:center;padding-top:110px}
+.logo{display:inline-flex;align-items:center;gap:20px;font:600 76px/1 Literata,Georgia,serif;color:#fff}
+.outro .big{font:600 44px/1.2 Literata,Georgia,serif;color:#b7f5ea;margin:30px 0 34px}
+.help{display:inline-flex;gap:18px;align-items:center;font-size:30px;font-weight:600}
+.pill{background:#ff5c66;color:#fff;border-radius:999px;padding:10px 26px;font-size:34px;font-weight:700}
+.foot{position:absolute;left:0;right:0;bottom:56px;text-align:center;font-size:19px;color:#8ea9c7}
+.reveal{opacity:0}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="grid"></div>
+
+<section class="card" id="problem">
+<p class="kick reveal" data-at="0.2">The problem</p>
+<h1 class="reveal" data-at="0.4" style="max-width:980px">Investment scams take most of the money lost to cyber fraud in India</h1>
+<div class="stats">
+<div class="stat reveal" data-at="1.3"><b>76%</b><span>of money lost to cyber fraud in India in 2025 went to investment scams</span></div>
+<div class="stat reveal" data-at="2.0"><b>₹22,495 cr</b><span>lost to cyber fraud in India in 2025</span></div>
+<div class="stat reveal" data-at="2.7"><b>91,369</b><span>cybercrime complaints in Telangana in 2025, with ₹1,524 crore lost</span></div>
+</div>
+<p class="src reveal" data-at="3.2">Sources: ThePrint, citing MHA data (Feb 2026); Telangana Today (Jul 2026)</p>
+</section>
+
+<section class="card" id="limits">
+<p class="kick reveal" data-at="0.2">Built to be safe and honest</p>
+<h1 class="reveal" data-at="0.4">What InvestGuard never does</h1>
+<ul class="list">
+<li class="reveal" data-at="1.2"><i><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#ff5c66" stroke-width="3.4" stroke-linecap="round"/></svg></i><div>Never asks for your UPI PIN, OTP or passwords</div></li>
+<li class="reveal" data-at="2.2"><i><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#ff5c66" stroke-width="3.4" stroke-linecap="round"/></svg></i><div>Never looks up who owns a number or where a caller is<small>No legitimate source gives that, and a tool that did could be used to track people.</small></div></li>
+<li class="reveal" data-at="3.4"><i><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#ff5c66" stroke-width="3.4" stroke-linecap="round"/></svg></i><div>Never promises you are safe<small>The score is information to help you decide, not a guarantee or financial advice.</small></div></li>
+</ul>
+</section>
+
+<section class="card outro" id="outro">
+<div class="logo reveal" data-at="0.2"><svg width="84" height="84" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</div>
+<p class="big reveal" data-at="0.8">Check before you pay.</p>
+<div class="help reveal" data-at="1.5"><span style="color:#d3e3f5">Lost money?</span><span class="pill">Call 1930</span><span style="color:#d3e3f5">or report at cybercrime.gov.in</span></div>
+<p class="foot reveal" data-at="2.2">B.Tech CSE major project · 2026–27</p>
+</section>
+
+<script>
+{
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  window.renderAt = (id, t, dur) => {
+    document.querySelectorAll(".card").forEach((c) => c.classList.toggle("on", c.id === id));
+    const card = document.getElementById(id), out = clamp((dur - t) / 0.45);
+    card.querySelectorAll(".reveal").forEach((el) => {
+      const k = clamp((t - +el.dataset.at) / 0.55), e = k * k * (3 - 2 * k);
+      el.style.opacity = e * out; el.style.transform = `translateY(${(1 - e) * 18}px)`;
+    });
+  };
+  document.fonts.ready.then(() => (window.ready = true));
+}
+</script>
+</body>
+</html>

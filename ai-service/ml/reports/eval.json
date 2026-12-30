@@ -1,0 +1,39 @@
+{
+  "trained_at": "2026-12-30T10:07:36+00:00",
+  "data_file": "messages.csv",
+  "data_sha256_16": "9a93220f12e92d47",
+  "examples": 7298,
+  "sources": [
+    "ncsu_sms_phishing",
+    "uci_sms_spam"
+  ],
+  "languages": [
+    "en"
+  ],
+  "synthetic_only": false,
+  "note": "",
+  "cv_metrics": {
+    "folds": 5,
+    "precision": 0.993,
+    "recall": 0.984,
+    "f1": 0.989,
+    "roc_auc": 0.998,
+    "confusion": [
+      [
+        4480,
+        19
+      ],
+      [
+        45,
+        2754
+      ]
+    ],
+    "grouped_by_template": true,
+    "by_language": {
+      "en": {
+        "n": 7298,
+        "f1": 0.989
+      }
+    }
+  }
+}

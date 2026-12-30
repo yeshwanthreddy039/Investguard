@@ -1,0 +1,291 @@
+{
+  "data_file": "messages.csv",
+  "data_sha256_16": "9a93220f12e92d47",
+  "examples": 7298,
+  "class_counts": {
+    "legitimate": 4499,
+    "scam_or_spam": 2799
+  },
+  "template_groups": 7146,
+  "model_high_threshold": 0.8,
+  "caution_score": 25,
+  "all_data": {
+    "link_baseline": {
+      "precision": 0.994,
+      "recall": 0.823,
+      "f1": 0.9,
+      "false_positive_rate": 0.0029,
+      "confusion": [
+        [
+          4486,
+          13
+        ],
+        [
+          496,
+          2303
+        ]
+      ],
+      "roc_auc": 0.91
+    },
+    "rules": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0002,
+      "confusion": [
+        [
+          4498,
+          1
+        ],
+        [
+          2799,
+          0
+        ]
+      ],
+      "roc_auc": 0.505
+    },
+    "model": {
+      "precision": 0.993,
+      "recall": 0.984,
+      "f1": 0.989,
+      "false_positive_rate": 0.0042,
+      "confusion": [
+        [
+          4480,
+          19
+        ],
+        [
+          45,
+          2754
+        ]
+      ],
+      "roc_auc": 0.998
+    },
+    "combined": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0002,
+      "confusion": [
+        [
+          4498,
+          1
+        ],
+        [
+          2799,
+          0
+        ]
+      ],
+      "roc_auc": 0.981
+    }
+  },
+  "by_subset": {
+    "link_baseline": {
+      "investment_phishing": {
+        "n": 37,
+        "flagged": 1.0
+      },
+      "ncsu_sms_phishing": {
+        "n": 2161,
+        "flagged": 0.9958
+      },
+      "uci_ham": {
+        "n": 4499,
+        "flagged": 0.0029
+      },
+      "uci_spam": {
+        "n": 601,
+        "flagged": 0.1897
+      }
+    },
+    "rules": {
+      "investment_phishing": {
+        "n": 37,
+        "flagged": 0.0
+      },
+      "ncsu_sms_phishing": {
+        "n": 2161,
+        "flagged": 0.0
+      },
+      "uci_ham": {
+        "n": 4499,
+        "flagged": 0.0002
+      },
+      "uci_spam": {
+        "n": 601,
+        "flagged": 0.0
+      }
+    },
+    "model": {
+      "investment_phishing": {
+        "n": 37,
+        "flagged": 1.0
+      },
+      "ncsu_sms_phishing": {
+        "n": 2161,
+        "flagged": 0.9981
+      },
+      "uci_ham": {
+        "n": 4499,
+        "flagged": 0.0042
+      },
+      "uci_spam": {
+        "n": 601,
+        "flagged": 0.9318
+      }
+    },
+    "combined": {
+      "investment_phishing": {
+        "n": 37,
+        "flagged": 0.0
+      },
+      "ncsu_sms_phishing": {
+        "n": 2161,
+        "flagged": 0.0
+      },
+      "uci_ham": {
+        "n": 4499,
+        "flagged": 0.0002
+      },
+      "uci_spam": {
+        "n": 601,
+        "flagged": 0.0
+      }
+    }
+  },
+  "uci_only": {
+    "model": {
+      "precision": 0.979,
+      "recall": 0.943,
+      "f1": 0.961,
+      "false_positive_rate": 0.0027,
+      "confusion": [
+        [
+          4487,
+          12
+        ],
+        [
+          34,
+          567
+        ]
+      ],
+      "roc_auc": 0.995
+    },
+    "rules": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0002,
+      "confusion": [
+        [
+          4498,
+          1
+        ],
+        [
+          601,
+          0
+        ]
+      ],
+      "roc_auc": 0.505
+    },
+    "link_baseline": {
+      "precision": 0.898,
+      "recall": 0.19,
+      "f1": 0.313,
+      "false_positive_rate": 0.0029,
+      "confusion": [
+        [
+          4486,
+          13
+        ],
+        [
+          487,
+          114
+        ]
+      ],
+      "roc_auc": 0.593
+    }
+  },
+  "cross_source": {
+    "train": "uci_sms_spam",
+    "test": "ncsu_sms_phishing",
+    "n": 2198,
+    "model_recall": 0.899,
+    "rules_recall": 0.0,
+    "link_baseline_recall": 0.996
+  },
+  "model_weight_sweep": [
+    {
+      "threshold": 0.8,
+      "weight": 10,
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_positive_rate": 0.0002
+    },
+    {
+      "threshold": 0.8,
+      "weight": 15,
+      "precision": 0.969,
+      "recall": 0.011,
+      "false_positive_rate": 0.0002
+    },
+    {
+      "threshold": 0.8,
+      "weight": 25,
+      "precision": 0.998,
+      "recall": 0.965,
+      "false_positive_rate": 0.0013
+    },
+    {
+      "threshold": 0.9,
+      "weight": 10,
+      "precision": 0.0,
+      "recall": 0.0,
+      "false_positive_rate": 0.0002
+    },
+    {
+      "threshold": 0.9,
+      "weight": 15,
+      "precision": 0.968,
+      "recall": 0.011,
+      "false_positive_rate": 0.0002
+    },
+    {
+      "threshold": 0.9,
+      "weight": 25,
+      "precision": 0.998,
+      "recall": 0.932,
+      "false_positive_rate": 0.0011
+    }
+  ],
+  "domain_shift_probe": {
+    "note": "Made-up examples written by the project team; not real data and not a measurement.",
+    "n_scam": 20,
+    "n_legitimate": 20,
+    "rules": {
+      "scams_flagged": 5,
+      "legitimate_flagged": 0
+    },
+    "model": {
+      "scams_flagged": 11,
+      "legitimate_flagged": 11
+    },
+    "model_confident": {
+      "scams_flagged": 2,
+      "legitimate_flagged": 5
+    },
+    "legitimate_examples_model_flags_confidently": [
+      "Dividend of Rs 4 per share has been credited to your bank account.",
+      "Your demat account annual maintenance charge has been debited.",
+      "Thank you for visiting our branch. Rate our service from 1 to 5.",
+      "Your new debit card has been dispatched to your registered address.",
+      "Login alert: a new sign-in to your account from Chrome on Windows."
+    ]
+  },
+  "rules_codes_on_legitimate": [
+    [
+      "ACCOUNT_HANDLING",
+      1
+    ]
+  ]
+}

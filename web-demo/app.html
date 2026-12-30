@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InvestGuard account</title>
+<meta name="claude:search" content="InvestGuard account page: sign in to see the checks you saved, delete them, say whether a result was right, and for admins a dashboard of checks by risk level and user feedback. Dark blue dashboard with cards and bars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061a30;--card:#0a2848;--field:#041427;--ink:#eaf2fb;--mute:#a9c3df;--line:#1f4d7a;--blue:#2f7fe0;--accent:#ff5c66;--low:#2dd4bf;--caution:#facc15;--high:#fb923c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1000px 500px at 85% 0%,#0d3a66,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}
+a{color:#8ab8ec}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:#072642;border-bottom:1px solid #15406b}header .wrap{display:flex;align-items:center;gap:16px;min-height:62px}
+.logo{display:flex;align-items:center;gap:10px;font:600 21px Literata,serif;color:#fff;text-decoration:none}.sp{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0}
+label{display:block;font-weight:600;font-size:14.5px;margin:12px 0 6px}
+input,textarea,select{width:100%;border:1px solid #2a5a8a;border-radius:12px;padding:12px 13px;background:var(--field);color:var(--ink);font:inherit;font-size:16px;min-height:48px}
+input:focus,textarea:focus{border-color:#6cb8ff;outline:none;box-shadow:0 0 0 3px #6cb8ff40}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b3159;color:var(--ink);padding:8px 14px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.danger{border-color:#7a2a35;color:#ffc2c7}
+:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:8px}.tabs button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);font-weight:700}
+.tabs button[aria-selected=true]{color:#8ab8ec;border-bottom-color:#8ab8ec}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--mute);font-size:14px}.err{color:var(--accent);min-height:1.4em;margin:8px 0 0}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#08213c}
+.score{font:600 30px/1 Literata,serif;text-align:center}.item p{margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detail{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}.detail li{margin:4px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.tile{background:#08213c;border:1px solid var(--line);border-radius:14px;padding:14px}.tile b{display:block;font:600 34px Literata,serif}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0}.bar span:nth-child(2){height:12px;border-radius:6px;background:#1f4d7a;overflow:hidden}.bar i{display:block;height:100%;background:#6cb8ff}
+@media(max-width:560px){.item{grid-template-columns:52px minmax(0,1fr)}.item .acts{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a><span class="sp"></span><a href="./">Back to the checker</a><button id="out" hidden>Sign out</button></div></header>
+<main class="wrap">
+<h1 style="margin-top:28px">Your account</h1>
+<p class="muted" id="intro">Sign in to keep the checks you run. Saved checks are deleted automatically after 30 days, and you can delete them sooner.</p>
+
+<section class="card" id="noapi" hidden><h2>This page needs the InvestGuard server</h2><p class="muted">Accounts and saved history work when the site runs with the Node API (see the project README). The checker on the home page still works without it.</p></section>
+
+<section class="card" id="auth" hidden>
+<div class="tabs" role="tablist"><button role="tab" id="tIn" aria-selected="true">Sign in</button><button role="tab" id="tUp" aria-selected="false">Create account</button></div>
+<form id="authForm" novalidate>
+<div id="nameRow" hidden><label for="name">Name</label><input id="name" autocomplete="name"></div>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="password">Password (at least 8 characters)</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="row" style="margin-top:16px"><button class="primary" type="submit" id="authBtn">Sign in</button></div>
+<p class="err" id="authErr" role="alert"></p>
+</form>
+</section>
+
+<section class="card" id="mine" hidden>
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Saved checks</h2><button class="danger" id="delAll">Delete all</button></div>
+<p class="muted" id="who"></p>
+<ul class="list" id="checks"></ul>
+</section>
+
+<section class="card" id="admin" hidden>
+<h2>Admin dashboard</h2>
+<div class="tiles" id="tiles"></div>
+<h3 style="margin:18px 0 6px;font-size:16px">Checks by risk level</h3><div id="cats"></div>
+<h3 style="margin:18px 0 6px;font-size:16px">Checks in the last 7 days</h3><div id="days"></div>
+<h3 style="margin:18px 0 6px;font-size:16px">Open feedback</h3><ul class="list" id="fb"></ul>
+</section>
+</main>
+<script>
+{
+  const $ = (i) => document.getElementById(i);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const CAT = { low: ["Lower detected risk", "var(--low)"], caution: ["Caution", "var(--caution)"], high: ["High risk", "var(--high)"], very_high: ["Very high risk", "var(--accent)"] };
+  let token = null, mode = "in";
+  try { token = localStorage.getItem("ig-token"); } catch (e) {}
+  const api = async (path, opt = {}) => {
+    const r = await fetch("/api" + path, { ...opt, headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) } });
+    if (r.status === 204) return {};
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.error || "Request failed"), { status: r.status });
+    return j;
+  };
+  const setToken = (t) => { token = t; try { t ? localStorage.setItem("ig-token", t) : localStorage.removeItem("ig-token"); } catch (e) {} };
+  function setMode(m) { mode = m; $("tIn").setAttribute("aria-selected", String(m === "in")); $("tUp").setAttribute("aria-selected", String(m === "up")); $("nameRow").hidden = m === "in"; $("authBtn").textContent = m === "in" ? "Sign in" : "Create account"; $("password").autocomplete = m === "in" ? "current-password" : "new-password"; $("authErr").textContent = ""; }
+  $("tIn").onclick = () => setMode("in"); $("tUp").onclick = () => setMode("up");
+  $("authForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); $("authErr").textContent = "";
+    try {
+      const body = { email: $("email").value.trim(), password: $("password").value, ...(mode === "up" ? { name: $("name").value.trim() } : {}) };
+      const r = await api(mode === "in" ? "/auth/login" : "/auth/register", { method: "POST", body: JSON.stringify(body) });
+      setToken(r.token); $("password").value = ""; show();
+    } catch (err) { $("authErr").textContent = err.message; }
+  });
+  $("out").onclick = () => { setToken(null); show(); };
+  $("delAll").onclick = async () => { if (!$("checks").children.length) return; await api("/history", { method: "DELETE" }); loadChecks(); };
+  function row(c) {
+    const [name, color] = CAT[c.category] || [c.category, "var(--mute)"], first = c.input.text || c.input.phone_number || c.input.url || c.input.upi_id || c.input.app_name || "–";
+    return `<li class="item" data-id="${esc(c.id)}"><div class="score" style="color:${color}">${Number(c.score)}</div><div><p><b>${esc(name)}</b> · <span class="muted">${esc(new Date(c.createdAt).toLocaleString())}</span></p><p class="muted">${esc(first)}</p></div>
+      <div class="row acts"><button data-act="view">Details</button><button data-act="scam">It was a scam</button><button data-act="not_scam">It was genuine</button><button class="danger" data-act="del" aria-label="Delete this check">Delete</button></div></li>`;
+  }
+  async function loadChecks() {
+    const r = await api("/history");
+    $("checks").innerHTML = r.checks.length ? r.checks.map(row).join("") : `<li class="muted">No saved checks yet. Run a check on the home page while signed in and it appears here.</li>`;
+  }
+  $("checks").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return; const li = b.closest(".item"), id = li.dataset.id;
+    if (b.dataset.act === "del") { await api("/history/" + encodeURIComponent(id), { method: "DELETE" }); li.remove(); return; }
+    if (b.dataset.act === "view") {
+      const old = li.querySelector(".detail"); if (old) { old.remove(); return; }
+      const c = await api("/history/" + encodeURIComponent(id));
+      li.insertAdjacentHTML("beforeend", `<div class="detail"><ul>${c.result.evidence.filter((x) => x.kind !== "context").map((x) => `<li>${esc(x.label.en)}${x.weight ? ` <b>(${x.weight > 0 ? "+" : ""}${Number(x.weight)})</b>` : ""}</li>`).join("")}</ul></div>`);
+      return;
+    }
+    await api("/feedback", { method: "POST", body: JSON.stringify({ checkId: id, verdict: b.dataset.act }) });
+    b.textContent = "Thanks"; b.disabled = true;
+  });
+  async function loadAdmin() {
+    const s = await api("/admin/stats"), max = (o) => Math.max(1, ...Object.values(o));
+    $("tiles").innerHTML = [["Users", s.users], ["Saved checks", s.checks], ["Open feedback", s.reports.open || 0]].map(([k, v]) => `<div class="tile"><span class="muted">${k}</span><b>${Number(v)}</b></div>`).join("");
+    const bars = (o, labeller) => Object.entries(o).map(([k, v]) => `<div class="bar"><span class="muted">${esc(labeller(k))}</span><span><i style="width:${(v / max(o)) * 100}%"></i></span><b>${Number(v)}</b></div>`).join("") || `<p class="muted">No data yet.</p>`;
+    $("cats").innerHTML = bars(s.byCategory, (k) => (CAT[k] || [k])[0]);
+    $("days").innerHTML = bars(Object.fromEntries(Object.entries(s.perDay).sort()), (k) => k);
+    const f = await api("/admin/feedback?status=open");
+    $("fb").innerHTML = f.feedback.length ? f.feedback.map((x) => `<li class="item" data-id="${esc(x.id)}"><div class="score" style="font-size:16px">${esc(x.verdict.replace("_", " "))}</div><div><p>${esc(x.note || "No note")}</p><p class="muted">${esc(new Date(x.createdAt).toLocaleString())}${x.checkId ? " · check " + esc(x.checkId.slice(0, 8)) : ""}</p></div><div class="row acts"><button data-s="reviewed">Mark reviewed</button><button data-s="dismissed">Dismiss</button></div></li>`).join("") : `<li class="muted">No open feedback.</li>`;
+  }
+  $("fb").addEventListener("click", async (e) => { const b = e.target.closest("[data-s]"); if (!b) return; const li = b.closest(".item"); await api("/admin/feedback/" + encodeURIComponent(li.dataset.id), { method: "PATCH", body: JSON.stringify({ status: b.dataset.s }) }); li.remove(); });
+  async function show() {
+    let me = null;
+    if (token) { try { me = (await api("/me")).user; } catch (e) { setToken(null); } }
+    $("auth").hidden = !!me; $("mine").hidden = !me; $("out").hidden = !me; $("admin").hidden = me?.role !== "admin";
+    if (me) { $("who").textContent = `Signed in as ${me.email}.`; await loadChecks(); if (me.role === "admin") await loadAdmin(); }
+  }
+  fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.status === "ok") show(); else throw 0; }).catch(() => { $("noapi").hidden = false; $("intro").hidden = true; });
+}
+</script>
+</body>
+</html>

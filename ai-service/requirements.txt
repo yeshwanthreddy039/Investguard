@@ -1,0 +1,14 @@
+fastapi==0.168.5
+uvicorn==0.55.0
+pydantic==2.13.5
+python-multipart
+httpx
+pillow
+pytesseract
+# tests
+pytest
+pytest-cov
+httpx
+# classifier (step 4)
+scikit-learn==1.9.1
+joblib==1.6.0

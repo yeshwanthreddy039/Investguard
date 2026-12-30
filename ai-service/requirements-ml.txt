@@ -1,0 +1,3 @@
+-r requirements.txt
+# only for building the training data (python -m ml.fetch_data)
+langdetect==1.0.9

@@ -1,0 +1,33 @@
+{
+  "_note": "Domains of well-known Indian regulators, exchanges, brokers and fund platforms, used only to detect lookalikes. Extend from the SEBI snapshot in Phase 3 step 3.",
+  "domains": [
+    "sebi.gov.in",
+    "rbi.org.in",
+    "nseindia.com",
+    "bseindia.com",
+    "cybercrime.gov.in",
+    "sancharsaathi.gov.in",
+    "zerodha.com",
+    "groww.in",
+    "upstox.com",
+    "angelone.in",
+    "icicidirect.com",
+    "hdfcsec.com",
+    "kotaksecurities.com",
+    "5paisa.com",
+    "paytmmoney.com",
+    "dhan.co",
+    "motilaloswal.com",
+    "sharekhan.com",
+    "sbisecurities.in",
+    "amfiindia.com",
+    "mfcentral.com",
+    "camsonline.com",
+    "kfintech.com"
+  ],
+  "brands": [
+    "sebi", "nse", "bse", "zerodha", "kite", "groww", "upstox", "angel one", "angelone",
+    "icici direct", "hdfc securities", "kotak securities", "5paisa", "paytm money",
+    "dhan", "motilal oswal", "sharekhan", "sbi securities"
+  ]
+}

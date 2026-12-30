@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How an investment scam happens</title>
+<style>html,body{margin:0;background:#061a30}canvas{display:block}
+@font-face{font-family:"Noto Sans Telugu";font-weight:400;src:url(vendor/noto-sans-telugu-telugu-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Telugu";font-weight:700;src:url(vendor/noto-sans-telugu-telugu-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:400;src:url(vendor/noto-sans-devanagari-devanagari-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Devanagari";font-weight:700;src:url(vendor/noto-sans-devanagari-devanagari-700-normal.woff2) format("woff2")}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script src="three.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/land.js"></script>
+<script>
+// Renders the scam story frame by frame: renderAt(t) draws the moment t seconds in.
+// Nothing here is random at run time, so every render of a frame is identical.
+const W = 1280, H = 720, FONT = '"DM Sans","Noto Sans Telugu","Noto Sans Devanagari","DejaVu Sans",sans-serif';
+const LANG = new URLSearchParams(location.search).get("lang") || "en";
+const TXT = {
+  en: { title: "How an investment scam happens", end: "Check before you pay", ch: ["Across borders", "The hook", "Fake group", "Fake profits", "Money trail", "The trap", "Check first"], cap: [
+    "Investment scams cross borders. The message can come from anywhere, to anyone.",
+    "It starts with a message or an ad: guaranteed daily returns, no risk, a \"SEBI registered\" advisor.",
+    "You are added to a \"VIP\" group. The members posting profits are fake accounts or paid helpers.",
+    "A lookalike app shows your money growing fast. The balance is only a number on their screen.",
+    "You pay by UPI to personal accounts. The money is quickly passed through other accounts and out of reach.",
+    "When you try to withdraw, they ask for \"tax\" or a \"fee\" first. Then the app and the group disappear.",
+    "Check before you pay. InvestGuard flags the warning signs. Lost money? Call 1930 or report at cybercrime.gov.in."] },
+  hi: { title: "निवेश धोखाधड़ी कैसे होती है", end: "पैसे देने से पहले जाँचें", ch: ["सीमाओं के पार", "चारा", "नकली ग्रुप", "नकली मुनाफ़ा", "पैसे का रास्ता", "फंदा", "पहले जाँचें"], cap: [
+    "निवेश धोखाधड़ी सीमाओं के पार चलती है। संदेश कहीं से भी, किसी को भी आ सकता है।",
+    "शुरुआत एक संदेश या विज्ञापन से होती है: रोज़ गारंटीड रिटर्न, कोई जोखिम नहीं, \"सेबी पंजीकृत\" सलाहकार।",
+    "आपको एक \"VIP\" ग्रुप में जोड़ा जाता है। मुनाफ़ा दिखाने वाले सदस्य नकली खाते या पैसे लेकर काम करने वाले होते हैं।",
+    "एक नकली ऐप आपका पैसा तेज़ी से बढ़ता दिखाता है। बैलेंस सिर्फ़ उनकी स्क्रीन पर एक संख्या है।",
+    "आप UPI से निजी खातों में पैसे भेजते हैं। पैसा जल्दी से दूसरे खातों से होकर पहुँच से बाहर कर दिया जाता है।",
+    "जब आप पैसे निकालना चाहते हैं, तो पहले \"टैक्स\" या \"फ़ीस\" मांगी जाती है। फिर ऐप और ग्रुप गायब हो जाते हैं।",
+    "पैसे देने से पहले जाँचें। InvestGuard चेतावनी संकेत दिखाता है। पैसे गँवाए? 1930 पर कॉल करें या cybercrime.gov.in पर शिकायत करें।"] },
+  te: { title: "పెట్టుబడి మోసం ఎలా జరుగుతుంది", end: "డబ్బు కట్టే ముందు తనిఖీ చేయండి", ch: ["సరిహద్దుల దాటి", "ఎర", "నకిలీ గ్రూప్", "నకిలీ లాభాలు", "డబ్బు దారి", "ఉచ్చు", "ముందే తనిఖీ"], cap: [
+    "పెట్టుబడి మోసాలు సరిహద్దులు దాటుతాయి. మెసేజ్ ఎక్కడి నుంచైనా, ఎవరికైనా రావచ్చు.",
+    "ఒక మెసేజ్ లేదా ప్రకటనతో మొదలవుతుంది: రోజూ గ్యారంటీ లాభాలు, రిస్క్ లేదు, \"సెబీ రిజిస్టర్డ్\" సలహాదారు.",
+    "మిమ్మల్ని ఒక \"VIP\" గ్రూప్‌లో చేరుస్తారు. లాభాలు పోస్ట్ చేసే సభ్యులు నకిలీ ఖాతాలు లేదా డబ్బు తీసుకుని పనిచేసేవాళ్లు.",
+    "ఒక నకిలీ యాప్ మీ డబ్బు వేగంగా పెరుగుతున్నట్టు చూపిస్తుంది. బ్యాలెన్స్ వాళ్ల స్క్రీన్‌పై ఒక అంకె మాత్రమే.",
+    "మీరు UPIతో వ్యక్తిగత ఖాతాలకు డబ్బు పంపుతారు. ఆ డబ్బును వేగంగా వేరే ఖాతాల ద్వారా అందకుండా తరలిస్తారు.",
+    "మీరు డబ్బు తీయాలనుకున్నప్పుడు, ముందు \"ట్యాక్స్\" లేదా \"ఫీజు\" అడుగుతారు. తర్వాత యాప్, గ్రూప్ మాయమవుతాయి.",
+    "డబ్బు కట్టే ముందు తనిఖీ చేయండి. InvestGuard హెచ్చరిక సంకేతాలను చూపిస్తుంది. డబ్బు పోయిందా? 1930కి కాల్ చేయండి లేదా cybercrime.gov.inలో ఫిర్యాదు చేయండి."] }
+}[LANG];
+const SCENES = [["world", 0, 6], ["hook", 6, 13], ["group", 13, 20], ["app", 20, 27], ["money", 27, 34], ["trap", 34, 41], ["guard", 41, 49]];
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 200);
+scene.add(camera);
+scene.fog = new THREE.Fog(0x0b3a66, 18, 46);
+scene.add(new THREE.HemisphereLight(0xe0edff, 0x08203a, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 0.95); sun.position.set(-6, 10, 8); scene.add(sun);
+const rim = new THREE.DirectionalLight(0x8ec5ff, 0.5); rim.position.set(7, 4, -8); scene.add(rim);
+
+// ---------- helpers ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function wrap(g, text, maxW) { const out = []; let line = ""; for (const w of text.split(" ")) { const t = line ? line + " " + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
+function dyn(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return { c, g: c.getContext("2d"), t, w, h }; }
+function still(w, h, draw) { const d = dyn(w, h); draw(d.g, w, h); d.t.needsUpdate = true; return d.t; }
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.08, ...o });
+const basic = (color, o = {}) => new THREE.MeshBasicMaterial({ color, ...o });
+function rrShape(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+function slab(w, h, d, r, m) { const g = new THREE.ExtrudeGeometry(rrShape(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: Math.min(0.03, d / 3), bevelSize: Math.min(0.03, r / 2), bevelSegments: 2, curveSegments: 10 }); g.center(); return new THREE.Mesh(g, m); }
+function plane(w, h, map, o = {}) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, ...o })); }
+function spriteOf(map, h, aspect) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false })); s.scale.set(h * aspect, h, 1); return s; }
+function pill(text, o = {}) {
+  const fs = o.fs || 44, c = document.createElement("canvas"), g = c.getContext("2d"); g.font = `700 ${fs}px ${FONT}`;
+  const w = Math.ceil(g.measureText(text).width) + 56, h = Math.round(fs * 1.7); c.width = w; c.height = h; g.font = `700 ${fs}px ${FONT}`;
+  g.fillStyle = o.bg || "rgba(6,31,56,.94)"; rr(g, 0, 0, w, h, h / 2); g.fill();
+  g.strokeStyle = o.border || "rgba(108,184,255,.6)"; g.lineWidth = 4; rr(g, 2, 2, w - 4, h - 4, h / 2 - 2); g.stroke();
+  g.fillStyle = o.color || "#eaf2fb"; g.textBaseline = "middle"; g.fillText(text, 28, h / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
+  return spriteOf(t, o.h || 0.4, w / h);
+}
+const glowTex = still(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.3, "rgba(150,205,255,.5)"); r.addColorStop(1, "rgba(150,205,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+const glow = (s, color = 0xffffff) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sp.scale.set(s, s, 1); return sp; };
+const blobTex = still(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 2, 64, 64, 62); r.addColorStop(0, "rgba(1,10,22,.6)"); r.addColorStop(1, "rgba(1,10,22,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+const FLOOR = -1.6;
+function blob(w, d) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = FLOOR + 0.01; return m; }
+const coinFace = still(256, 256, (g) => { g.fillStyle = "#f4c542"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "#c8961d"; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke(); g.fillStyle = "#8a5a00"; g.font = `700 150px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("₹", 128, 138); });
+function coin(r = 0.28) {
+  const g = new THREE.Group(), edge = new THREE.Mesh(new THREE.CylinderGeometry(r, r, r * 0.22, 40), mat(0xe2b13a, { metalness: 0.6, roughness: 0.3 }));
+  edge.rotation.x = Math.PI / 2; g.add(edge);
+  [1, -1].forEach((s) => { const f = new THREE.Mesh(new THREE.CircleGeometry(r * 0.97, 40), new THREE.MeshStandardMaterial({ map: coinFace, metalness: 0.4, roughness: 0.35 })); f.position.z = s * r * 0.111; if (s < 0) f.rotation.y = Math.PI; g.add(f); });
+  return g;
+}
+function phone(w = 1.6, h = 3.2) {
+  const g = new THREE.Group(); g.add(slab(w, h, 0.12, w * 0.16, mat(0x161b25, { metalness: 0.55, roughness: 0.3 })));
+  const d = dyn(600, Math.round(600 * (h - 0.16) / (w - 0.14))); const s = plane(w - 0.14, h - 0.16, d.t); s.position.z = 0.1; g.add(s);
+  return { g, d };
+}
+function screenBase(d, title, sub) {
+  const g = d.g, w = d.w, h = d.h;
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0f1a2b"); gr.addColorStop(1, "#0a1220"); g.fillStyle = gr; rr(g, 0, 0, w, h, 60); g.fill();
+  g.fillStyle = "#17263d"; g.fillRect(0, 60, w, 120);
+  g.fillStyle = "#2f7fe0"; g.beginPath(); g.arc(70, 120, 34, 0, 7); g.fill();
+  g.fillStyle = "#fff"; g.font = `700 34px ${FONT}`; g.fillText(title, 122, 114);
+  if (sub) { g.fillStyle = "#8ea9c7"; g.font = `500 24px ${FONT}`; g.fillText(sub, 122, 150); }
+}
+function bubble(d, y, text, o = {}) {
+  const g = d.g, w = d.w, pad = 24; g.font = `500 ${o.fs || 30}px ${FONT}`;
+  const lines = wrap(g, text, w * 0.66), lh = (o.fs || 30) * 1.32, bh = lines.length * lh + pad * 1.4 + (o.name ? 34 : 0);
+  const bw = Math.min(w * 0.8, Math.max(...lines.map((l) => g.measureText(l).width)) + pad * 2), x = o.right ? w - bw - 30 : 30;
+  g.globalAlpha = o.a == null ? 1 : o.a; g.fillStyle = o.right ? "#1f6f54" : o.bg || "#22344f"; rr(g, x, y, bw, bh, 22); g.fill();
+  let ty = y + pad + (o.fs || 30) * 0.9;
+  if (o.name) { g.fillStyle = o.nameColor || "#7fd3ff"; g.font = `700 24px ${FONT}`; g.fillText(o.name, x + pad, ty - 4); ty += 34; g.font = `500 ${o.fs || 30}px ${FONT}`; }
+  g.fillStyle = o.color || "#eef4fb"; lines.forEach((l, i) => g.fillText(l, x + pad, ty + i * lh)); g.globalAlpha = 1;
+  return bh;
+}
+
+// ---------- backdrop ----------
+const sky = still(16, 512, (g) => { const r = g.createLinearGradient(0, 0, 0, 512); r.addColorStop(0, "#05172b"); r.addColorStop(0.55, "#0c3f72"); r.addColorStop(1, "#0a3561"); g.fillStyle = r; g.fillRect(0, 0, 16, 512); });
+scene.background = sky;
+const gridT = still(256, 256, (g) => { g.fillStyle = "#0b3d6c"; g.fillRect(0, 0, 256, 256); g.strokeStyle = "rgba(160,200,255,.2)"; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256); });
+gridT.wrapS = gridT.wrapT = THREE.RepeatWrapping; gridT.repeat.set(40, 20); gridT.generateMipmaps = true; gridT.minFilter = THREE.LinearMipmapLinearFilter;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(110, 55), new THREE.MeshLambertMaterial({ map: gridT })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, -12); scene.add(floor);
+const R = rng(7), dustP = new Float32Array(900 * 3);
+for (let i = 0; i < 900; i++) { dustP[i * 3] = -22 + R() * 44; dustP[i * 3 + 1] = FLOOR + R() * 10; dustP[i * 3 + 2] = -20 + R() * 26; }
+const dg = new THREE.BufferGeometry(); dg.setAttribute("position", new THREE.BufferAttribute(dustP, 3));
+const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xa9d0ff, size: 0.05, transparent: true, opacity: 0.6, depthWrite: false })); scene.add(dust);
+// fade to dark between scenes
+const fade = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), basic(0x020a14, { transparent: true, depthTest: false, depthWrite: false })); fade.position.z = -0.3; fade.renderOrder = 999; camera.add(fade);
+
+const G = {}; SCENES.forEach(([k]) => { G[k] = new THREE.Group(); G[k].visible = false; scene.add(G[k]); });
+const U = {};
+
+// ---------- 1. the world: messages fly in from everywhere ----------
+{
+  const g = G.world, RAD = 2.2, globe = new THREE.Group(); g.add(globe);
+  const ll = (lat, lon, r = RAD) => { const a = lat * Math.PI / 180, b = lon * Math.PI / 180; return V(r * Math.cos(a) * Math.sin(b), r * Math.sin(a), r * Math.cos(a) * Math.cos(b)); };
+  globe.add(new THREE.Mesh(new THREE.SphereGeometry(RAD * 0.985, 64, 48), mat(0x0b3a66, { roughness: 0.9, emissive: 0x041a30, emissiveIntensity: 0.6 })));
+  // land mask from world-atlas (Natural Earth), drawn flat, then sampled at each dot
+  const MW = 2048, MH = 1024, mc = document.createElement("canvas"); mc.width = MW; mc.height = MH; const mg = mc.getContext("2d");
+  mg.fillStyle = "#fff";
+  const land = topojson.feature(LAND, LAND.objects.land);
+  (land.type === "FeatureCollection" ? land.features : [land]).forEach((f) => {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    polys.forEach((poly) => [-MW, 0, MW].forEach((off) => {
+      mg.beginPath();
+      poly.forEach((ring) => { let prev = null; ring.forEach(([lon, lat], k) => { if (prev != null) { while (lon - prev > 180) lon -= 360; while (lon - prev < -180) lon += 360; } prev = lon; const x = ((lon + 180) / 360) * MW + off, y = ((90 - lat) / 180) * MH; k ? mg.lineTo(x, y) : mg.moveTo(x, y); }); mg.closePath(); });
+      mg.fill("evenodd");
+    }));
+  });
+  const mask = mg.getImageData(0, 0, MW, MH).data, isLand = (lat, lon) => { const x = Math.floor(((lon + 180) / 360) * MW) % MW, y = Math.min(MH - 1, Math.floor(((90 - lat) / 180) * MH)); return mask[(y * MW + x) * 4] > 128; };
+  const N = 16000, landP = [], seaP = [];
+  for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963, x = Math.cos(th) * r, z = Math.sin(th) * r; const lat = Math.asin(y) * 180 / Math.PI, lon = Math.atan2(x, z) * 180 / Math.PI; (isLand(lat, lon) ? landP : seaP).push(x * RAD, y * RAD, z * RAD); }
+  const ptsOf = (arr, size, color, op) => { const gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(arr), 3)); return new THREE.Points(gg, new THREE.PointsMaterial({ color, size, transparent: true, opacity: op })); };
+  globe.add(ptsOf(landP, 0.036, 0xa9d8ff, 0.95)); globe.add(ptsOf(seaP, 0.014, 0x5f9bd6, 0.35));
+  const halo = glow(7.4, 0x2f7fe0); halo.material.opacity = 0.55; g.add(halo); halo.position.z = -0.5;
+  const target = ll(21, 78), rr2 = rng(42), arcs = [];
+  for (let i = 0; i < 16; i++) {
+    let lat, lon; do { lat = -45 + rr2() * 105; lon = -170 + rr2() * 340; } while (Math.abs(lon - 78) < 35 && Math.abs(lat - 21) < 25);
+    const a = ll(lat, lon), mid = a.clone().add(target).multiplyScalar(0.5), dist = a.distanceTo(target);
+    const curve = new THREE.QuadraticBezierCurve3(a, mid.normalize().multiplyScalar(RAD + 0.35 + dist * 0.38), target.clone());
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.014, 6), basic(i % 4 === 0 ? 0xff5c66 : 0x7fd3ff, { transparent: true, opacity: 0.9 }));
+    tube.geometry.setDrawRange(0, 0); globe.add(tube);
+    const head = glow(0.35, i % 4 === 0 ? 0xff8a95 : 0xbfe6ff); globe.add(head);
+    const src = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), basic(0xbfe6ff)); src.position.copy(a); globe.add(src);
+    arcs.push({ curve, tube, head, start: 0.3 + i * 0.17 + rr2() * 0.2, n: tube.geometry.index.count });
+  }
+  const ping = new THREE.Mesh(new THREE.RingGeometry(0.06, 0.09, 40), basic(0xff5c66, { transparent: true, side: THREE.DoubleSide })); ping.position.copy(target); ping.lookAt(target.clone().multiplyScalar(2)); globe.add(ping);
+  const pin = glow(0.5, 0xff5c66); pin.position.copy(target); globe.add(pin);
+  U.world = (t) => {
+    globe.rotation.y = lerp(0.9, -78 * Math.PI / 180, ease(t / 6)) ; globe.rotation.x = lerp(0.12, 21 * Math.PI / 180 * 0.85, ease(t / 6));
+    arcs.forEach((a) => { const k = ease((t - a.start) / 1.3); a.tube.geometry.setDrawRange(0, Math.floor(a.n * k / 6) * 6); a.head.visible = k > 0 && k < 1; a.head.position.copy(a.curve.getPoint(k)); });
+    const pk = (t * 1.2) % 1; ping.scale.setScalar(1 + pk * 6); ping.material.opacity = (1 - pk) * clamp((t - 1.5) / 0.5);
+    pin.scale.setScalar(0.5 + Math.sin(t * 6) * 0.08);
+    camera.position.set(lerp(0.6, 0, ease(t / 6)), lerp(0.9, 0.35, ease(t / 6)), lerp(8.6, 6.5, ease(t / 6))); camera.lookAt(0, 0, 0);
+  };
+}
+
+// ---------- 2. the hook: a message promising guaranteed returns ----------
+{
+  const g = G.hook, P = phone(); P.g.position.set(0.2, 0.3, 0); g.add(P.g); g.add(Object.assign(blob(2.8, 1.2), {}));
+  const coins = [], rr3 = rng(9); for (let i = 0; i < 9; i++) { const c = coin(0.26); c.userData = { x: -3.2 + rr3() * 1.2 + (i % 2) * 5, z: -1 + rr3() * 1.6, d: rr3() * 3, s: 0.6 + rr3() * 0.6 }; g.add(c); coins.push(c); }
+  const tags = [pill("+5% daily", { color: "#b7f5ea", border: "#2dd4bf", h: 0.42 }), pill("No risk", { color: "#b7f5ea", border: "#2dd4bf", h: 0.42 }), pill("Guaranteed", { color: "#b7f5ea", border: "#2dd4bf", h: 0.42 })];
+  tags.forEach((s, i) => { s.position.set(i === 1 ? 1.9 : -1.6, 1.6 - i * 1.1, 0.6); g.add(s); });
+  const rings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.02, 6, 80), basic(0x8ec5ff, { transparent: true })); m.position.set(0.2, 0.3, -0.15); g.add(m); return m; });
+  const MSG = ["Hello! Want to earn daily from the stock market?", "Guaranteed 5% daily returns. No risk.", "SEBI registered advisor. Only 20 seats left!", "Join our VIP group today: t.me/vip-profit-club"];
+  U.hook = (t) => {
+    const d = P.d; screenBase(d, "Unknown number", "not in your contacts"); let y = 220;
+    MSG.forEach((m, i) => { const a = clamp((t - 0.6 - i * 1.25) / 0.35); if (a > 0) y += bubble(d, y, m, { a }) + 22; });
+    d.t.needsUpdate = true;
+    P.g.rotation.set(0.04, -0.28 + Math.sin(t * 0.7) * 0.08, 0); P.g.position.y = 0.3 + Math.sin(t * 1.3) * 0.06;
+    rings.forEach((r, i) => { const k = t - 0.6 - i * 1.25; const q = clamp(k / 1.2); r.visible = k > 0 && k < 1.2; r.scale.setScalar(1.6 + q * 2.2); r.material.opacity = (1 - q) * 0.8; });
+    coins.forEach((c) => { const u = c.userData, k = ((t * u.s + u.d) % 3.2) / 3.2; c.position.set(u.x, FLOOR + 0.3 + k * 5, u.z); c.rotation.set(0.3, t * 2 + u.d, 0); c.scale.setScalar(Math.sin(k * Math.PI)); });
+    tags.forEach((s, i) => { const a = ease((t - 2 - i * 0.6) / 0.5); s.material.opacity = a; s.position.y = 1.6 - i * 1.1 - (1 - a) * 0.4 + Math.sin(t * 1.5 + i) * 0.05; });
+    camera.position.set(lerp(-1.2, 0.9, ease(t / 7)), 0.7, lerp(5.6, 5.0, ease(t / 7))); camera.lookAt(0.2, 0.3, 0);
+  };
+}
+
+// ---------- 3. the fake "VIP" group ----------
+{
+  const g = G.group, P = phone(); P.g.position.set(0, 0.3, 0); g.add(P.g); g.add(blob(2.8, 1.2));
+  const NAMES = ["Rahul", "Priya", "Amit", "Sneha", "Vikram", "Anjali", "Karan", "Divya", "Arjun", "Meera"];
+  const COLS = ["#2f7fe0", "#0f9d76", "#c2410c", "#7c3aed", "#0891b2", "#b45309", "#be123c"];
+  const avatar = (name, fake) => still(256, 256, (g) => { g.fillStyle = fake ? "#4b5563" : COLS[name.length % COLS.length]; g.beginPath(); g.arc(128, 128, 118, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = `700 110px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name[0], 128, 136); if (fake) { g.strokeStyle = "#ff5c66"; g.lineWidth = 18; g.beginPath(); g.moveTo(60, 60); g.lineTo(196, 196); g.moveTo(196, 60); g.lineTo(60, 196); g.stroke(); } });
+  const avs = NAMES.map((n, i) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: avatar(n, false), transparent: true })); s.scale.set(0.62, 0.62, 1);
+    const fakeMap = avatar(n, true), amt = pill(`+₹${(8 + ((i * 37) % 40)) * 1000 + ((i * 113) % 9) * 100}`, { color: "#b7f5ea", border: "#2dd4bf", h: 0.26, fs: 40 });
+    g.add(s); g.add(amt); return { s, amt, fakeMap, realMap: s.material.map, a: (i / NAMES.length) * Math.PI * 2, r: 2.6 + (i % 2) * 0.5, y: -0.9 + ((i * 7) % 10) * 0.3 };
+  });
+  const POSTS = [["Rahul", "Made ₹18,400 today. Thank you sir!"], ["Priya", "Withdrawn ₹50,000 to my bank"], ["Amit", "Sir's tips are 100% accurate"], ["Admin", "New members: pay ₹10,000 to start trading now"]];
+  U.group = (t) => {
+    const d = P.d; screenBase(d, "VIP Profit Club", "2,317 members"); let y = 220;
+    POSTS.forEach(([n, m], i) => { const a = clamp((t - 0.4 - i * 1.1) / 0.35); if (a > 0) y += bubble(d, y, m, { a, name: n, nameColor: n === "Admin" ? "#ffb4a8" : "#7fd3ff", fs: 28 }) + 18; });
+    d.t.needsUpdate = true;
+    const fakeK = t > 4.6;
+    avs.forEach((v, i) => {
+      const a = v.a + t * 0.22, x = Math.cos(a) * v.r, z = Math.sin(a) * v.r * 0.6 - 0.4;
+      const show = ease((t - 0.2 - i * 0.12) / 0.4);
+      v.s.position.set(x, v.y + 0.3, z); v.s.material.opacity = show;
+      const flip = clamp((t - 4.6 - i * 0.07) / 0.15); v.s.material.map = flip > 0.5 ? v.fakeMap : v.realMap;
+      v.amt.position.set(x, v.y + 0.72, z); v.amt.material.opacity = (i % 2 ? 0 : 1) * show * (1 - clamp((t - 4.6 - i * 0.07) / 0.3));
+    });
+    P.g.rotation.set(0.03, Math.sin(t * 0.5) * 0.12, 0);
+    camera.position.set(Math.sin(t * 0.18) * 1.0, 0.9, 6.4); camera.lookAt(0, 0.3, 0);
+  };
+}
+
+// ---------- 4. a lookalike app shows fake growth ----------
+{
+  const g = G.app, P = phone(); P.g.position.set(1.9, 0.35, 0.3); g.add(P.g);
+  const sh = blob(2.8, 1.2); sh.position.x = 1.9; g.add(sh);
+  const bars = [], barMat = mat(0x22c55e, { emissive: 0x0a5c2b, emissiveIntensity: 0.5, transparent: true });
+  for (let i = 0; i < 8; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1, 0.42), barMat); b.position.set(-3.4 + i * 0.58, FLOOR, -0.4 - i * 0.12); g.add(b); const w = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.42, 1, 0.42)), new THREE.LineBasicMaterial({ color: 0x9ff5e6, transparent: true, opacity: 0 })); b.add(w); bars.push({ b, w }); }
+  const hollow = pill("Not real money", { color: "#ffd5d9", border: "#ff5c66", bg: "rgba(60,8,16,.94)", h: 0.44 }); hollow.position.set(-1.4, 2.6, 0); g.add(hollow);
+  const fmt = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  U.app = (t) => {
+    const d = P.d, gx = d.g, w = d.w, h = d.h; screenBase(d, "ProfitMax Trade", "Your portfolio");
+    const k = ease((t - 0.4) / 4.2), bal = lerp(10000, 185000, k);
+    gx.fillStyle = "#8ea9c7"; gx.font = `500 28px ${FONT}`; gx.fillText("Balance", 40, 260);
+    gx.fillStyle = "#ffffff"; gx.font = `700 74px ${FONT}`; gx.fillText(fmt(bal), 40, 340);
+    gx.fillStyle = "#22c55e"; gx.font = `700 34px ${FONT}`; gx.fillText(`+${Math.round((bal / 10000 - 1) * 100)}%`, 40, 396);
+    const x0 = 40, y0 = 820, cw = w - 80, ch = 360; gx.strokeStyle = "#22c55e"; gx.lineWidth = 7; gx.beginPath();
+    const n = Math.max(2, Math.floor(60 * k));
+    for (let i = 0; i < n; i++) { const u = i / 59, v = Math.pow(u, 1.6) + Math.sin(i * 1.7) * 0.03; const x = x0 + u * cw, y = y0 - clamp(v, 0, 1) * ch; i ? gx.lineTo(x, y) : gx.moveTo(x, y); }
+    gx.stroke();
+    gx.fillStyle = "#22c55e"; rr(gx, 40, h - 230, w - 80, 96, 22); gx.fill(); gx.fillStyle = "#04260f"; gx.font = `700 38px ${FONT}`; gx.textAlign = "center"; gx.fillText("Invest more", w / 2, h - 168); gx.textAlign = "left";
+    d.t.needsUpdate = true;
+    const hol = clamp((t - 5.0) / 0.6);
+    bars.forEach(({ b, w: wf }, i) => { const hh = 0.3 + ease((t - 0.4 - i * 0.25) / 1.6) * (0.6 + i * 0.5); b.scale.y = hh; b.position.y = FLOOR + hh / 2; wf.material.opacity = hol; });
+    barMat.opacity = 1 - hol * 0.9;
+    hollow.material.opacity = hol;
+    P.g.rotation.set(0.04, -0.35 + Math.sin(t * 0.6) * 0.06, 0);
+    camera.position.set(lerp(-0.6, 0.4, ease(t / 7)), 1.3, 8.4); camera.lookAt(-0.3, 0.4, 0);
+  };
+}
+
+// ---------- 5. the money is moved on through other accounts ----------
+{
+  const g = G.money, P = phone(1.2, 2.4); P.g.position.set(-5.2, 0.2, 0.4); P.g.rotation.y = 0.35; g.add(P.g);
+  const acct = (x, y, z, label) => { const b = new THREE.Group(); b.add(slab(0.95, 0.7, 0.6, 0.1, mat(0x174a7a, { metalness: 0.4, roughness: 0.4 }))); const f = plane(0.8, 0.5, still(256, 160, (gg) => { gg.fillStyle = "#0e3a63"; rr(gg, 0, 0, 256, 160, 18); gg.fill(); gg.fillStyle = "#cfe3fa"; gg.font = `700 48px ${FONT}`; gg.textAlign = "center"; gg.fillText(label, 128, 100); })); f.position.z = 0.33; b.add(f); b.position.set(x, y, z); g.add(b); const s = blob(1.3, 0.8); s.position.set(x, FLOOR + 0.01, z); g.add(s); return b; };
+  const L1 = [[-1.9, 1.4, 0], [-1.9, 0.3, 0.3], [-1.9, -0.8, 0.6]].map((p, i) => acct(...p, "A/c " + (i + 1)));
+  const L2 = [[1.2, 0.9, -0.4], [1.2, -0.3, -0.1]].map((p, i) => acct(...p, "A/c " + (i + 4)));
+  const portal = new THREE.Group(); portal.position.set(4.6, 0.3, -0.8); g.add(portal);
+  portal.add(new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 16, 80), mat(0x7f1d1d, { emissive: 0x7f1d1d, emissiveIntensity: 0.8 })));
+  portal.add(new THREE.Mesh(new THREE.CircleGeometry(1.05, 64), basic(0x020409)));
+  const pg2 = glow(3.4, 0xff3b4e); pg2.material.opacity = 0.35; portal.add(pg2); portal.rotation.y = -0.4;
+  const tag = pill("Abroad or crypto", { color: "#ffd5d9", border: "#ff5c66", bg: "rgba(60,8,16,.94)", h: 0.36 }); tag.position.set(4.6, 1.9, -0.8); g.add(tag);
+  const coins = [], rr4 = rng(5); for (let i = 0; i < 26; i++) { const c = coin(0.22); c.userData = { t0: 0.4 + i * 0.2, a: Math.floor(rr4() * 3), b: Math.floor(rr4() * 2), s: rr4() }; g.add(c); coins.push(c); }
+  const seg = (from, to, k, lift) => { const p = from.clone().lerp(to, k); p.y += Math.sin(k * Math.PI) * lift; return p; };
+  U.money = (t) => {
+    const d = P.d, gx = d.g, w = d.w; screenBase(d, "UPI payment", "");
+    gx.fillStyle = "#8ea9c7"; gx.font = `500 30px ${FONT}`; gx.fillText("Paid to rakesh.k8@upi", 40, 280);
+    gx.fillStyle = "#fff"; gx.font = `700 86px ${FONT}`; gx.fillText("₹50,000", 40, 390);
+    gx.fillStyle = "#22c55e"; gx.beginPath(); gx.arc(w / 2, 600, 90, 0, 7); gx.fill(); gx.strokeStyle = "#04260f"; gx.lineWidth = 18; gx.lineCap = "round"; gx.beginPath(); gx.moveTo(w / 2 - 40, 600); gx.lineTo(w / 2 - 8, 632); gx.lineTo(w / 2 + 44, 570); gx.stroke();
+    d.t.needsUpdate = true;
+    const p0 = P.g.position.clone().add(V(0.4, 0.2, 0)), pend = portal.position.clone();
+    coins.forEach((c) => {
+      const u = c.userData, k = t - u.t0, a = L1[u.a].position, b = L2[u.b].position; let p, sc = 1;
+      if (k < 0) { c.visible = false; return; } c.visible = true;
+      if (k < 1) p = seg(p0, a, ease(k), 0.9); else if (k < 1.4) p = a.clone().add(V(0, 0.45, 0)); else if (k < 2.4) p = seg(a, b, ease(k - 1.4), 0.6); else if (k < 2.7) p = b.clone().add(V(0, 0.45, 0)); else if (k < 3.7) { p = seg(b, pend, ease(k - 2.7), 0.5); sc = 1 - ease(k - 2.7) * 0.9; } else { c.visible = false; return; }
+      c.position.copy(p); c.rotation.set(0.4, t * 3 + u.s * 6, 0); c.scale.setScalar(sc);
+    });
+    portal.children[0].rotation.z = t * 0.8; pg2.material.opacity = 0.3 + Math.sin(t * 4) * 0.08;
+    tag.material.opacity = ease((t - 3) / 0.6);
+    camera.position.set(lerp(-1.6, 0.6, ease(t / 7)), 2.2, 10.2); camera.lookAt(lerp(-1.4, 0.4, ease(t / 7)), 0.2, 0);
+  };
+}
+
+// ---------- 6. the trap: "pay tax to withdraw", then it all vanishes ----------
+{
+  const g = G.trap, P = phone(1.8, 3.6); P.g.position.set(0, 0.45, 0); g.add(P.g); g.add(blob(3, 1.3));
+  const lock = new THREE.Group(); lock.add(slab(1.0, 0.8, 0.3, 0.12, mat(0xdc2626, { metalness: 0.3, roughness: 0.35, emissive: 0x450a0a })));
+  const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.07, 12, 40, Math.PI), mat(0xd1d5db, { metalness: 0.8, roughness: 0.25 })); shackle.position.y = 0.4; lock.add(shackle);
+  lock.position.set(1.7, 1.2, 1.0); g.add(lock);
+  const shards = [], rr5 = rng(11); for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.16 + rr5() * 0.18, 0.16 + rr5() * 0.2, 0.04), mat(i % 3 ? 0x22c55e : 0xf4c542, { metalness: 0.3 })); m.userData = { x: -1.4 + rr5() * 2.8, y: 0.45 - 1.6 + rr5() * 3.2, vx: (rr5() - 0.5) * 3, vy: 1 + rr5() * 2, r: rr5() * 6 }; m.visible = false; g.add(m); shards.push(m); }
+  U.trap = (t) => {
+    const d = P.d, gx = d.g, w = d.w, h = d.h;
+    if (t < 4.6) {
+      screenBase(d, "ProfitMax Trade", "Your portfolio");
+      gx.fillStyle = "#8ea9c7"; gx.font = `500 28px ${FONT}`; gx.fillText("Balance", 40, 260); gx.fillStyle = "#fff"; gx.font = `700 74px ${FONT}`; gx.fillText("₹1,85,000", 40, 340);
+      const pressed = t > 1.2 && t < 1.6; gx.fillStyle = pressed ? "#1d4ed8" : "#2f7fe0"; rr(gx, 40, 450, w - 80, 110, 24); gx.fill(); gx.fillStyle = "#fff"; gx.font = `700 40px ${FONT}`; gx.textAlign = "center"; gx.fillText("Withdraw", w / 2, 520); gx.textAlign = "left";
+      if (t > 1.2 && t < 2.0) { const q = (t - 1.2) / 0.8; gx.strokeStyle = `rgba(255,255,255,${1 - q})`; gx.lineWidth = 6; gx.beginPath(); gx.arc(w / 2, 505, 30 + q * 120, 0, 7); gx.stroke(); }
+      if (t > 2.0) { const a = clamp((t - 2) / 0.3); gx.globalAlpha = a; gx.fillStyle = "rgba(2,6,14,.7)"; gx.fillRect(0, 0, w, h); gx.fillStyle = "#fff"; rr(gx, 40, 560, w - 80, 480, 30); gx.fill(); gx.fillStyle = "#b91c1c"; gx.font = `700 40px ${FONT}`; gx.fillText("Withdrawal on hold", 80, 650); gx.fillStyle = "#1f2937"; gx.font = `500 32px ${FONT}`; wrap(gx, "Pay 20% tax first to release your money:", w - 160).forEach((l, i) => gx.fillText(l, 80, 720 + i * 44)); gx.fillStyle = "#111827"; gx.font = `700 64px ${FONT}`; gx.fillText("₹37,000", 80, 880); gx.fillStyle = "#dc2626"; rr(gx, 80, 920, w - 160, 90, 20); gx.fill(); gx.fillStyle = "#fff"; gx.font = `700 34px ${FONT}`; gx.textAlign = "center"; gx.fillText("Pay now", w / 2, 978); gx.textAlign = "left"; gx.globalAlpha = 1; }
+    } else {
+      const q = clamp((t - 4.6) / 0.8), R6 = rng(Math.floor(t * 30));
+      gx.fillStyle = "#020409"; rr(gx, 0, 0, w, h, 60); gx.fill();
+      for (let i = 0; i < 70 * (1 - q); i++) { gx.fillStyle = R6() > 0.5 ? "rgba(47,127,224,.5)" : "rgba(255,92,102,.45)"; gx.fillRect(0, R6() * h, w, 4 + R6() * 18); }
+      if (q >= 1) { gx.fillStyle = "#3b4658"; gx.font = `500 32px ${FONT}`; gx.textAlign = "center"; gx.fillText("Account not found", w / 2, h / 2); gx.textAlign = "left"; }
+    }
+    d.t.needsUpdate = true;
+    const la = ease((t - 2.1) / 0.5); lock.scale.setScalar(Math.max(0.001, la)); lock.rotation.set(0, -0.4 + Math.sin(t * 2) * 0.1, Math.sin(t * 9) * 0.04 * la);
+    shards.forEach((m) => { const u = m.userData, k = t - 4.7; m.visible = k > 0; if (k > 0) { m.position.set(u.x + u.vx * k, u.y + u.vy * k - 4.9 * k * k, 0.9); m.rotation.set(u.r + k * 4, u.r * 2 + k * 3, 0); } });
+    P.g.rotation.set(0.03, -0.15 + Math.sin(t * 0.6) * 0.05, t > 4.6 && t < 5.4 ? Math.sin(t * 60) * 0.02 : 0);
+    camera.position.set(0.4, 0.9, lerp(8.4, 6.6, ease(t / 7))); camera.lookAt(0.2, 0.4, 0);
+  };
+}
+
+// ---------- 7. InvestGuard: check before you pay ----------
+{
+  const g = G.guard, S = 0.12, P2 = (x, y) => [(x - 12) * S, (12 - y) * S], shp = new THREE.Shape();
+  shp.moveTo(...P2(12, 2)); shp.lineTo(...P2(20, 5)); shp.lineTo(...P2(20, 11)); shp.bezierCurveTo(...P2(20, 16), ...P2(16.6, 20.4), ...P2(12, 22)); shp.bezierCurveTo(...P2(7.4, 20.4), ...P2(4, 16), ...P2(4, 11)); shp.lineTo(...P2(4, 5)); shp.lineTo(...P2(12, 2));
+  const sg = new THREE.ExtrudeGeometry(shp, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3, curveSegments: 24 }); sg.center();
+  const shield = new THREE.Group(); shield.add(new THREE.Mesh(sg, mat(0x0b4f8a, { metalness: 0.35, roughness: 0.32 })));
+  const tick = new THREE.CurvePath(), a = V(...P2(8, 12), 0.28), b = V(...P2(11, 15), 0.28), c = V(...P2(16.5, 8.5), 0.28); tick.add(new THREE.LineCurve3(a, b)); tick.add(new THREE.LineCurve3(b, c));
+  shield.add(new THREE.Mesh(new THREE.TubeGeometry(tick, 40, 0.11, 10), mat(0xf8fafc, { roughness: 0.3 })));
+  const aura = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.06, 10, 90), basic(0x2a5f93)); aura.position.z = -0.3; shield.add(aura);
+  shield.position.set(2.8, 0.5, 0); shield.rotation.y = -0.35; g.add(shield);
+  const sb = blob(3.2, 1.5); sb.position.set(2.8, FLOOR + 0.01, 0); g.add(sb);
+  const rings = [-2.2, -1.0, 0.2].map((x) => { const r = new THREE.Group(); r.add(new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.09, 14, 64), mat(0x174a7a, { metalness: 0.45, roughness: 0.35 }))); const l = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.04, 8, 64), basic(0x24507c)); r.add(l); r.position.set(x, 0.5, 0); r.rotation.y = Math.PI / 2 - 0.25; g.add(r); return { r, l, x }; });
+  const card = new THREE.Group(); card.add(slab(1.3, 0.82, 0.04, 0.1, mat(0xf8fafc)));
+  const ct = still(640, 400, (gg) => { gg.fillStyle = "#fff"; rr(gg, 0, 0, 640, 400, 34); gg.fill(); gg.fillStyle = "#c1121f"; gg.fillRect(0, 0, 640, 20); gg.fillStyle = "#10131a"; gg.font = `700 36px ${FONT}`; gg.fillText("VIP Profit Club", 32, 82); gg.fillStyle = "#334155"; gg.font = `500 31px ${FONT}`; ["Guaranteed 5% daily returns.", "Pay ₹10,000 to rakesh.k8@upi", "Join today: t.me/vip-profit-club"].forEach((l, i) => gg.fillText(l, 32, 146 + i * 56)); });
+  [1, -1].forEach((s) => { const f = plane(1.24, 0.78, ct); f.position.z = 0.045 * s; if (s < 0) f.rotation.y = Math.PI; card.add(f); });
+  card.rotation.y = Math.PI / 2 - 0.25; g.add(card);
+  const flags = [pill("Guaranteed returns", { color: "#ffd5d9", border: "#ff5c66", bg: "rgba(60,8,16,.94)", h: 0.32 }), pill("Not an @valid UPI", { color: "#ffd5d9", border: "#ff5c66", bg: "rgba(60,8,16,.94)", h: 0.32 }), pill("Fake group invite", { color: "#ffd5d9", border: "#ff5c66", bg: "rgba(60,8,16,.94)", h: 0.32 })];
+  flags.forEach((f, i) => { f.position.set(rings[i].x + 0.3, 1.55 + i * 0.45, 0); g.add(f); });
+  const end = plane(7.6, 2.4, still(1520, 480, (gg) => {
+    gg.fillStyle = "rgba(6,31,56,.95)"; rr(gg, 6, 6, 1508, 468, 48); gg.fill(); gg.strokeStyle = "#6cb8ff"; gg.lineWidth = 6; rr(gg, 6, 6, 1508, 468, 48); gg.stroke();
+    gg.fillStyle = "#2f7fe0"; gg.beginPath(); gg.moveTo(150, 90); gg.lineTo(250, 128); gg.lineTo(250, 210); gg.bezierCurveTo(250, 290, 200, 345, 150, 365); gg.bezierCurveTo(100, 345, 50, 290, 50, 210); gg.lineTo(50, 128); gg.closePath(); gg.fill();
+    gg.strokeStyle = "#fff"; gg.lineWidth = 22; gg.lineCap = "round"; gg.lineJoin = "round"; gg.beginPath(); gg.moveTo(100, 225); gg.lineTo(140, 265); gg.lineTo(205, 180); gg.stroke();
+    gg.fillStyle = "#fff"; gg.font = `700 112px ${FONT}`; gg.fillText("InvestGuard", 310, 180);
+    gg.fillStyle = "#ff5c66"; rr(gg, 310, 230, 290, 110, 55); gg.fill(); gg.fillStyle = "#fff"; gg.font = `700 80px ${FONT}`; gg.fillText("1930", 360, 314);
+    gg.fillStyle = "#c3d6ee"; gg.font = `500 52px ${FONT}`; gg.fillText("cybercrime.gov.in", 640, 304);
+    gg.fillStyle = "#b7f5ea"; gg.font = `700 ${LANG === "en" ? 60 : 54}px ${FONT}`; gg.fillText(TXT.end, 310, 432);
+  })); end.position.set(0.5, 3.1, 0.6); g.add(end);
+  U.guard = (t) => {
+    const k = clamp(t / 3.2), x = lerp(-4.6, 1.5, ease(k)); card.position.set(x, 0.5 + Math.sin(t * 5) * 0.04, 0); card.rotation.x = 0;
+    rings.forEach((r, i) => { const hit = x > r.x; r.l.material.color.setHex(hit ? 0xff3b4e : 0x24507c); r.r.scale.setScalar(1 + Math.max(0, 1 - Math.abs(x - r.x) * 4) * 0.08); flags[i].material.opacity = ease((x - r.x) / 0.6) * (1 - ease((t - 4.4) / 0.5)); flags[i].position.y = 1.55 + i * 0.45 + Math.sin(t * 2 + i) * 0.04; });
+    const s = clamp((t - 3.2) / 0.9); if (s > 0) { card.position.y = 0.5 - (0.5 - FLOOR - 0.05) * s * s; card.rotation.x = -s * Math.PI / 2; card.position.x = 1.5 - s * 0.4; }
+    const flash = Math.sin(clamp((t - 3.1) / 1.0) * Math.PI); aura.material.color.setHex(flash > 0.05 ? 0xff3b4e : 0x2a5f93); aura.scale.setScalar(1 + flash * 0.15);
+    const e = ease((t - 4.8) / 0.8); end.material.opacity = e; end.position.y = 3.3 - (1 - e) * 0.3;
+    camera.position.set(lerp(-1.0, 0.4, ease(t / 8)), lerp(1.0, 2.2, ease((t - 4) / 2)), lerp(8.6, 9.6, ease((t - 4) / 2))); camera.lookAt(0.3, lerp(0.4, 1.5, ease((t - 4) / 2)), 0);
+  };
+}
+
+window.SCENES = SCENES;
+window.renderAt = function (T) {
+  let cur = SCENES[SCENES.length - 1];
+  for (const s of SCENES) if (T >= s[1] && T < s[2]) { cur = s; break; }
+  const [key, a, b] = cur, t = T - a, dur = b - a;
+  SCENES.forEach(([k]) => (G[k].visible = k === key));
+  floor.visible = dust.visible = key !== "world";
+  scene.fog.near = key === "world" ? 40 : 18;
+  U[key](t);
+  dust.position.y = Math.sin(T * 0.25) * 0.3;
+  const fi = key === "world" ? clamp(t / 0.6) : clamp(t / 0.35), fo = key === "guard" ? 1 : clamp((dur - t) / 0.35);
+  fade.material.opacity = 1 - Math.min(fi, fo);
+  renderer.render(scene, camera);
+};
+const layer = document.createElement("canvas"); layer.width = W; layer.height = H; const lg = layer.getContext("2d");
+function textLayer(T) {
+  let i = 0; SCENES.forEach((s, k) => { if (T >= s[1]) i = k; });
+  const [, a, b] = SCENES[i], t = T - a, dur = b - a, fadeA = (t0, t1) => clamp((t - t0) / 0.35) * clamp((t1 - t) / 0.35);
+  lg.textBaseline = "alphabetic";
+  if (i === 0) {   // opening title
+    const o = fadeA(0.5, 3.0); if (o > 0) { lg.globalAlpha = o; lg.textAlign = "center"; lg.shadowColor = "rgba(0,0,0,.6)"; lg.shadowBlur = 18; lg.fillStyle = "#ffffff"; lg.font = `700 ${LANG === "en" ? 60 : 54}px ${FONT}`; lg.fillText(TXT.title, W / 2, 112); lg.fillStyle = "#6cb8ff"; lg.font = `700 26px ${FONT}`; lg.fillText("InvestGuard", W / 2, 158); lg.shadowBlur = 0; lg.textAlign = "left"; }
+  }
+  const co = i === 0 ? fadeA(3.2, 5.4) : fadeA(0.4, 2.3);   // chapter name
+  if (co > 0) { lg.globalAlpha = co; const x = 56 - (1 - co) * 20; lg.shadowColor = "rgba(0,0,0,.55)"; lg.shadowBlur = 14; lg.fillStyle = "#6cb8ff"; lg.font = `700 24px ${FONT}`; lg.fillText(`${i + 1} / ${SCENES.length}`, x, 70); lg.fillStyle = "#fff"; lg.font = `700 46px ${FONT}`; lg.fillText(TXT.ch[i], x, 122); lg.shadowBlur = 0; }
+  const so = clamp((t - (i === 0 ? 3.0 : 0.7)) / 0.3) * (i === SCENES.length - 1 ? 1 : clamp((dur - 0.35 - t) / 0.3));   // subtitle
+  if (so > 0) {
+    lg.globalAlpha = so; const fs = LANG === "en" ? 31 : 29; lg.font = `500 ${fs}px ${FONT}`;
+    const lines = wrap(lg, TXT.cap[i], 1060), lh = fs * 1.45, bw = Math.max(...lines.map((l) => lg.measureText(l).width)) + 44, bh = lines.length * lh + 24, bx = (W - bw) / 2, by = H - 34 - bh;
+    lg.fillStyle = "rgba(2,10,20,.8)"; rr(lg, bx, by, bw, bh, 14); lg.fill();
+    lg.fillStyle = "#fff"; lg.textAlign = "center"; lines.forEach((l, k) => lg.fillText(l, W / 2, by + 12 + fs + k * lh)); lg.textAlign = "left";
+  }
+  lg.globalAlpha = 1;
+}
+window.frameJPEG = function (T, q) {
+  window.renderAt(T);
+  lg.clearRect(0, 0, W, H); lg.drawImage(canvas, 0, 0); textLayer(T);
+  return layer.toDataURL("image/jpeg", q || 0.92);
+};
+Promise.all(["400", "700"].flatMap((w) => [document.fonts.load(`${w} 30px "Noto Sans Telugu"`, "తెలుగు"), document.fonts.load(`${w} 30px "Noto Sans Devanagari"`, "हिन्दी")])).then(() => { window.ready = true; });
+</script>
+</body>
+</html>

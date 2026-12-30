@@ -1,0 +1,34 @@
+# InvestGuard: the public API (which also serves the website), the internal AI service and MongoDB.
+# Run: cp .env.example .env  (fill in the secrets), then  docker compose up --build  and open http://localhost:8080
+services:
+  api:
+    build: ./api
+    environment:
+      - PORT=8080
+      - AI_SERVICE_URL=http://ai-service:8001
+      - AI_SERVICE_KEY=${AI_SERVICE_KEY:?set AI_SERVICE_KEY in .env}
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
+      - MONGO_URL=mongodb://mongo:27017/investguard
+      - ADMIN_EMAILS=${ADMIN_EMAILS:-}
+      - HISTORY_DAYS=${HISTORY_DAYS:-30}
+      - STATIC_DIR=/srv/site
+    volumes: ["./web-demo:/srv/site:ro"]
+    ports: ["8080:8080"]
+    depends_on: [ai-service, mongo]
+    networks: [internal, public]
+  ai-service:
+    build: ./ai-service
+    environment:
+      - AI_SERVICE_KEY=${AI_SERVICE_KEY:?set AI_SERVICE_KEY in .env}
+      - SAFE_BROWSING_API_KEY=${SAFE_BROWSING_API_KEY:-}
+    expose: ["8001"]
+    networks: [internal, public]   # public only for outbound RDAP and Safe Browsing lookups
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    networks: [internal]
+networks:
+  internal: { internal: true }
+  public: {}
+volumes:
+  mongo-data: {}
