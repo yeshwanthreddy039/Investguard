@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>InvestGuard</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#061a30">
@@ -188,6 +188,73 @@ th{font-size:14px;color:var(--mute);font-weight:600}th:last-child,td:last-child{
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 footer{background:#031021;color:#c3d6ee;padding:40px 0;font-size:14px;border-top:1px solid var(--line)}footer a{color:#dbeafe}
 .foot{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}.foot .logo{font-size:19px}.help{display:flex;gap:10px;flex-wrap:wrap}.help a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none}.help b{color:#fff;background:var(--accent);border-radius:999px;padding:1px 10px}
+
+/* report: verdict first, evidence grouped */
+.verdict{--vc:var(--blue);border-radius:16px;padding:18px;background:color-mix(in srgb,var(--vc) 12%,#071f3a);border:1px solid color-mix(in srgb,var(--vc) 50%,transparent)}
+.v-low{--vc:var(--low)}.v-caution{--vc:var(--caution)}.v-high{--vc:var(--high)}.v-very_high{--vc:var(--vhigh)}
+.verdict .cat{color:var(--vc)}
+.vacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.vacts .btn{min-height:44px;padding:9px 16px;font-size:15px}
+.btn.danger{background:var(--vhigh);color:#fff}.btn.danger:hover{background:#ff7880}
+.egrp{margin-top:18px}
+.egrp h3,.egrp>summary{display:flex;align-items:center;gap:8px;font:700 15.5px/1.3 "Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;color:#fff;margin:0 0 8px}
+.egrp .n{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#0b3159;color:var(--onm);font-size:13px;display:inline-grid;place-items:center}
+details.egrp>summary{cursor:pointer;list-style:none;min-height:44px;margin:0;border-top:1px solid var(--line)}
+details.egrp>summary::-webkit-details-marker{display:none}
+details.egrp>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+details.egrp[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+.ev li{grid-template-columns:minmax(0,1fr) auto}
+.ev li.k-warning,.ev li.k-official_match{border-left:3px solid var(--accent)}.ev li.k-positive{border-left:3px solid var(--low)}
+.ev .small a{color:var(--blue)}
+
+/* checker: paste, collapsible details */
+.lrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#0b3159;color:var(--ink);font-size:14px;font-weight:600;margin-bottom:6px}
+.chip:hover{border-color:var(--blue)}.chip svg{width:16px;height:16px}
+details.more>summary{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:10px;color:var(--blue);font-weight:600;cursor:pointer;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font-size:18px;line-height:1}
+details.more[open]>summary::before{content:"\2212"}
+
+/* bottom action bar, phones only */
+.bbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#051a31f5;border-top:1px solid #15406b;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.bbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:12px;color:#a9c3df;text-decoration:none;font-size:12px;font-weight:600;line-height:1.2;text-align:center}
+.bbar a[hidden]{display:none}.bbar a svg{width:22px;height:22px}
+.bbar a[aria-current=true]{color:#fff;background:#0b3159}.bbar a[aria-current=true] svg{color:#6cb8ff}
+.kbd .bbar{display:none!important}
+.mobile-only{display:none}
+.callnow{background:var(--vhigh)!important;border-color:var(--vhigh)!important;color:#fff!important;font-weight:700}
+
+@media(max-width:700px){
+  html{scroll-padding-top:64px}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  .bbar{display:grid}
+  header .wrap{min-height:56px;gap:8px;flex-wrap:nowrap}
+  header .wrap>*{flex:none}.logo svg{flex:none}
+  .logo{font-size:19px;gap:8px}.logo svg{width:24px;height:24px}
+  #installBtn{margin-left:auto;min-height:40px;padding:6px 10px;gap:6px}#installBtn+.langs{margin-left:0}
+  .langs button{min-height:40px;min-width:40px;padding:6px 8px}
+  #installBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #installBtn{width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}
+  .hero{padding-top:30svh;padding-bottom:28px}.hero h1{font-size:34px}.hero .sub{font-size:16px}
+  .hero .cta{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero .cta .btn{width:100%;padding:12px 8px;font-size:15px;line-height:1.2}
+  #watchFilm,#tryScam{display:none}.mobile-only{display:inline-flex}
+  .callout{width:min(290px,calc(100vw - 24px));padding:10px 12px}.callout ul{font-size:13px}
+  .how{padding-bottom:16vh}.steps{margin-top:30svh;gap:30svh}
+  .callb{padding-top:38svh}
+  .story{padding:44px 0 40px}.sec,.checker{padding:52px 0}
+  .card{padding:18px;border-radius:16px}
+  .samples{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px 6px;padding:2px 18px 6px}.samples::-webkit-scrollbar{display:none}.samples>*{flex:none}
+  .verdict{padding:16px}.verdict .top{gap:14px}.cat{font-size:24px}
+  .gwrap,.gwrap canvas{width:104px!important;height:104px!important}.gauge{width:104px}.gnum{font-size:32px}
+  .vacts .btn{flex:1 1 140px}
+  .scroll table{min-width:0}#new thead{display:none}
+  #new tbody tr{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+  #new tbody td{border:0;padding:5px 10px;border-radius:999px;background:#0b3159!important;color:var(--onm)!important;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+  #new tbody td::before{content:attr(data-label);color:var(--onm)}
+  #new tbody td.name{flex-basis:100%;background:none!important;color:#fff!important;font-size:16px;padding:0 0 4px;border-radius:0}#new tbody td.name::before{content:none}
+  #new tbody td:last-child{background:#2f7fe0!important;color:#fff!important}#new tbody td:last-child::before{color:#fff}
+  .foot{gap:14px}.help a{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -195,9 +262,16 @@ footer{background:#031021;color:#c3d6ee;padding:40px 0;font-size:14px;border-top
 <header><div class="wrap">
 <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a>
 <nav><a href="#story" data-t="nav_story">How scams work</a><a href="#how" data-t="nav_how">How it works</a><a href="#call" data-t="nav_call">Unknown caller</a><a href="#check" data-t="nav_check">Check an offer</a><a href="#new" data-t="nav_new">What's new</a><a href="#status" data-t="nav_status">Project status</a><a href="app.html" id="acctLink" data-t="nav_acct" hidden>My checks</a></nav>
-<button type="button" class="sbtn" id="installBtn" data-t="inst" hidden>Install app</button>
+<button type="button" class="sbtn" id="installBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="inst">Install app</span></button>
 <div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="hi" aria-pressed="false">हिं</button><button data-lang="te" aria-pressed="false">తె</button></div>
 </div></header>
+<div class="bbar" role="navigation" aria-label="Quick actions">
+<a href="#check" data-go="offer" id="bbCheck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.6v5.6c0 4.5-3 8.4-7 9.8-4-1.4-7-5.3-7-9.8V5.6L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12.2l2.4 2.4 4.4-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="bb_check">Check</span></a>
+<a href="#check" data-go="call" id="bbCall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a11.5 11.5 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2C10.6 19 5 13.4 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span data-t="bb_call">Calls</span></a>
+<a href="#story" id="bbLearn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><span data-t="bb_learn">Learn</span></a>
+<a href="#help" id="bbHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.9" r="1.1" fill="currentColor"/></svg><span data-t="bb_help">Get help</span></a>
+<a href="app.html" id="bbAcct" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-t="nav_acct">My checks</span></a>
+</div>
 <main>
 <section class="b3d hero" id="top" data-station="hero">
 <div class="callout" id="callout" hidden aria-hidden="true"></div>
@@ -206,7 +280,7 @@ footer{background:#031021;color:#c3d6ee;padding:40px 0;font-size:14px;border-top
 <div>
 <h1 data-t="hero_title">Check an investment offer before you pay.</h1>
 <p class="sub" data-t="hero_sub2">Pick a scam message, a payment, a website or a phone call and watch what happens inside the backend, stage by stage, until it gives a risk score with every warning sign explained.</p>
-<div class="cta" style="margin-top:20px"><a class="btn primary" href="#check" data-t="cta_check">Check a message</a><a class="btn ghost" href="#story" id="watchFilm" data-t="cta_film">Watch the 3D film</a><button class="btn ghost" id="tryScam" data-t="cta_try">Try a scam example</button></div>
+<div class="cta" style="margin-top:20px"><a class="btn primary" href="#check" data-t="cta_check">Check a message</a><a class="btn ghost mobile-only" href="#check" data-go="call" data-t="cta_call">Check a call</a><a class="btn ghost" href="#story" id="watchFilm" data-t="cta_film">Watch the 3D film</a><button class="btn ghost" id="tryScam" data-t="cta_try">Try a scam example</button></div>
 </div>
 <div class="panel live" id="engine">
 <div class="ehead"><h2 class="eh" data-t="bk_t">Inside the backend</h2><div class="dial"><span data-t="score">Risk score</span><b id="dialScore">–</b><span id="dialCat"></span></div></div>
@@ -279,13 +353,15 @@ footer{background:#031021;color:#c3d6ee;padding:40px 0;font-size:14px;border-top
 <form id="form" role="tabpanel" aria-labelledby="tab-offer" novalidate>
 <div class="samples"><span class="small" data-t="samples">Samples:</span><button type="button" data-fill="scam_en" data-t="f1">English scam</button><button type="button" data-fill="scam_te" data-t="f2">Telugu scam</button><button type="button" data-fill="genuine" data-t="f3">Genuine broker</button></div>
 <p class="small" style="margin:0" data-t="sample_note">Sample messages are made up for testing.</p>
-<label for="text" data-t="l_text">Message or advertisement</label>
+<div class="lrow"><label for="text" data-t="l_text">Message or advertisement</label><button type="button" class="chip" id="pasteBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 4.5V3.5h5v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-t="paste">Paste</span></button></div>
 <textarea id="text" maxlength="5000"></textarea>
+<details class="more" id="moreFields"><summary data-t="more_f">Add the payee, website or app</summary>
 <div class="row2"><div><label for="upi" data-t="l_upi">UPI ID they asked you to pay</label><input id="upi" autocomplete="off" placeholder="name@bank"></div>
 <div><label for="url" data-t="l_url">Website or link</label><input id="url" autocomplete="off" placeholder="example.com"></div></div>
 <div class="row2"><div><label for="app" data-t="l_app">App name</label><input id="app" autocomplete="off"></div>
 <div><label for="pub" data-t="l_pub">App publisher (from the store page)</label><input id="pub" autocomplete="off"></div></div>
 <label for="adv" data-t="l_adv">Advisor or company name</label><input id="adv" autocomplete="off">
+</details>
 <button class="go" type="submit" data-t="analyze">Check this offer</button>
 </form>
 <form id="callForm" role="tabpanel" aria-labelledby="tab-call" novalidate hidden>
@@ -333,7 +409,7 @@ footer{background:#031021;color:#c3d6ee;padding:40px 0;font-size:14px;border-top
 <p class="small" data-t="lists_note">The RBI list here holds only the 7 platforms added on 19 Nov 2025, and the NSE list a sample of 2026 caution notices. SEBI's registered list is not loaded, so registration is never claimed.</p>
 </div></section></div>
 </main>
-<footer><div class="wrap foot"><div><a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a><p style="margin:6px 0 0">B.Tech CSE major project 2026–27</p></div><div class="help"><span data-t="foot" style="align-self:center">If you have already lost money, call 1930 or report at</span><a href="https://cybercrime.gov.in"><b>1930</b>cybercrime.gov.in</a><a href="https://sancharsaathi.gov.in/sfc/"><span data-t="foot2">Report suspected fraud messages on</span>&nbsp;Chakshu</a></div></div></footer>
+<footer id="help"><div class="wrap foot"><div><a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a><p style="margin:6px 0 0">B.Tech CSE major project 2026–27</p></div><div class="help"><span data-t="foot" style="align-self:center">If you have already lost money, call 1930 or report at</span><a class="callnow" href="tel:1930"><span data-t="call1930">Call 1930</span></a><a href="https://cybercrime.gov.in"><b>1930</b>cybercrime.gov.in</a><a href="https://sancharsaathi.gov.in/sfc/"><span data-t="foot2">Report suspected fraud messages on</span>&nbsp;Chakshu</a></div></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -359,6 +435,11 @@ Object.assign(UI.te, {hero_sub:"వాట్సాప్ లేదా టెల�
 
 Object.assign(UI.hi, {k2g:"इंस्टॉल होने वाला फ़ोन ऐप: कोई संदेश या स्क्रीनशॉट InvestGuard पर शेयर करें",inst:"ऐप इंस्टॉल करें",ph_t:"इसे अपने फ़ोन पर इस्तेमाल करें",ph1:"Android पर Chrome में यह साइट खोलें और ऐप इंस्टॉल करें दबाएँ।",ph2:"जब व्हाट्सऐप, टेलीग्राम या SMS में कोई संदिग्ध संदेश आए, उसे देर तक दबाएँ, शेयर दबाएँ और InvestGuard चुनें।",ph3:"जाँच तुरंत चलती है। आप स्क्रीनशॉट भी शेयर कर सकते हैं।",ph_note:"InvestGuard आपके संदेश खुद कभी नहीं पढ़ता: यह सिर्फ़ वही जाँचता है जो आप शेयर करते हैं।"});
 Object.assign(UI.te, {k2g:"ఇన్‌స్టాల్ చేసుకునే ఫోన్ యాప్: మెసేజ్ లేదా స్క్రీన్‌షాట్‌ను InvestGuardకి షేర్ చేయండి",inst:"యాప్ ఇన్‌స్టాల్ చేయండి",ph_t:"మీ ఫోన్‌లో వాడండి",ph1:"Androidలో Chromeలో ఈ సైట్ తెరిచి, యాప్ ఇన్‌స్టాల్ చేయండి నొక్కండి.",ph2:"వాట్సాప్, టెలిగ్రామ్ లేదా SMSలో అనుమానాస్పద మెసేజ్ వస్తే, దాన్ని నొక్కి పట్టుకుని, షేర్ నొక్కి, InvestGuard ఎంచుకోండి.",ph3:"తనిఖీ వెంటనే జరుగుతుంది. స్క్రీన్‌షాట్ కూడా షేర్ చేయవచ్చు.",ph_note:"InvestGuard మీ మెసేజ్‌లను తనంతట తానుగా ఎప్పుడూ చదవదు: మీరు షేర్ చేసినదాన్నే తనిఖీ చేస్తుంది."});
+Object.assign(T.en, {g_warn:"Warning signs",g_ok:"Checked",g_info:"Good to know",g_unk:"Not checked yet",none_warn:"No warning signs found in what you entered.",share:"Share result",copied:"Copied",call1930:"Already paid? Call 1930",share_lead:"InvestGuard check",paste_err:"Your browser blocked pasting. Long-press the box and choose Paste."});
+Object.assign(T.hi, {g_warn:"चेतावनी संकेत",g_ok:"जाँचा गया",g_info:"जानने लायक",g_unk:"अभी जाँच नहीं हुई",none_warn:"आपने जो डाला उसमें कोई चेतावनी संकेत नहीं मिला।",share:"नतीजा शेयर करें",copied:"कॉपी हो गया",call1930:"पैसे दे दिए? 1930 पर कॉल करें",share_lead:"InvestGuard जाँच",paste_err:"आपके ब्राउज़र ने पेस्ट रोक दिया। बॉक्स को देर तक दबाएँ और पेस्ट चुनें।"});
+Object.assign(T.te, {g_warn:"హెచ్చరిక సంకేతాలు",g_ok:"తనిఖీ అయినవి",g_info:"తెలుసుకోవాల్సినవి",g_unk:"ఇంకా తనిఖీ కానివి",none_warn:"మీరు ఇచ్చినదానిలో హెచ్చరిక సంకేతాలు కనిపించలేదు.",share:"ఫలితం షేర్ చేయండి",copied:"కాపీ అయింది",call1930:"డబ్బు కట్టేశారా? 1930కి కాల్ చేయండి",share_lead:"InvestGuard తనిఖీ",paste_err:"మీ బ్రౌజర్ పేస్ట్‌ను ఆపింది. బాక్స్‌ను నొక్కి పట్టుకుని పేస్ట్ ఎంచుకోండి."});
+Object.assign(UI.hi, {bb_check:"जाँचें",bb_call:"कॉल",bb_learn:"सीखें",bb_help:"मदद",paste:"पेस्ट करें",more_f:"प्राप्तकर्ता, वेबसाइट या ऐप जोड़ें",call1930:"1930 पर कॉल करें",cta_call:"कॉल जाँचें"});
+Object.assign(UI.te, {bb_check:"తనిఖీ",bb_call:"కాల్స్",bb_learn:"నేర్చుకోండి",bb_help:"సహాయం",paste:"పేస్ట్",more_f:"చెల్లింపుదారు, వెబ్‌సైట్ లేదా యాప్ జోడించండి",call1930:"1930కి కాల్ చేయండి",cta_call:"కాల్ తనిఖీ చేయండి"});
 const CALL_T = {
   en:{call:"Call",origin_t:"What the number itself shows",o_type:"Type",o_country:"Country",o_city:"Landline city",o_not:"Not shown on purpose: the owner's name and where they are. No legitimate public source gives these, and a tool that did could be used to track people.",kinds:{international:"International number",indian_mobile:"Indian mobile",indian_landline:"Indian landline",bfsi_service:"1600 series (banks, regulated firms, government)",toll_free:"Toll-free 1800",indian_other:"Indian number, unusual format",invalid:"Incomplete number"},said:"What they said, with warning signs marked",err:"Add the number or what the caller said first."},
   hi:{call:"कॉल",origin_t:"नंबर खुद क्या बताता है",o_type:"प्रकार",o_country:"देश",o_city:"लैंडलाइन शहर",o_not:"जानबूझकर नहीं दिखाया: मालिक का नाम और वह कहाँ है। कोई वैध सार्वजनिक स्रोत यह नहीं देता, और जो टूल ऐसा करे उससे लोगों का पीछा किया जा सकता है।",kinds:{international:"अंतरराष्ट्रीय नंबर",indian_mobile:"भारतीय मोबाइल",indian_landline:"भारतीय लैंडलाइन",bfsi_service:"1600 सीरीज़ (बैंक, विनियमित संस्थाएँ, सरकार)",toll_free:"टोल-फ़्री 1800",indian_other:"भारतीय नंबर, असामान्य फ़ॉर्मेट",invalid:"अधूरा नंबर"},said:"उन्होंने क्या कहा, चेतावनी संकेत चिह्नित",err:"पहले नंबर या कॉल करने वाले की बात लिखें।"},
@@ -411,16 +492,21 @@ function highlight(text, items, field) {
 }
 
 function render(r) {
-  const t = T[lang];
-  const order = { official_match: 0, warning: 1, positive: 2, unknown: 3, context: 4 };
-  const ev = [...r.evidence].sort((a, b) => order[a.kind] - order[b.kind]);
-  const catColor = { low: "var(--low)", caution: "var(--caution)", high: "var(--high)", very_high: "var(--vhigh)" }[r.category];
-  let h = `<div class="top"><div class="gwrap" id="gwrap">${G3 ? `<b class="gnum">${r.score}</b>` : gauge(r.score, r.category)}</div><div><div class="cat" style="color:${catColor}">${t.cats[r.category]}</div><p class="sum">${esc(r.summary[lang])}</p><p class="small" style="margin:.3em 0 0">${t.conf}: ${Math.round(r.confidence * 100)}% · ${r.checks_completed.length}/${r.checks_applicable.length}</p></div></div>`;
+  const t = T[lang], cat = r.category;
+  const src = (s) => { try { const u = new URL(s); return `<a href="${esc(u.href)}" target="_blank" rel="noopener">${esc(u.hostname.replace(/^www\./, ""))}</a>`; } catch (e) { return esc(s); } };
+  const item = (e) => `<li class="k-${e.kind}"><span>${e.kind === "official_match" ? `<span class="tag t-official_match">${t.kinds.official_match}</span> ` : ""}${esc(e.label[lang])}<br><span class="small">${t.mods[e.module] || e.module}${e.source ? " · " + src(e.source) : ""}</span></span><span class="pts">${e.weight ? (e.weight > 0 ? "+" : "") + e.weight : ""}</span></li>`;
+  const of = (...k) => r.evidence.filter((e) => k.includes(e.kind));
+  const warn = [...of("official_match"), ...of("warning")], ok = of("positive"), info = of("context"), unk = of("unknown");
+  const hot = cat === "high" || cat === "very_high";
+  let h = `<div class="verdict v-${cat}"><div class="top"><div class="gwrap" id="gwrap">${G3 ? `<b class="gnum">${r.score}</b>` : gauge(r.score, r.category)}</div><div><div class="cat">${t.cats[cat]}</div><p class="sum">${esc(r.summary[lang])}</p><p class="small" style="margin:.3em 0 0">${t.conf}: ${Math.round(r.confidence * 100)}% · ${r.checks_completed.length}/${r.checks_applicable.length}</p></div></div><div class="vacts"><button type="button" class="btn ghost" id="shareRes">${t.share}</button>${hot ? `<a class="btn danger" href="tel:1930">${t.call1930}</a>` : ""}</div></div>`;
   if (r.phone_origin) {
     const o = r.phone_origin, c = CALL_T[lang];
     h += `<dl class="origin"><h3>${c.origin_t}</h3><dt>${c.o_type}</dt><dd>${esc(c.kinds[o.kind])}</dd>${o.country ? `<dt>${c.o_country}</dt><dd>${esc(o.country)}${o.country_code ? " (" + esc(o.country_code) + ")" : ""}</dd>` : ""}${o.region ? `<dt>${c.o_city}</dt><dd>${esc(o.region)}</dd>` : ""}<p class="small">${c.o_not}</p></dl>`;
   }
-  h += `<ul class="ev">` + ev.map((e) => `<li><span class="tag t-${e.kind}">${t.kinds[e.kind]}</span><span>${esc(e.label[lang])}<br><span class="small">${t.mods[e.module] || e.module}${e.source ? " · " + esc(e.source) : ""}</span></span><span class="pts">${e.weight ? (e.weight > 0 ? "+" : "") + e.weight : ""}</span></li>`).join("") + `</ul>`;
+  h += `<section class="egrp"><h3>${t.g_warn}<span class="n">${warn.length}</span></h3>` + (warn.length ? `<ul class="ev">${warn.map(item).join("")}</ul>` : `<p class="small" style="margin:0">${t.none_warn}</p>`) + `</section>`;
+  if (ok.length) h += `<section class="egrp"><h3>${t.g_ok}<span class="n">${ok.length}</span></h3><ul class="ev">${ok.map(item).join("")}</ul></section>`;
+  if (info.length) h += `<details class="egrp"><summary>${t.g_info}<span class="n">${info.length}</span></summary><ul class="ev">${info.map(item).join("")}</ul></details>`;
+  if (unk.length) h += `<details class="egrp"><summary>${t.g_unk}<span class="n">${unk.length}</span></summary><ul class="ev">${unk.map(item).join("")}</ul></details>`;
   if (lastInput.text) h += `<p class="small" style="margin:14px 0 0">${t.your_msg}</p><div class="msg">${highlight(lastInput.text.slice(0, 5000), r.evidence, "text")}</div>`;
   if (lastInput.call_text) h += `<p class="small" style="margin:14px 0 0">${CALL_T[lang].said}</p><div class="msg">${highlight(lastInput.call_text.slice(0, 3000), r.evidence, "call_text")}</div>`;
   const needSebi = r.checks_applicable.includes("sebi_check"), needNcrp = r.checks_applicable.includes("ncrp");
@@ -1116,7 +1202,7 @@ function makeGauge() {
 // and Google Safe Browsing) and are saved for signed-in users. On its own the page works without it.
 let apiOn = false;
 const apiToken = () => { try { return localStorage.getItem("ig-token"); } catch (e) { return null; } };
-if (/^https?:$/.test(location.protocol)) fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.status === "ok") { apiOn = true; $("acctLink").hidden = false; } }).catch(() => {});
+if (/^https?:$/.test(location.protocol)) fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.status === "ok") { apiOn = true; $("acctLink").hidden = false; $("bbAcct").hidden = false; $("bbHelp").hidden = true; } }).catch(() => {});
 const localRun = run;
 run = function (quiet) {
   localRun(quiet);
@@ -1200,6 +1286,63 @@ async function takeShared() {
   $("formErr").textContent = note;
 }
 takeShared();
+
+// Phone layout: bottom action bar, paste button, collapsible details, share result, table labels.
+const moreFields = $("moreFields");
+const wide = matchMedia("(min-width: 701px)");
+if (moreFields && wide.matches) moreFields.open = true;
+const openMore = () => { if (moreFields && ["upi", "url", "app", "pub", "adv"].some((id) => $(id).value.trim())) moreFields.open = true; };
+const fillBase = fill;
+fill = function (key) { fillBase(key); openMore(); };
+openMore();
+
+if (navigator.clipboard && navigator.clipboard.readText) {
+  $("pasteBtn").hidden = false;
+  $("pasteBtn").addEventListener("click", async () => {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt && txt.trim()) { $("text").value = txt.slice(0, 5000); $("formErr").textContent = ""; $("text").focus(); }
+    } catch (e) { $("formErr").textContent = T[lang].paste_err; }
+  });
+}
+
+document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", () => setMode(a.dataset.go)));
+const bbItems = { check: $("bbCheck"), story: $("bbLearn"), help: $("bbHelp") };
+const markBar = (id) => document.querySelectorAll(".bbar a").forEach((a) => a.setAttribute("aria-current", String(a === id)));
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    if (e.target.id === "check") markBar(mode === "call" ? $("bbCall") : bbItems.check);
+    else if (e.target.id === "story") markBar(bbItems.story);
+    else if (e.target.id === "help") markBar($("bbAcct").hidden ? bbItems.help : null);
+    else markBar(null);
+  }), { rootMargin: "-40% 0px -50% 0px" });
+  ["top", "story", "how", "call", "check", "new", "status", "help"].forEach((id) => $(id) && io.observe($(id)));
+}
+document.querySelectorAll(".bbar a").forEach((a) => a.addEventListener("click", () => markBar(a)));
+
+// The on-screen keyboard pushes fixed bars up over the form: hide the bar while typing.
+addEventListener("focusin", (e) => { if (e.target.matches("input, textarea, select")) document.documentElement.classList.add("kbd"); });
+addEventListener("focusout", () => setTimeout(() => { if (!document.activeElement || !document.activeElement.matches("input, textarea, select")) document.documentElement.classList.remove("kbd"); }, 120));
+
+// On phones, show the report from its top after a check.
+["form", "callForm"].forEach((id) => $(id).addEventListener("submit", () => { if (!wide.matches) setTimeout(() => $("report").scrollIntoView({ block: "start" }), 60); }));
+
+$("report").addEventListener("click", async (e) => {
+  const b = e.target.closest("#shareRes"); if (!b || !last) return;
+  const t = T[lang], r = last;
+  const signs = r.evidence.filter((x) => x.kind === "warning" || x.kind === "official_match").slice(0, 4).map((x) => "- " + x.label[lang]).join("\n");
+  const text = `${t.share_lead}: ${t.cats[r.category]} (${r.score}/100)\n${r.summary[lang]}${signs ? "\n" + signs : ""}`;
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : undefined;
+  if (navigator.share) { try { await navigator.share({ title: "InvestGuard", text, url }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text + (url ? "\n" + url : "")); b.textContent = t.copied; setTimeout(() => { b.textContent = T[lang].share; }, 1800); } catch (err) {}
+});
+
+// Labels for the comparison table, shown on phones where the header row is hidden.
+document.querySelectorAll("#new table").forEach((tb) => {
+  const hs = [...tb.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+  tb.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => { if (i) td.dataset.label = hs[i]; }));
+});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

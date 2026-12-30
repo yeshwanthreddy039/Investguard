@@ -58,6 +58,6 @@ const CONFIG = /*CONFIG*/;
 </script>
 <script>
 {
-''' + app + "\n\n" + world + init + (HERE / "pwa.js").read_text(encoding="utf-8") + "}\n</script>\n" + parts["hot"] + "\n</body>\n</html>\n"
+''' + app + "\n\n" + world + init + (HERE / "pwa.js").read_text(encoding="utf-8") + (HERE / "ux.js").read_text(encoding="utf-8") + "}\n</script>\n" + parts["hot"] + "\n</body>\n</html>\n"
 (HERE.parent / "index.src.html").write_text(out, encoding="utf-8")
 print("wrote index.src.html")

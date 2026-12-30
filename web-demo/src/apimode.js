@@ -3,7 +3,7 @@
 // and Google Safe Browsing) and are saved for signed-in users. On its own the page works without it.
 let apiOn = false;
 const apiToken = () => { try { return localStorage.getItem("ig-token"); } catch (e) { return null; } };
-if (/^https?:$/.test(location.protocol)) fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.status === "ok") { apiOn = true; $("acctLink").hidden = false; } }).catch(() => {});
+if (/^https?:$/.test(location.protocol)) fetch("/api/health").then((r) => (r.ok ? r.json() : null)).then((h) => { if (h && h.status === "ok") { apiOn = true; $("acctLink").hidden = false; $("bbAcct").hidden = false; $("bbHelp").hidden = true; } }).catch(() => {});
 const localRun = run;
 run = function (quiet) {
   localRun(quiet);
