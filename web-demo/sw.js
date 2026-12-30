@@ -1,6 +1,6 @@
 // InvestGuard service worker: makes the site installable, opens it offline, and receives
 // "Share to InvestGuard" from other apps. A share is kept only until the page picks it up.
-const SHELL = "ig-shell-v1", SHARE = "ig-share";
+const SHELL = "ig-shell-v2", SHARE = "ig-share";
 const FILES = ["./", "index.html", "app.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });

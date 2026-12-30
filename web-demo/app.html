@@ -2,41 +2,42 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#0B3F49">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>InvestGuard account</title>
 <meta name="claude:search" content="InvestGuard account page: sign in to see the checks you saved, delete them, say whether a result was right, and for admins a dashboard of checks by risk level and user feedback. Dark blue dashboard with cards and bars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#061a30;--card:#0a2848;--field:#041427;--ink:#eaf2fb;--mute:#a9c3df;--line:#1f4d7a;--blue:#2f7fe0;--accent:#ff5c66;--low:#2dd4bf;--caution:#facc15;--high:#fb923c}
+:root{color-scheme:light;--bg:#F6F4EF;--soft:#EEEAE2;--card:#FFFFFF;--field:#FBFAF7;--ink:#0F2A30;--mute:#566B70;--line:#E2DED5;--fline:#7F9093;--blue:#0B5F6E;--chip:#E6F0F0;--chipink:#0B4B57;--deep:#0B3F49;--accent:#B4232F;--low:#1E7A3E;--caution:#9A6300;--high:#C2410C}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1000px 500px at 85% 0%,#0d3a66,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Noto Sans Telugu","Noto Sans Devanagari",system-ui,sans-serif;min-height:100vh}
 h1,h2{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}
-a{color:#8ab8ec}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-header{background:#072642;border-bottom:1px solid #15406b}header .wrap{display:flex;align-items:center;gap:16px;min-height:62px}
-.logo{display:flex;align-items:center;gap:10px;font:600 21px Literata,serif;color:#fff;text-decoration:none}.sp{margin-left:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0}
+a{color:var(--blue)}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:var(--deep);color:#fff;color-scheme:dark}header a{color:#fff}header button{background:#ffffff12;border-color:#ffffff38;color:#fff}header .wrap{display:flex;align-items:center;gap:16px;min-height:62px}
+.short{display:none}.logo svg{flex:none}.logo{display:flex;align-items:center;gap:10px;font:600 21px Literata,serif;color:#fff;text-decoration:none}.sp{margin-left:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 1px 2px #0F2A300d,0 18px 44px -30px #0F2A3047}
 label{display:block;font-weight:600;font-size:14.5px;margin:12px 0 6px}
-input,textarea,select{width:100%;border:1px solid #2a5a8a;border-radius:12px;padding:12px 13px;background:var(--field);color:var(--ink);font:inherit;font-size:16px;min-height:48px}
-input:focus,textarea:focus{border-color:#6cb8ff;outline:none;box-shadow:0 0 0 3px #6cb8ff40}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b3159;color:var(--ink);padding:8px 14px}
-button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.danger{border-color:#7a2a35;color:#ffc2c7}
-:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+input,textarea,select{width:100%;border:1px solid var(--fline);border-radius:12px;padding:12px 13px;background:var(--field);color:var(--ink);font:inherit;font-size:16px;min-height:48px}
+input:focus,textarea:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px #0B5F6E33}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1px solid transparent;background:var(--chip);color:var(--chipink);padding:8px 14px;font-weight:600}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}button.danger{background:#fff;border-color:#E9B7BB;color:var(--accent)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}header :focus-visible{outline-color:#7FD3CF}
 .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:8px}.tabs button{border:0;background:none;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);font-weight:700}
-.tabs button[aria-selected=true]{color:#8ab8ec;border-bottom-color:#8ab8ec}
+.tabs button[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:var(--mute);font-size:14px}.err{color:var(--accent);min-height:1.4em;margin:8px 0 0}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#08213c}
+.item{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
 .score{font:600 30px/1 Literata,serif;text-align:center}.item p{margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .detail{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}.detail li{margin:4px 0}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.tile{background:#08213c;border:1px solid var(--line);border-radius:14px;padding:14px}.tile b{display:block;font:600 34px Literata,serif}
-.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0}.bar span:nth-child(2){height:12px;border-radius:6px;background:#1f4d7a;overflow:hidden}.bar i{display:block;height:100%;background:#6cb8ff}
-@media(max-width:560px){.item{grid-template-columns:52px minmax(0,1fr)}.item .acts{grid-column:1/-1}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.tile{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px}.tile b{display:block;font:600 34px Literata,serif}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0}.bar span:nth-child(2){height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+@media(max-width:560px){header .wrap{gap:12px}header .wrap>*{flex:none;white-space:nowrap}.logo{font-size:19px}.long{display:none}.short{display:inline}.item{grid-template-columns:52px minmax(0,1fr)}.item .acts{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#2f7fe0"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a><span class="sp"></span><a href="./">Back to the checker</a><button id="out" hidden>Sign out</button></div></header>
+<header><div class="wrap"><a class="logo" href="./"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z" fill="#7FD3CF"/><path d="M8 12l3 3 5-6" stroke="#0B3F49" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>InvestGuard</a><span class="sp"></span><a href="./"><span class="long">Back to the checker</span><span class="short">Checker</span></a><button id="out" hidden>Sign out</button></div></header>
 <main class="wrap">
 <h1 style="margin-top:28px">Your account</h1>
 <p class="muted" id="intro">Sign in to keep the checks you run. Saved checks are deleted automatically after 30 days, and you can delete them sooner.</p>
