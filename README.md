@@ -50,6 +50,18 @@ Requirements: the site must be served over HTTPS (or `localhost`), and the user 
 
 **To ship it as an APK** (optional), wrap the hosted site as a Trusted Web Activity with Google's Bubblewrap tool: `npm i -g @bubblewrap/cli`, then `bubblewrap init --manifest=https://<your-domain>/manifest.webmanifest` and `bubblewrap build`. Publish the generated `assetlinks.json` at `https://<your-domain>/.well-known/assetlinks.json` so Android trusts the app. The share target carries over into the APK.
 
+## Host the website on Vercel (for testing)
+
+The website runs on its own (rules engine in the browser), so it can be hosted as a static site:
+
+1. On vercel.com: **Add New > Project**, import this GitHub repository.
+2. Set **Root Directory** to `web-demo`, **Framework Preset** to **Other**, and leave the build command empty.
+3. Deploy. `web-demo/vercel.json` sets the service-worker and manifest headers; `.vercelignore` skips the render scripts.
+
+On a static host, message checks, the phone app and text sharing work fully. Accounts, saved history, domain-age and Safe Browsing checks and screenshot reading need the API and AI service (Docker), which a static host does not run.
+
+To use your own subdomain, add it in the Vercel project under **Settings > Domains**, then add the **CNAME** record Vercel shows at your domain's DNS provider.
+
 ## Classifier and real data
 
 ```bash

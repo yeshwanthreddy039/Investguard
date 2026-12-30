@@ -1,0 +1,8 @@
+# Build and render sources: not needed on the live site
+film/
+explainer/
+e2e/
+src/
+*.py
+test_engine.js
+index.src.html
