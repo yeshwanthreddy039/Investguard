@@ -11,7 +11,8 @@ from pathlib import Path
 
 import httpx
 
-from .lookalike import registrable
+from . import feeds
+from .lookalike import _genuine, registrable
 from .net import TIMEOUT_S, safe_fetch
 from .rules import run_rules
 
@@ -88,15 +89,19 @@ def gather_facts(url: str, domain: str, client: httpx.Client | None = None, reso
     client = client or httpx.Client(follow_redirects=False)
     try:
         fetched = safe_fetch(url, client=client, **({"resolver": resolver} if resolver else {}))
-        age, age_status = domain_age_days(domain, client)
+        # After a redirect to another domain (a link shortener, say) the age that matters is where the link lands.
+        age_domain = fetched.final_domain if not fetched.error and fetched.final_domain and fetched.final_domain != domain and not fetched.final_domain.endswith("." + domain) else domain
+        age, age_status = domain_age_days(age_domain, client)
         threat, sb_status = safe_browsing(url, client)
+        checked = [url] + ([fetched.final_url] if fetched.final_url and fetched.final_url != url else [])
+        feed_matches, feed_status = feeds.check(checked, set(_genuine()[0]), client)
     finally:
         if own:
             client.close()
     page_signs = sorted({h.code for h in run_rules(fetched.text) if h.weight}) if fetched.text else []
-    facts: dict = {"age_days": age, "safe_browsing_threat": threat, "page_signs": page_signs}
+    facts: dict = {"age_days": age, "age_domain": age_domain, "safe_browsing_threat": threat, "page_signs": page_signs, "feed_matches": feed_matches, "redirects": fetched.redirects[:5]}
     if not fetched.error:
         facts["https"] = fetched.https
         facts["final_domain"] = fetched.final_domain
-    facts["status"] = {"fetch": fetched.error or "ok", "rdap": age_status, "safe_browsing": sb_status}
+    facts["status"] = {"fetch": fetched.error or "ok", "rdap": age_status, "safe_browsing": sb_status, "feeds": feed_status}
     return facts

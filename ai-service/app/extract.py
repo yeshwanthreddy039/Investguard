@@ -14,7 +14,7 @@ from urllib.parse import urlparse
 UPI_RE = re.compile(r"\b([a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255})@([a-zA-Z][a-zA-Z0-9]{1,63})\b(?!\.[a-zA-Z])")
 
 URL_RE = re.compile(
-    r"\b((?:https?://|www\.)[^\s<>\"']+|(?:[a-z0-9-]+\.)+(?:com|in|net|org|io|co|app|xyz|top|online|site|info|live|life|world|vip|club|pro|biz|me|cc)(?:/[^\s<>\"']*)?)",
+    r"\b((?:https?://|www\.)[^\s<>\"']+|(?:bit\.ly|is\.gd|t\.ly|cutt\.ly|rb\.gy|s\.id|v\.gd|u\.to|t\.co|lnkd\.in|surl\.li|clck\.ru|ow\.ly|tiny\.cc|goo\.gl|rebrand\.ly)/[^\s<>\"']+|(?:[a-z0-9-]+\.)+(?:com|in|net|org|io|co|app|xyz|top|online|site|info|live|life|world|vip|club|pro|biz|me|cc)(?:/[^\s<>\"']*)?)",
     re.IGNORECASE,
 )
 
@@ -38,6 +38,15 @@ SEBI_CLAIM_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Payment links and app intents: upi://pay?pa=...&pn=...&am=..., also PhonePe, Paytm, GPay and BHIM schemes.
+UPI_LINK_RE = re.compile(r"(?:upi|phonepe|paytmmp|gpay|tez|bhim)://[^\s<>\"']+", re.IGNORECASE)
+
+# Rupee amounts: ₹5,000, Rs. 5000, INR 5000, 5000 rupees, Hindi रु/रुपये, Telugu రూ/రూపాయలు.
+AMOUNT_RE = re.compile(
+    r"(?:₹|(?<![a-z])rs\.?|(?<![a-z])inr|रु\.?|రూ\.?)\s*(\d[\d,]*(?:\.\d{1,2})?)|(\d[\d,]*(?:\.\d{1,2})?)\s*(?:rupees|/-|रुपये|రూపాయలు)",
+    re.IGNORECASE,
+)
+
 EMAIL_DOMAINS = {"gmail", "yahoo", "outlook", "hotmail", "rediffmail", "icloud", "proton"}
 
 
@@ -57,6 +66,8 @@ class Entities:
     apk_links: list[Span] = field(default_factory=list)
     app_names: list[Span] = field(default_factory=list)
     sebi_claims: list[Span] = field(default_factory=list)
+    upi_links: list[Span] = field(default_factory=list)
+    amounts: list[Span] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         span = lambda s: {"text": s.text, "start": s.start, "end": s.end}  # noqa: E731
@@ -68,6 +79,8 @@ class Entities:
             "apk_links": [span(s) for s in self.apk_links],
             "app_names": [span(s) for s in self.app_names],
             "sebi_claims": [span(s) for s in self.sebi_claims],
+            "upi_links": [span(s) for s in self.upi_links],
+            "amounts": [span(s) for s in self.amounts],
         }
 
 
@@ -104,10 +117,14 @@ def extract(text: str) -> Entities:
             continue
         ents.upi_ids.append(Span(m.group(0), m.start(), m.end()))
 
+    for m in UPI_LINK_RE.finditer(text):
+        ents.upi_links.append(Span(m.group(0).rstrip(".,);]"), m.start(), m.end()))
+    link_spans = [(s.start, s.end) for s in ents.upi_links]
+
     upi_spans = [(s.start, s.end) for s in ents.upi_ids]
     for m in URL_RE.finditer(text):
-        # A UPI ID like abc.brk@validhdfc must not also count as a URL.
-        if any(a <= m.start() < b for a, b in upi_spans):
+        # A UPI ID like abc.brk@validhdfc must not also count as a URL, nor may text inside a upi:// link.
+        if any(a <= m.start() < b for a, b in upi_spans + link_spans):
             continue
         ents.urls.append(Span(m.group(0).rstrip(".,);]"), m.start(), m.end()))
 
@@ -129,6 +146,9 @@ def extract(text: str) -> Entities:
     for m in APP_HINT_RE.finditer(text):
         ents.app_names.append(Span(m.group(1).strip(), m.start(1), m.end(1)))
 
+    for m in AMOUNT_RE.finditer(text):
+        ents.amounts.append(Span(m.group(1) or m.group(2), m.start(), m.end()))
+
     for m in SEBI_CLAIM_RE.finditer(text):
         ents.sebi_claims.append(Span(m.group(0), m.start(), m.end()))
 
@@ -137,4 +157,6 @@ def extract(text: str) -> Entities:
     ents.phones = _dedupe(ents.phones)
     ents.apk_links = _dedupe(ents.apk_links)
     ents.app_names = _dedupe(ents.app_names)
+    ents.upi_links = _dedupe(ents.upi_links)
+    ents.amounts = _dedupe(ents.amounts)
     return ents

@@ -263,6 +263,61 @@ LABELS: dict[str, dict[str, str]] = {
         "hi": "{name} सेबी की पंजीकृत सूचियों में नहीं मिला (सूची की तारीख {as_of})",
         "te": "{name} సెబీ రిజిస్టర్డ్ జాబితాల్లో కనిపించలేదు (జాబితా తేదీ {as_of})",
     },
+    "TASK_SCAM": {
+        "en": "Offers money for liking videos, rating hotels or simple online tasks; real jobs do not pay this way",
+        "hi": "वीडियो लाइक करने, होटल रेटिंग या आसान ऑनलाइन टास्क के बदले पैसे देने की बात करता है; असली नौकरियाँ ऐसे पैसे नहीं देतीं",
+        "te": "వీడియోలు లైక్ చేసినందుకు, హోటళ్లకు రేటింగ్ ఇచ్చినందుకు లేదా సులభమైన ఆన్‌లైన్ పనులకు డబ్బు ఇస్తామంటోంది; నిజమైన ఉద్యోగాలు ఇలా చెల్లించవు",
+    },
+    "ADVANCE_FEE": {
+        "en": "Asks you to pay a fee, tax or deposit before you can withdraw or earn",
+        "hi": "पैसे निकालने या कमाने से पहले फीस, टैक्स या जमा राशि भरने को कहता है",
+        "te": "డబ్బు విత్‌డ్రా చేయడానికి లేదా సంపాదించడానికి ముందు ఫీజు, టాక్స్ లేదా డిపాజిట్ కట్టమంటోంది",
+    },
+    "SIDELOAD": {
+        "en": "Asks you to install an app from a link or allow unknown sources, outside the Play Store",
+        "hi": "प्ले स्टोर के बाहर, लिंक से ऐप इंस्टॉल करने या अज्ञात स्रोतों की अनुमति देने को कहता है",
+        "te": "ప్లే స్టోర్ బయట, లింక్ నుంచి యాప్ ఇన్‌స్టాల్ చేయమని లేదా తెలియని సోర్సులకు అనుమతి ఇవ్వమని అడుగుతోంది",
+    },
+    "STOCK_TIP": {
+        "en": "Sells sure-shot stock tips, insider calls, institutional accounts or guaranteed IPO allotment",
+        "hi": "पक्की स्टॉक टिप्स, इनसाइडर कॉल, इंस्टिट्यूशनल अकाउंट या गारंटीड आईपीओ अलॉटमेंट का लालच देता है",
+        "te": "ఖచ్చితమైన స్టాక్ టిప్స్, ఇన్‌సైడర్ కాల్స్, ఇన్‌స్టిట్యూషనల్ అకౌంట్ లేదా గ్యారంటీ ఐపీఓ అలాట్‌మెంట్ ఆశ చూపిస్తోంది",
+    },
+    "SECRECY": {
+        "en": "Tells you to keep it secret or stay on a video call; scammers cut their targets off from help",
+        "hi": "बात छिपाने या वीडियो कॉल पर बने रहने को कहता है; ठग अपने शिकार को मदद से दूर रखते हैं",
+        "te": "రహస్యంగా ఉంచమని లేదా వీడియో కాల్‌లోనే ఉండమని చెబుతోంది; మోసగాళ్లు బాధితులను సహాయానికి దూరం చేస్తారు",
+    },
+    "RECEIVE_TRAP": {
+        "en": "Asks you to scan a QR code or enter your UPI PIN to receive money; doing that sends money instead",
+        "hi": "पैसे पाने के लिए QR स्कैन करने या UPI पिन डालने को कहता है; ऐसा करने से पैसे आपके खाते से जाते हैं",
+        "te": "డబ్బు రావడానికి QR స్కాన్ చేయమని లేదా UPI పిన్ ఎంటర్ చేయమని అడుగుతోంది; అలా చేస్తే డబ్బు మీ ఖాతా నుంచే పోతుంది",
+    },
+    "UPI_LINK": {
+        "en": "UPI payment request: pays {payee}, shown as \"{name}\", amount {amount}",
+        "hi": "UPI भुगतान अनुरोध: पैसे {payee} को जाएंगे, नाम \"{name}\" दिखाया गया है, राशि {amount}",
+        "te": "UPI చెల్లింపు అభ్యర్థన: డబ్బు {payee} కి వెళ్తుంది, పేరు \"{name}\" గా చూపిస్తోంది, మొత్తం {amount}",
+    },
+    "UPI_LINK_RECEIVE_TRAP": {
+        "en": "This QR code or link makes you pay {payee}; it cannot send money to you",
+        "hi": "यह QR कोड या लिंक आपसे {payee} को भुगतान करवाता है; इससे आपको पैसे नहीं मिल सकते",
+        "te": "ఈ QR కోడ్ లేదా లింక్ మీతో {payee} కి చెల్లింపు చేయిస్తుంది; దీని ద్వారా మీకు డబ్బు రాదు",
+    },
+    "UPI_LINK_NAME_MISMATCH": {
+        "en": "The payee name says \"{name}\", but {payee} is an ordinary UPI ID, not a verified @valid handle",
+        "hi": "भुगतान पाने वाले का नाम \"{name}\" लिखा है, पर {payee} एक साधारण UPI ID है, सत्यापित @valid हैंडल नहीं",
+        "te": "చెల్లింపు అందుకునే పేరు \"{name}\" అని ఉంది, కానీ {payee} సాధారణ UPI ID, ధృవీకరించిన @valid హ్యాండిల్ కాదు",
+    },
+    "PHISHING_FEED_MATCH": {
+        "en": "This link is on the {feed} public phishing list",
+        "hi": "यह लिंक {feed} की सार्वजनिक फ़िशिंग सूची में है",
+        "te": "ఈ లింక్ {feed} పబ్లిక్ ఫిషింగ్ జాబితాలో ఉంది",
+    },
+    "URL_SHORTENER": {
+        "en": "The link uses a shortener ({domain}) that hides where it really goes",
+        "hi": "लिंक में शॉर्टनर ({domain}) है, जो असली पता छिपाता है",
+        "te": "లింక్ షార్ట్‌నర్ ({domain}) వాడుతోంది, అది అసలు చిరునామాను దాచిపెడుతుంది",
+    },
 }
 
 SUMMARY = {
@@ -329,6 +384,31 @@ NEXT_STEPS = {
         "hi": "अपना ट्रेडिंग लॉगिन, पासवर्ड या OTP कभी किसी से साझा न करें",
         "te": "మీ ట్రేడింగ్ లాగిన్, పాస్‌వర్డ్ లేదా OTP ఎవరికీ ఎప్పుడూ ఇవ్వకండి",
     },
+    "NO_VIDEO_CALL_ARREST": {
+        "en": "No police or investigation agency arrests anyone over a video call or asks for money to settle a case. Hang up and call 1930",
+        "hi": "कोई पुलिस या जाँच एजेंसी वीडियो कॉल पर गिरफ्तारी नहीं करती, न ही केस निपटाने के लिए पैसे मांगती है। फ़ोन काटें और 1930 पर कॉल करें",
+        "te": "ఏ పోలీసు లేదా దర్యాప్తు సంస్థా వీడియో కాల్‌లో అరెస్ట్ చేయదు, కేసు సెటిల్ చేయడానికి డబ్బు అడగదు. ఫోన్ పెట్టేసి 1930 కి కాల్ చేయండి",
+    },
+    "PIN_ONLY_TO_PAY": {
+        "en": "You never need to scan a QR code or enter your UPI PIN to receive money. The PIN approves money leaving your account",
+        "hi": "पैसे पाने के लिए कभी QR स्कैन करने या UPI पिन डालने की ज़रूरत नहीं होती। पिन आपके खाते से पैसे भेजने की मंज़ूरी देता है",
+        "te": "డబ్బు రావడానికి QR స్కాన్ చేయాల్సిన లేదా UPI పిన్ ఎంటర్ చేయాల్సిన అవసరం ఎప్పుడూ ఉండదు. పిన్ మీ ఖాతా నుంచి డబ్బు పంపడానికి అనుమతి ఇస్తుంది",
+    },
+    "NEVER_PAY_TO_EARN": {
+        "en": "Real jobs and real investments never ask you to pay a fee, tax or deposit before you can earn or withdraw",
+        "hi": "असली नौकरी या असली निवेश में कमाने या पैसे निकालने से पहले कभी फीस, टैक्स या जमा राशि नहीं मांगी जाती",
+        "te": "నిజమైన ఉద్యోగాలు, నిజమైన పెట్టుబడులు సంపాదించడానికి లేదా విత్‌డ్రా చేయడానికి ముందు ఫీజు, టాక్స్ లేదా డిపాజిట్ ఎప్పుడూ అడగవు",
+    },
+    "PLAY_STORE_ONLY": {
+        "en": "Install trading apps only from the Play Store, and check the broker's name on SEBI's website",
+        "hi": "ट्रेडिंग ऐप सिर्फ़ प्ले स्टोर से इंस्टॉल करें, और ब्रोकर का नाम सेबी की वेबसाइट पर जाँचें",
+        "te": "ట్రేడింగ్ యాప్‌లను ప్లే స్టోర్ నుంచే ఇన్‌స్టాల్ చేయండి, బ్రోకర్ పేరును సెబీ వెబ్‌సైట్‌లో తనిఖీ చేయండి",
+    },
+    "VERIFY_ADVISER": {
+        "en": "Before following any tips, check that the adviser or research analyst is registered on sebi.gov.in",
+        "hi": "कोई भी टिप मानने से पहले जाँचें कि सलाहकार या रिसर्च एनालिस्ट sebi.gov.in पर पंजीकृत है",
+        "te": "ఏ టిప్స్ పాటించే ముందైనా, ఆ సలహాదారు లేదా రీసెర్చ్ అనలిస్ట్ sebi.gov.in లో నమోదై ఉన్నారో తనిఖీ చేయండి",
+    },
 }
 
 DISCLAIMER = {
@@ -357,3 +437,50 @@ def label(code: str, lang: str, **facts: object) -> str:
         return template.format(**facts)
     except (KeyError, IndexError):
         return template
+
+
+THREAT_LABELS = {
+    "investment_fraud": {"en": "Investment fraud", "hi": "निवेश धोखाधड़ी", "te": "పెట్టుబడి మోసం"},
+    "task_scam": {"en": "Task / part-time job scam", "hi": "टास्क / पार्ट-टाइम जॉब धोखाधड़ी", "te": "టాస్క్ / పార్ట్-టైమ్ జాబ్ మోసం"},
+    "fake_trading_app": {"en": "Fake trading app", "hi": "नकली ट्रेडिंग ऐप", "te": "నకిలీ ట్రేడింగ్ యాప్"},
+    "stock_tip_group": {"en": "Stock-tip group scam", "hi": "स्टॉक-टिप ग्रुप धोखाधड़ी", "te": "స్టాక్ టిప్స్ గ్రూప్ మోసం"},
+    "digital_arrest": {"en": "Digital arrest / fake officer", "hi": "डिजिटल अरेस्ट / नकली अधिकारी", "te": "డిజిటల్ అరెస్ట్ / నకిలీ అధికారి"},
+    "payment_trap": {"en": "UPI payment trap", "hi": "UPI भुगतान जाल", "te": "UPI చెల్లింపు ఉచ్చు"},
+    "phishing_link": {"en": "Phishing link", "hi": "फ़िशिंग लिंक", "te": "ఫిషింగ్ లింక్"},
+    "impersonation_call": {"en": "Impersonation call", "hi": "नकली पहचान वाली कॉल", "te": "నకిలీ గుర్తింపు కాల్"},
+}
+
+TACTIC_LABELS = {
+    "unrealistic_returns": {"en": "Unrealistic returns", "hi": "अवास्तविक कमाई का लालच", "te": "అవాస్తవ లాభాల ఆశ"},
+    "urgency": {"en": "Time pressure", "hi": "समय का दबाव", "te": "సమయ ఒత్తిడి"},
+    "authority": {"en": "Authority impersonation", "hi": "अधिकारी या संस्था होने का दिखावा", "te": "అధికారి లేదా సంస్థగా నటించడం"},
+    "isolation": {"en": "Secrecy and isolation", "hi": "गोपनीयता और अलग-थलग करना", "te": "రహస్యం, ఒంటరిని చేయడం"},
+    "credential_theft": {"en": "Credential theft", "hi": "लॉगिन / OTP की चोरी", "te": "లాగిన్ / OTP దొంగతనం"},
+    "remote_access": {"en": "Remote access", "hi": "रिमोट एक्सेस", "te": "రిమోట్ యాక్సెస్"},
+    "advance_fee": {"en": "Advance fee", "hi": "पहले पैसे की मांग", "te": "ముందస్తు రుసుము"},
+    "payment_reversal": {"en": "Pay-to-receive trick", "hi": "पैसे पाने के नाम पर भुगतान करवाना", "te": "డబ్బు వస్తుందని చెల్లింపు చేయించడం"},
+    "sideloading": {"en": "Sideloaded app", "hi": "प्ले स्टोर के बाहर से ऐप", "te": "ప్లే స్టోర్ బయటి యాప్"},
+    "social_proof": {"en": "Group social proof", "hi": "ग्रुप के ज़रिए भरोसा जमाना", "te": "గ్రూప్ ద్వారా నమ్మకం కలిగించడం"},
+    "domain_deception": {"en": "Domain deception", "hi": "डोमेन से धोखा", "te": "డొమైన్ మోసం"},
+}
+
+VECTOR_LABELS = {
+    "text": {"en": "Text message", "hi": "टेक्स्ट संदेश", "te": "టెక్స్ట్ మెసేజ్"},
+    "link": {"en": "Web link", "hi": "वेब लिंक", "te": "వెబ్ లింక్"},
+    "qr": {"en": "QR code", "hi": "QR कोड", "te": "QR కోడ్"},
+    "upi_link": {"en": "UPI payment link", "hi": "UPI भुगतान लिंक", "te": "UPI చెల్లింపు లింక్"},
+    "app": {"en": "App / APK file", "hi": "ऐप / APK फ़ाइल", "te": "యాప్ / APK ఫైల్"},
+    "call": {"en": "Phone call", "hi": "फ़ोन कॉल", "te": "ఫోన్ కాల్"},
+    "image": {"en": "Screenshot", "hi": "स्क्रीनशॉट", "te": "స్క్రీన్‌షాట్"},
+}
+
+INDICATOR_LABELS = {
+    "url": {"en": "URL", "hi": "URL", "te": "URL"},
+    "domain": {"en": "Domain", "hi": "डोमेन", "te": "డొమైన్"},
+    "upi_id": {"en": "UPI ID", "hi": "UPI ID", "te": "UPI ID"},
+    "phone": {"en": "Phone", "hi": "फ़ोन", "te": "ఫోన్"},
+    "apk": {"en": "APK", "hi": "APK", "te": "APK"},
+    "amount": {"en": "Amount", "hi": "राशि", "te": "మొత్తం"},
+    "sebi_reg_no": {"en": "SEBI reg. no.", "hi": "सेबी पंजीकरण सं.", "te": "సెబీ రిజిస్ట్రేషన్ నం."},
+    "app": {"en": "App", "hi": "ऐप", "te": "యాప్"},
+}

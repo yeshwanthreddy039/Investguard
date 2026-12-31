@@ -9,3 +9,14 @@ def no_trained_model(tmp_path, monkeypatch):
     model._load.cache_clear()
     yield
     model._load.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def fresh_feeds(tmp_path, monkeypatch):
+    """Each test starts with empty phishing-list caches in a private folder, so no list leaks between tests."""
+    import app.feeds as feeds
+    monkeypatch.setattr(feeds, "CACHE_DIR", tmp_path / "feeds")
+    monkeypatch.delenv("URLHAUS_AUTH_KEY", raising=False)
+    feeds._cache.clear()
+    yield
+    feeds._cache.clear()

@@ -57,10 +57,18 @@ async function takeShared() {
   let note = "";
   if (image) {
     $("formErr").textContent = SH[lang].reading;
-    const o = await ocrShared(image);
-    if (o.text) text = [text, o.text].filter(Boolean).join("\n").slice(0, 5000);
-    $("text").value = text;
-    note = o.off ? SH[lang].ocr_off : o.text ? "" : SH[lang].ocr_fail;
+    // A QR code in the picture (a UPI payment QR, say) is read on the phone first; no server is needed for that.
+    let qr = null;
+    try { qr = await decodeQR(image); } catch (e) { qr = null; }
+    if (qr) {
+      text = [text, qr.trim()].filter(Boolean).join("\n").slice(0, 5000);
+      $("text").value = text; qrText = text;
+    } else {
+      const o = await ocrShared(image);
+      if (o.text) text = [text, o.text].filter(Boolean).join("\n").slice(0, 5000);
+      $("text").value = text; imageText = text;
+      note = o.off ? SH[lang].ocr_off : o.text ? "" : SH[lang].ocr_fail;
+    }
   }
   if (text.trim()) { checks = {}; run(); $("report").scrollIntoView({ block: "nearest" }); }
   $("formErr").textContent = note;

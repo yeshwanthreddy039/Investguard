@@ -9,13 +9,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from . import explain, lists
+from . import explain, lists, threat
 from .extract import domain_of, extract
 from .lookalike import brand_in, check_domain
 from .risk import Evidence, score
 from .phone import analyze_number, looks_like_person
 from .rules import RULES_VERSION, detect_script, run_call_rules, run_rules
-from .upi import check_upi
+from .upi import RECEIVE_WORDS, check_upi, parse_upi_link
 
 MODEL_HIGH_THRESHOLD = 0.8
 # A confident classifier adds 10, which on its own stays below the caution band (25): it can only strengthen
@@ -23,6 +23,11 @@ MODEL_HIGH_THRESHOLD = 0.8
 # of 25 would catch far more spam, but the same model flags genuine-looking Indian bank and broker messages.
 MODEL_HIGH_WEIGHT = 10
 NEW_DOMAIN_DAYS = 90
+# Link shorteners hide where a link really goes; the live check follows the redirect to find out.
+SHORTENERS = frozenset({
+    "bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.ly", "rb.gy", "shorturl.at", "tiny.cc", "ow.ly", "goo.gl",
+    "rebrand.ly", "s.id", "v.gd", "shorte.st", "bitly.com", "t.co", "lnkd.in", "surl.li", "u.to", "clck.ru",
+})
 
 
 @dataclass
@@ -49,6 +54,7 @@ class AnalysisInput:
     claimed_identity: str | None = None   # bank, regulator, police, broker, company, known, unknown
     saved_number: str | None = None       # the number the user saved for the person the caller claims to be
     cnap_name: str | None = None          # the name the user's own phone showed, if any
+    source: str | None = None             # how the text arrived: "qr", "image", "share" or None (typed/pasted)
 
 
 ORG_CLAIMS = {"bank", "regulator", "police", "broker", "company"}
@@ -83,8 +89,18 @@ def analyze(inp: AnalysisInput) -> dict:
     claims_sebi = bool(ents.sebi_claims or ents.sebi_reg_nos)
 
     # 2. Payment
-    upi = inp.upi_id or (ents.upi_ids[0].text if ents.upi_ids else None)
+    link = next((p for p in (parse_upi_link(s.text) for s in ents.upi_links) if p), None)
+    upi = inp.upi_id or (ents.upi_ids[0].text if ents.upi_ids else None) or (link["payee"] if link else None)
     upi_result = None
+    if link:
+        applicable.add("payment")
+        items.append(Evidence("UPI_LINK", "payment", "context", facts={"payee": link["payee"], "name": link["name"] or "-", "amount": ("₹" + link["amount"]) if link["amount"] else "-"}))
+        said = " ".join(x for x in (link["note"], link["name"]) if x)
+        if any(i.code == "RECEIVE_TRAP" for i in items) or RECEIVE_WORDS.search(said):
+            items.append(Evidence("UPI_LINK_RECEIVE_TRAP", "payment", "warning", 25, facts={"payee": link["payee"]}))
+        claimed = link["name"] and (brand_in(link["name"]) or any(t in link["name"].lower().split() for t in ("sebi", "rbi", "nse", "bse", "npci", "government", "police")))
+        if claimed and not check_upi(link["payee"]).is_valid_handle:
+            items.append(Evidence("UPI_LINK_NAME_MISMATCH", "payment", "warning", 15, facts={"name": link["name"], "payee": link["payee"]}))
     if upi:
         applicable.update({"payment", "sebi_check", "ncrp"})
         upi_result = check_upi(upi)
@@ -153,6 +169,8 @@ def analyze(inp: AnalysisInput) -> dict:
             items.append(Evidence("GENUINE_DOMAIN", "website", "context", facts={"target": domain}))
         elif look.lookalike_of:
             items.append(Evidence("LOOKALIKE_DOMAIN", "website", "warning", 20, facts={"target": look.lookalike_of, "reason": look.reason}))
+        if domain in SHORTENERS:
+            items.append(Evidence("URL_SHORTENER", "website", "context", facts={"domain": domain}))
         facts = inp.website_facts or {}
         status = facts.get("status")
         if facts:
@@ -172,6 +190,8 @@ def analyze(inp: AnalysisInput) -> dict:
                 items.append(Evidence("CROSS_REDIRECT", "website", "warning", 5, facts={"to": final}))
             if facts.get("safe_browsing_threat"):
                 items.append(Evidence("SAFE_BROWSING_HIT", "website", "official_match", facts={"threat": facts["safe_browsing_threat"]}, source="Google Safe Browsing"))
+            for m in (facts.get("feed_matches") or [])[:3]:
+                items.append(Evidence("PHISHING_FEED_MATCH", "website", "official_match", facts={"feed": m.get("feed", "?")}, source=m.get("source"), checked_at=_now()))
         else:
             if url.lower().startswith("http://"):
                 items.append(Evidence("NO_HTTPS", "website", "warning", 5))
@@ -247,6 +267,14 @@ def analyze(inp: AnalysisInput) -> dict:
     result = score(items, applicable, completed)
     report = _report(inp, ents, upi_result, items, result, text)
     report["phone_origin"] = origin
+    website = None
+    if inp.website_facts:
+        f = inp.website_facts
+        website = {k: f.get(k) for k in ("age_days", "age_domain", "final_domain", "https", "redirects", "feed_matches", "safe_browsing_threat", "status")}
+    report["website"] = website
+    report["threat"] = threat.profile(report["evidence"], report["entities"], {
+        "text": text, "url": inp.url, "upi_id": inp.upi_id, "app_name": inp.app_name, "phone_number": inp.phone_number,
+        "call_text": inp.call_text, "source": inp.source}, website, link)
     return report
 
 
@@ -267,6 +295,16 @@ def _next_steps(category: str, items: list[Evidence]) -> list[str]:
         steps.append("HANG_UP_CALL_BACK")
     if codes & {"KNOWN_CONTACT_MISMATCH", "KNOWN_CONTACT_MATCH", "KNOWN_CALL_BACK"}:
         steps.append("CALL_KNOWN_BACK")
+    if codes & {"DIGITAL_ARREST", "SECRECY"}:
+        steps.append("NO_VIDEO_CALL_ARREST")
+    if codes & {"RECEIVE_TRAP", "UPI_LINK_RECEIVE_TRAP"}:
+        steps.append("PIN_ONLY_TO_PAY")
+    if codes & {"TASK_SCAM", "ADVANCE_FEE"}:
+        steps.append("NEVER_PAY_TO_EARN")
+    if codes & {"SIDELOAD", "APK_LINK", "APP_IMPERSONATION"}:
+        steps.append("PLAY_STORE_ONLY")
+    if "STOCK_TIP" in codes:
+        steps.append("VERIFY_ADVISER")
     if category != "low":
         steps.append("REPORT_CHAKSHU")
     return steps

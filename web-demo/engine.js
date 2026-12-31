@@ -6,13 +6,17 @@
     const LANGS = ["en", "hi", "te"];
     const EMAIL = new Set(["gmail", "yahoo", "outlook", "hotmail", "rediffmail", "icloud", "proton"]);
     const UPI_RE = /\b([a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255})@([a-zA-Z][a-zA-Z0-9]{1,63})\b(?!\.[a-zA-Z])/g;
-    const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|in|net|org|io|co|app|xyz|top|online|site|info|live|life|world|vip|club|pro|biz|me|cc)(?:\/[^\s<>"']*)?)/gi;
+    const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"']+|(?:bit\.ly|is\.gd|t\.ly|cutt\.ly|rb\.gy|s\.id|v\.gd|u\.to|t\.co|lnkd\.in|surl\.li|clck\.ru|ow\.ly|tiny\.cc|goo\.gl|rebrand\.ly)\/[^\s<>"']+|(?:[a-z0-9-]+\.)+(?:com|in|net|org|io|co|app|xyz|top|online|site|info|live|life|world|vip|club|pro|biz|me|cc)(?:\/[^\s<>"']*)?)/gi;
     const PHONE_RE = /(?<!\d)(?:\+91[\s-]?|0)?([6-9]\d{4}[\s-]?\d{5})(?!\d)/g;
     const SEBI_REG_RE = /\b(IN[AHZP])\s?-?\s?(\d{9})\b/gi;
     const SEBI_PREFIX = { INA: "investment_adviser", INH: "research_analyst", INZ: "stock_broker", INP: "portfolio_manager" };
     const APK_RE = /\.apk\b|download\s+(?:the\s+)?apk|apk\s+download/gi;
     const APP_HINT_RE = /(?:download|install|use)\s+(?:our\s+|the\s+)?(?:app\s+)?["']?([A-Z][A-Za-z0-9 ]{2,30}?)["']?\s+(?:app|application)\b/g;
     const SEBI_CLAIM_RE = /sebi\s*(?:-|\s)?(?:registered|regd|approved|certified|authori[sz]ed|licensed)|सेबी\s*(?:पंजीकृत|रजिस्टर्ड|मान्यता)|సెబీ\s*(?:రిజిస్టర్డ్|నమోదిత|ఆమోదం)/gi;
+    const UPI_LINK_RE = /(?:upi|phonepe|paytmmp|gpay|tez|bhim):\/\/[^\s<>"']+/gi;
+    const AMOUNT_RE = /(?:₹|(?<![a-z])rs\.?|(?<![a-z])inr|रु\.?|రూ\.?)\s*(\d[\d,]*(?:\.\d{1,2})?)|(\d[\d,]*(?:\.\d{1,2})?)\s*(?:rupees|\/-|रुपये|రూపాయలు)/gi;
+    const RECEIVE_WORDS = new RegExp(C.receiveWords, "i");
+    const SHORTENERS = new Set(C.shorteners);
     const VALID_HANDLE = /^([a-zA-Z0-9.\-_]+)\.([a-z]{2,4})@valid([a-z]{2,20})$/i;
     const UPI_FORMAT = /^[a-zA-Z0-9][a-zA-Z0-9.\-_]{1,255}@[a-zA-Z][a-zA-Z0-9]{1,63}$/;
     const RULES = C.rules.map((r) => ({ ...r, res: r.patterns.map((p) => new RegExp(p, "i")) }));
@@ -53,10 +57,11 @@
     function domainOf(url) { try { return new URL(normaliseUrl(url)).hostname.toLowerCase().replace(/^www\./, ""); } catch { return ""; } }
 
     function extract(text) {
-      const e = { upi_ids: [], urls: [], phones: [], sebi_reg_nos: [], apk_links: [], app_names: [], sebi_claims: [] };
+      const e = { upi_ids: [], urls: [], phones: [], sebi_reg_nos: [], apk_links: [], app_names: [], sebi_claims: [], upi_links: [], amounts: [] };
       if (!text) return e;
       for (const m of all(UPI_RE, text)) if (!EMAIL.has(m[2].toLowerCase())) e.upi_ids.push(span(m));
-      const upiSpans = e.upi_ids.map((s) => [s.start, s.end]);
+      for (const m of all(UPI_LINK_RE, text)) e.upi_links.push({ text: m[0].replace(/[.,);\]]+$/, ""), start: m.index, end: m.index + m[0].length });
+      const upiSpans = e.upi_ids.map((s) => [s.start, s.end]).concat(e.upi_links.map((s) => [s.start, s.end]));
       for (const m of all(URL_RE, text)) {
         if (upiSpans.some(([a, b]) => a <= m.index && m.index < b)) continue;
         e.urls.push({ text: m[0].replace(/[.,);\]]+$/, ""), start: m.index, end: m.index + m[0].length });
@@ -66,8 +71,9 @@
       for (const m of all(APK_RE, text)) e.apk_links.push(span(m));
       for (const u of e.urls) if (u.text.toLowerCase().split("?")[0].endsWith(".apk")) e.apk_links.push(u);
       for (const m of all(APP_HINT_RE, text)) e.app_names.push({ ...span(m, 1), text: m[1].trim() });
+      for (const m of all(AMOUNT_RE, text)) e.amounts.push({ text: m[1] || m[2], start: m.index, end: m.index + m[0].length });
       for (const m of all(SEBI_CLAIM_RE, text)) e.sebi_claims.push(span(m));
-      for (const k of ["upi_ids", "urls", "phones", "apk_links", "app_names"]) e[k] = dedupe(e[k]);
+      for (const k of ["upi_ids", "urls", "phones", "apk_links", "app_names", "upi_links", "amounts"]) e[k] = dedupe(e[k]);
       return e;
     }
 
@@ -80,6 +86,82 @@
         if (best) hits.push({ code: r.code, weight: r.weight, text: best[0], start: best.index, end: best.index + best[0].length });
       }
       return hits;
+    }
+
+    // Same as run_call_rules: a code found by the broader call rule is not counted again by its message version.
+    function runCallRules(text) {
+      const hits = runRules(text, CALL_RULES), seen = new Set(hits.map((h) => h.code));
+      return hits.concat(runRules(text).filter((h) => !seen.has(h.code)));
+    }
+
+    // Same as upi.parse_upi_link: read a upi://pay link (or PhonePe/Paytm/GPay/BHIM intent) like a UPI app would.
+    function parseUpiLink(link) {
+      link = (link || "").trim();
+      const m = link.match(/^([a-z][a-z0-9+.-]*):\/\/([^?#]*)\?([^#]*)/i);
+      if (!m || !m[3]) return null;
+      const dec = (x) => { x = x.replace(/\+/g, " "); try { x = decodeURIComponent(x); } catch {} try { return decodeURIComponent(x); } catch { return x; } };
+      const q = {};
+      for (const part of m[3].split("&")) {
+        if (!part.includes("=")) continue;
+        const i = part.indexOf("="), k = dec(part.slice(0, i)).toLowerCase();
+        if (!(k in q)) q[k] = dec(part.slice(i + 1)).trim();
+      }
+      const payee = q.pa || "";
+      if (!payee) return null;
+      let amount = q.am || null;
+      if (amount) {
+        const n = Number(amount);
+        amount = Number.isFinite(n) && amount.trim() !== "" ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/0+$/, "").replace(/\.$/, "") : null;
+      }
+      return { scheme: m[1].toLowerCase(), action: m[2].replace(/^\/+|\/+$/g, "").toLowerCase() || "pay", payee, name: q.pn || null, amount,
+        note: q.tn || null, merchant_code: q.mc || null, payee_format_valid: UPI_FORMAT.test(payee) };
+    }
+
+    // --- threat profile (threat.py)
+    function defang(s) {
+      let out = s.replace("https://", "hxxps://").replace("http://", "hxxp://");
+      const end = out.includes("://") ? out.indexOf("/", out.indexOf("://") + 3) : out.indexOf("/");
+      const head = end < 0 ? out : out.slice(0, end), tail = end < 0 ? "" : out.slice(end);
+      return head.replaceAll(".", "[.]") + tail;
+    }
+    function profile(evidence, ents, inp, website, link) {
+      const T = C.threat, weights = {}, tactics = [];
+      for (const e of evidence) {
+        const w = e.kind === "official_match" ? T.officialWeight : e.kind === "warning" ? e.weight : 0;
+        const t = T.threatOf[e.code];
+        if (t && w > 0) weights[t] = (weights[t] || 0) + w;
+        if (e.kind === "warning" || e.kind === "official_match") for (const tac of T.tacticsOf[e.code] || []) if (!tactics.includes(tac)) tactics.push(tac);
+      }
+      const ranked = Object.entries(weights).sort((a, b) => b[1] - a[1] || T.threatOrder.indexOf(a[0]) - T.threatOrder.indexOf(b[0]));
+      const strong = ranked.filter(([, w]) => w >= T.minPrimary).map(([t]) => t);
+      const primary = strong.find((t) => T.specific.includes(t)) || strong[0] || null;
+      const vectors = [], src = inp.source;
+      if (src === "qr") vectors.push("qr"); else if (src === "image") vectors.push("image");
+      let rest = inp.text || "";
+      for (const l of ents.upi_links) rest = rest.split(l.text).join(" ");
+      if ((src !== "qr" && (inp.text || "").trim()) || (src === "qr" && /\p{L}/u.test(rest))) vectors.push("text");
+      if (ents.upi_links.length) vectors.push("upi_link");
+      if (ents.urls.length || inp.url) vectors.push("link");
+      if (ents.apk_links.length || inp.app_name) vectors.push("app");
+      if (inp.phone_number || (inp.call_text || "").trim()) vectors.push("call");
+      const urls = ents.urls.map((u) => u.text).concat(inp.url ? [inp.url] : []), seen = new Set(), ind = [];
+      const add = (kind, value, note = "") => { const k = kind + "|" + (value || "").toLowerCase(); if (value && !seen.has(k)) { seen.add(k); ind.push({ type: kind, value, defanged: kind === "url" || kind === "domain" ? defang(value) : value, note }); } };
+      for (const u of urls) add("url", u);
+      for (const u of urls) add("domain", domainOf(u));
+      if (website) { if (website.final_domain) add("domain", website.final_domain, "redirect target"); for (const r of website.redirects || []) add("url", r, "redirect"); }
+      if (link) add("upi_id", link.payee, "from payment link");
+      for (const s of ents.upi_ids) add("upi_id", s.text);
+      if (inp.upi_id) add("upi_id", inp.upi_id);
+      for (const s of ents.phones) add("phone", s.text);
+      if (inp.phone_number) add("phone", inp.phone_number, "caller");
+      for (const s of ents.apk_links) if (s.text.includes(".")) add("apk", s.text);
+      for (const s of ents.amounts) add("amount", "₹" + s.text);
+      if (link && link.amount) add("amount", "₹" + link.amount, "in payment link");
+      for (const r of ents.sebi_reg_nos) add("sebi_reg_no", r.reg_no, "claimed");
+      for (const s of ents.app_names) add("app", s.text);
+      if (inp.app_name) add("app", inp.app_name);
+      return { primary, types: ranked.map(([type, weight]) => ({ type, weight })), tactics: tactics.sort((a, b) => T.tacticOrder.indexOf(a) - T.tacticOrder.indexOf(b)),
+        vectors, indicators: ind.slice(0, 30), upi_link: link };
     }
 
     function detectScript(t) {
@@ -200,8 +282,17 @@
         for (const h of runRules(text)) items.push(ev(h.code, "message", h.weight ? "warning" : "context", h.weight, { span: { text: h.text, start: h.start, end: h.end } }));
       }
       const claims = ents.sebi_claims.length > 0 || ents.sebi_reg_nos.length > 0;
-      const upi = inp.upi_id || ents.upi_ids[0]?.text || null;
+      const link = ents.upi_links.map((s) => parseUpiLink(s.text)).find(Boolean) || null;
+      const upi = inp.upi_id || ents.upi_ids[0]?.text || (link ? link.payee : null);
       let upiRes = null;
+      if (link) {
+        applicable.add("payment");
+        items.push(ev("UPI_LINK", "payment", "context", 0, { facts: { payee: link.payee, name: link.name || "-", amount: link.amount ? "₹" + link.amount : "-" } }));
+        const said = [link.note, link.name].filter(Boolean).join(" ");
+        if (items.some((i) => i.code === "RECEIVE_TRAP") || RECEIVE_WORDS.test(said)) items.push(ev("UPI_LINK_RECEIVE_TRAP", "payment", "warning", 25, { facts: { payee: link.payee } }));
+        const claimed = link.name && (brandIn(link.name) || link.name.toLowerCase().split(/\s+/).some((t) => ["sebi", "rbi", "nse", "bse", "npci", "government", "police"].includes(t)));
+        if (claimed && !checkUpi(link.payee).is_valid_handle) items.push(ev("UPI_LINK_NAME_MISMATCH", "payment", "warning", 15, { facts: { name: link.name, payee: link.payee } }));
+      }
       if (upi) {
         ["payment", "sebi_check", "ncrp"].forEach((c) => applicable.add(c));
         upiRes = checkUpi(upi);
@@ -240,8 +331,22 @@
         const look = checkDomain(domainOf(url));
         if (look.is_genuine) items.push(ev("GENUINE_DOMAIN", "website", "context", 0, { facts: { target: look.domain } }));
         else if (look.lookalike_of) items.push(ev("LOOKALIKE_DOMAIN", "website", "warning", 20, { facts: { target: look.lookalike_of, reason: look.reason } }));
-        if (/^http:\/\//i.test(url)) items.push(ev("NO_HTTPS", "website", "warning", 5));
-        items.push(ev("DOMAIN_AGE_UNKNOWN", "website", "unknown"));
+        const domain = domainOf(url);
+        if (SHORTENERS.has(domain)) items.push(ev("URL_SHORTENER", "website", "context", 0, { facts: { domain } }));
+        const f = inp.website_facts || {}, status = f.status;
+        if (Object.keys(f).length) {
+          if (!status || Object.values(status).includes("ok")) completed.add("website");
+          if (f.page_signs && f.page_signs.length) items.push(ev("PAGE_WARNING_SIGNS", "website", "context", 0, { facts: { count: f.page_signs.length, signs: f.page_signs } }));
+          if (f.https === false) items.push(ev("NO_HTTPS", "website", "warning", 5));
+          if (f.age_days == null) items.push(ev("DOMAIN_AGE_UNKNOWN", "website", "unknown"));
+          else if (f.age_days < 90 && !look.is_genuine) items.push(ev("NEW_DOMAIN", "website", "warning", 10, { facts: { days: f.age_days }, source: "RDAP" }));
+          if (f.final_domain && f.final_domain !== domain && !f.final_domain.endsWith("." + domain)) items.push(ev("CROSS_REDIRECT", "website", "warning", 5, { facts: { to: f.final_domain } }));
+          if (f.safe_browsing_threat) items.push(ev("SAFE_BROWSING_HIT", "website", "official_match", 0, { facts: { threat: f.safe_browsing_threat }, source: "Google Safe Browsing" }));
+          for (const m of (f.feed_matches || []).slice(0, 3)) items.push(ev("PHISHING_FEED_MATCH", "website", "official_match", 0, { facts: { feed: m.feed || "?" }, source: m.source || null, checked_at: new Date().toISOString().slice(0, 19) + "+00:00" }));
+        } else {
+          if (/^http:\/\//i.test(url)) items.push(ev("NO_HTTPS", "website", "warning", 5));
+          items.push(ev("DOMAIN_AGE_UNKNOWN", "website", "unknown"));
+        }
       }
       const app = inp.app_name || ents.app_names[0]?.text || null;
       if (app || ents.apk_links.length) {
@@ -281,7 +386,7 @@
           else if (saved && now10) items.push(ev("KNOWN_CONTACT_MATCH", "call", "context"));
           else items.push(ev("KNOWN_CALL_BACK", "call", "context"));
         }
-        for (const h of runRules(inp.call_text || "", CALL_RULES).concat(runRules(inp.call_text || ""))) items.push(ev(h.code, "call", h.weight ? "warning" : "context", h.weight, { span: { text: h.text, start: h.start, end: h.end, field: "call_text" } }));
+        for (const h of runCallRules(inp.call_text || "")) items.push(ev(h.code, "call", h.weight ? "warning" : "context", h.weight, { span: { text: h.text, start: h.start, end: h.end, field: "call_text" } }));
         if (applicable.has("ncrp") && !items.some((i) => i.code.startsWith("NCRP"))) {
           const nc = chk.ncrp;
           if (nc?.result === "found") { completed.add("ncrp"); items.push(ev("NCRP_MATCH", "payment", "warning", 20, { source: "NCRP suspect search (user-checked)", checked_at: nc.checked_at })); }
@@ -298,12 +403,20 @@
       if (codes.has("OTP_REQUEST") || codes.has("REMOTE_ACCESS")) steps.push("NEVER_SHARE_OTP");
       if (["BFSI_NOT_1600", "CNAP_PERSON_NAME", "INTL_CLAIMS_INDIAN_ORG", "OFFICIAL_CLAIM_VERIFY", "DIGITAL_ARREST"].some((c) => codes.has(c))) steps.push("HANG_UP_CALL_BACK");
       if (["KNOWN_CONTACT_MISMATCH", "KNOWN_CONTACT_MATCH", "KNOWN_CALL_BACK"].some((c) => codes.has(c))) steps.push("CALL_KNOWN_BACK");
+      if (codes.has("DIGITAL_ARREST") || codes.has("SECRECY")) steps.push("NO_VIDEO_CALL_ARREST");
+      if (codes.has("RECEIVE_TRAP") || codes.has("UPI_LINK_RECEIVE_TRAP")) steps.push("PIN_ONLY_TO_PAY");
+      if (codes.has("TASK_SCAM") || codes.has("ADVANCE_FEE")) steps.push("NEVER_PAY_TO_EARN");
+      if (["SIDELOAD", "APK_LINK", "APP_IMPERSONATION"].some((c) => codes.has(c))) steps.push("PLAY_STORE_ONLY");
+      if (codes.has("STOCK_TIP")) steps.push("VERIFY_ADVISER");
       if (r.category !== "low") steps.push("REPORT_CHAKSHU");
-      return { ...r, detected_language: text ? detectScript(text) : null, entities: ents, upi: upiRes,
-        evidence: items.map((i) => ({ ...i, label: Object.fromEntries(LANGS.map((l) => [l, label(i.code, l, i.facts)])) })),
-        phone_origin: origin, summary: C.summary[r.category], next_steps: steps.map((s) => ({ code: s, text: C.nextSteps[s] })), disclaimer: C.disclaimer };
+      const evidence = items.map((i) => ({ ...i, label: Object.fromEntries(LANGS.map((l) => [l, label(i.code, l, i.facts)])) }));
+      let website = null;
+      if (inp.website_facts) { website = {}; for (const k of ["age_days", "age_domain", "final_domain", "https", "redirects", "feed_matches", "safe_browsing_threat", "status"]) website[k] = inp.website_facts[k] ?? null; }
+      return { ...r, detected_language: text ? detectScript(text) : null, rules_version: C.rulesVersion, entities: ents, upi: upiRes, evidence,
+        phone_origin: origin, summary: C.summary[r.category], next_steps: steps.map((s) => ({ code: s, text: C.nextSteps[s] })), disclaimer: C.disclaimer,
+        website, threat: profile(evidence, ents, { text, url: inp.url, upi_id: inp.upi_id, app_name: inp.app_name, phone_number: inp.phone_number, call_text: inp.call_text, source: inp.source }, website, link) };
     }
-    return { analyze, extract, runRules, checkUpi, checkDomain, brandIn, score, analyzeNumber };
+    return { analyze, extract, runRules, runCallRules, checkUpi, checkDomain, brandIn, score, analyzeNumber, parseUpiLink, defang };
   }
   if (typeof module !== "undefined") module.exports = makeEngine; else root.makeEngine = makeEngine;
 })(typeof window !== "undefined" ? window : globalThis);

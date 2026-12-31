@@ -43,7 +43,7 @@ rep('$("claim").value = s.claim; $("ctext").value = s.text; }', '$("claim").valu
 top = (HERE / "top.html").read_text(encoding="utf-8")
 for k in ["stats", "check", "new", "status", "footer"]:
     top = top.replace("/*" + k.upper() + "*/", parts[k])
-world = (HERE / "world.js").read_text(encoding="utf-8") + (HERE / "apimode.js").read_text(encoding="utf-8")
+world = (HERE / "world.js").read_text(encoding="utf-8") + (HERE / "apimode.js").read_text(encoding="utf-8") + (HERE / "live.js").read_text(encoding="utf-8")
 init = '''
 try { world = makeWorld(); } catch (err) { document.documentElement.classList.add("no3d"); console.warn("3D world off:", err.message); }
 try { G3 = makeGauge(); } catch (err) { G3 = null; }

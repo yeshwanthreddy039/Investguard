@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-RULES_VERSION = "rules-1.2"
+RULES_VERSION = "rules-1.3"
 
 
 @dataclass(frozen=True)
@@ -69,6 +69,97 @@ RULES: tuple[Rule, ...] = (
             r"(?:join|pay|invest)\s+(?:now|immediately|today)", r"offer\s+ends",
             r"जल्दी\s*(?:करें|करो)", r"आज\s*ही", r"आखिरी\s*मौका",
             r"త్వరగా", r"ఈరోజే", r"చివరి\s*అవకాశం", r"अभी\s*(?:जुड़ें|जुड़िए|जुड़ो|भुगतान|निवेश)", r"ఇప్పుడే\s*(?:చేరండి|కట్టండి|చెల్లించండి|పెట్టుబడి)",
+        ),
+    ),
+    Rule(
+        # Task / part-time job scams: money for liking videos, rating hotels or "simple tasks"
+        "TASK_SCAM",
+        25,
+        (
+            r"(?:like|subscribe(?:\s+to)?|rate|review|follow)\s+(?:youtube\s+|instagram\s+|google\s+)?(?:videos?|channels?|hotels?|products?|restaurants?|movies?|posts?|pages?)\s+(?:and|&|to)\s+(?:earn|get\s+paid|make\s+money)",
+            r"(?:earn|get\s+paid|make)\s+(?:money\s+)?(?:by|for)\s+(?:liking|rating|reviewing|subscribing|following)",
+            r"part[\s-]*time\s+(?:job|work|income|opportunity)[^.\n]{0,60}?(?:earn|salary|income|daily|per\s+day|₹|rs\.?\s*\d)",
+            r"(?:earn|income\s+of|salary\s+of)\s+(?:rs\.?|₹|inr)\s*\d[\d,]*(?:\s*(?:-|to)\s*(?:rs\.?|₹)?\s*\d[\d,]*)?\s*(?:per|a|every|/)\s*(?:day|task|hour)",
+            r"simple\s+(?:online\s+)?tasks?\s+(?:and|&|to)\s+earn", r"(?:prepaid|merchant|combo)\s+tasks?", r"task\s+(?:commission|reward)s?",
+            r"ghar\s+baithe\s+(?:kamaye|kamaayein|kamao|kamai|earn)", r"part\s*time\s*(?:job|kaam)[^.\n]{0,40}?(?:kamaye|kamao|daily|roz)",
+            r"पार्ट\s*टाइम\s*(?:जॉब|काम|नौकरी)", r"घर\s*बैठे\s*(?:कमाएं|कमाइए|कमाई|पैसे\s*कमाएं)", r"(?:वीडियो|यूट्यूब|रिव्यू)\s*(?:लाइक|सब्सक्राइब|रेटिंग)?\s*(?:करें|करके)\s*(?:और\s*)?(?:कमाएं|पैसे\s*कमाएं)",
+            r"పార్ట్\s*టైమ్\s*(?:జాబ్|ఉద్యోగం|పని)", r"ఇంటి\s*(?:నుండి|నుంచి|దగ్గర)\s*(?:నే\s*)?(?:సంపాదించండి|డబ్బు\s*సంపాదించండి)", r"(?:వీడియోలు|యూట్యూబ్\s*వీడియోలు)\s*లైక్\s*(?:చేసి|చేయండి)",
+        ),
+    ),
+    Rule(
+        # "Pay a fee or tax first to withdraw / unlock": the last stage of task and investment scams
+        "ADVANCE_FEE",
+        20,
+        (
+            r"pay\s+(?:a\s+|the\s+)?(?:\d+(?:\.\d+)?\s*%\s*)?(?:tax|fee|charges?|commission|deposit)\s+(?:to|before|for)\s+(?:withdraw|release|unlock|activate|upgrade)",
+            r"withdraw(?:al)?\s+(?:fee|tax|charges?)", r"(?:deposit|recharge|pay)\s+(?:rs\.?\s*|₹\s*)?\d*[\d,]*\s*(?:to|and)\s+(?:unlock|upgrade|withdraw|release|start\s+earning)",
+            r"(?:unlock|release)\s+(?:your\s+)?(?:funds|profits?|withdrawal|account)\s+(?:by|after)\s+pay",
+            r"निकासी\s*(?:शुल्क|फीस|टैक्स)", r"पैसे\s*निकालने\s*(?:के\s*लिए|से\s*पहले)\s*(?:\d+\s*%\s*)?(?:टैक्स|फीस|शुल्क)",
+            r"విత్‌?డ్రా(?:వల్)?\s*(?:ఫీజు|టాక్స్|ఛార్జీలు|చార్జీలు)", r"డబ్బు\s*(?:తీసుకోవడానికి|విత్‌?డ్రా\s*చేయడానికి)\s*(?:ముందు\s*)?(?:\d+\s*%\s*)?(?:ఫీజు|టాక్స్)",
+        ),
+    ),
+    Rule(
+        # Installing a trading app from a link instead of the Play Store
+        "SIDELOAD",
+        20,
+        (
+            r"(?:allow|enable)\s+(?:installs?\s+|installation\s+)?(?:from\s+)?unknown\s+(?:sources|apps)", r"install\s+unknown\s+apps",
+            r"(?<!also\s)(?:not|isn'?t)\s+(?:available\s+)?on\s+(?:the\s+)?(?:google\s+)?play\s*store",
+            r"download\s+(?:our|the)\s+(?:trading\s+|investment\s+)?app\s+(?:from|using|through|via)\s+(?:this|the\s+below|the\s+given)\s+link",
+            r"अज्ञात\s*(?:स्रोतों?|सोर्स)", r"प्ले\s*स्टोर\s*पर\s*(?:उपलब्ध\s*)?नहीं", r"लिंक\s*से\s*(?:ट्रेडिंग\s*)?ऐप\s*(?:डाउनलोड|इंस्टॉल)",
+            r"తెలియని\s*(?:సోర్స్|సోర్సుల|మూలాల)", r"ప్లే\s*స్టోర్‌?లో\s*(?:అందుబాటులో\s*)?(?:లేదు|ఉండదు)", r"లింక్\s*(?:నుండి|నుంచి|ద్వారా)\s*(?:ట్రేడింగ్\s*)?యాప్\s*(?:డౌన్‌?లోడ్|ఇన్‌?స్టాల్)",
+        ),
+    ),
+    Rule(
+        # Stock-tip / IPO groups: sure-shot calls, insider tips, "institutional accounts", guaranteed allotment
+        "STOCK_TIP",
+        25,
+        (
+            r"sure[\s-]*shot\s+(?:call|tip|stock|profit|trade)s?", r"jackpot\s+(?:call|stock|tip|trade)s?", r"multi[\s-]*bagger\s+(?:call|tip|stock)s?",
+            r"operator\s+(?:call|stock|tip)s?", r"insider\s+(?:tip|info|information|news|call)s?",
+            r"institutional\s+(?:trading\s+)?(?:account|quota)", r"(?:special|exclusive|discounted|vip)\s+(?:ipo|block[\s-]*deal|otc)\s+(?:shares?|quota|price|allotment)",
+            r"(?:guaranteed|assured|confirmed|100\s*%)\s+(?:ipo\s+)?allotment", r"(?:ipo|block[\s-]*deal|otc)\s+(?:allotment|shares?|quota)\s+(?:is\s+)?(?:guaranteed|assured|confirmed|reserved)",
+            r"upper\s+circuit\s+(?:guaranteed|confirmed|pakka|stock\s+tips?)",
+            r"(?:पक्का|शर्तिया)\s*(?:टिप|कॉल|शेयर)", r"इनसाइडर\s*(?:टिप|जानकारी)", r"आईपीओ\s*(?:अलॉटमेंट|शेयर)\s*(?:पक्का|गारंटी|कन्फर्म)", r"इंस्टिट्यूशनल\s*(?:अकाउंट|खाता)",
+            r"(?:ఖచ్చితమైన|ష్యూర్\s*షాట్)\s*(?:టిప్|కాల్|స్టాక్)", r"ఇన్‌?సైడర్\s*(?:టిప్|సమాచారం)", r"ఐపీఓ\s*(?:అలాట్‌?మెంట్|షేర్లు)\s*(?:గ్యారంటీ|ఖచ్చితం|కన్ఫర్మ్)", r"ఇన్‌?స్టిట్యూషనల్\s*అకౌంట్",
+        ),
+    ),
+    Rule(
+        # Digital arrest and fake-officer threats sent as messages; calls also use the broader call rule below
+        "DIGITAL_ARREST",
+        30,
+        (
+            r"digital\s+arrest", r"arrest\s+warrant", r"(?:you\s+will\s+be|will\s+be)\s+arrested",
+            r"(?:cbi|ncb|ed|narcotics|customs|cyber\s+crime)\s+(?:officer|case|notice|inquiry|enquiry|investigation|department|warrant)",
+            r"(?:drugs?|illegal\s+items?|contraband)\s+(?:in|found\s+in)\s+(?:your\s+)?(?:parcel|package|courier)",
+            r"(?:parcel|package|courier)\s+(?:in\s+your\s+name\s+)?(?:seized|held|intercepted)\s+(?:by|at)\s+(?:customs|police|ncb)",
+            r"(?:aadhaar|aadhar|pan|sim)\s+(?:card\s+|number\s+)?(?:is\s+|was\s+)?(?:linked|used)\s+(?:to|in|for)\s+(?:a\s+)?(?:money\s+laundering|illegal|crime|criminal|case)",
+            r"(?<!anti[\s-])money\s+laundering\s+case", r"(?:transfer|move)\s+(?:your\s+|all\s+)?(?:money|funds|savings)\s+(?:to|into)\s+(?:a\s+|the\s+)?(?:safe|secure|rbi|verification|government)\s+account",
+            r"डिजिटल\s*अरेस्ट", r"गिरफ्तार(?:ी)?\s*(?:वारंट|होंगे|किया\s*जाएगा)", r"(?:सीबीआई|पुलिस)\s*(?:अधिकारी|केस|नोटिस)", r"पार्सल\s*में\s*(?:ड्रग्स|नशीले)", r"मनी\s*लॉन्ड्रिंग\s*(?:केस|मामले)",
+            r"డిజిటల్\s*అరెస్ట్", r"అరెస్ట్\s*(?:చేస్తాం|వారెంట్)", r"(?:సీబీఐ|పోలీస్)\s*(?:అధికారి|కేసు|నోటీసు)", r"పార్సిల్‌?లో\s*డ్రగ్స్", r"మనీ\s*లాండరింగ్\s*కేసు",
+        ),
+    ),
+    Rule(
+        # Keep it secret, stay on the call: isolation used in digital arrest and investment scams
+        "SECRECY",
+        20,
+        (
+            r"(?:don'?t|do\s+not)\s+(?:tell|inform)\s+(?:anyone|your\s+family|anybody|the\s+bank)", r"keep\s+(?:this|it)\s+(?:a\s+)?secret", r"stay\s+on\s+(?:the\s+)?video\s+call",
+            r"(?:don'?t|do\s+not)\s+(?:disconnect|cut)\s+the\s+(?:call|video)",
+            r"किसी\s*को\s*(?:भी\s*)?(?:न|मत)\s*(?:बताएं|बताना|बताइए)", r"वीडियो\s*कॉल\s*(?:पर\s*)?(?:बने|जुड़े)\s*रहें",
+            r"ఎవరికీ\s*(?:చెప్పకండి|చెప్పవద్దు)", r"వీడియో\s*కాల్‌?లో(?:నే)?\s*ఉండండి",
+        ),
+    ),
+    Rule(
+        # Scan a QR / enter your PIN "to receive money": UPI only ever asks for the PIN to send
+        "RECEIVE_TRAP",
+        25,
+        (
+            r"scan\s+(?:the\s+|this\s+)?(?:qr|code|qr\s+code)\s+(?:to|and)\s+(?:receive|get|claim|accept)", r"scan\s+(?:to|and)\s+(?:receive|get|claim)\s+(?:your\s+|the\s+)?(?:money|refund|cashback|prize|reward|payment|amount)", r"enter\s+(?:your\s+)?(?:upi\s+)?pin\s+to\s+(?:receive|get|claim|accept)",
+            r"(?:approve|accept)\s+(?:the\s+)?(?:collect|payment|upi)\s+request\s+to\s+(?:receive|get|claim)",
+            r"(?:refund|cashback|prize|reward|lottery)\s+[^.\n]{0,40}?(?:scan\s+(?:the\s+)?qr|enter\s+(?:your\s+)?(?:upi\s+)?pin|approve\s+the\s+request)",
+            r"पैसे\s*(?:पाने|लेने|प्राप्त\s*करने)\s*के\s*लिए\s*(?:अपना\s*)?(?:पिन|यूपीआई\s*पिन|QR|क्यूआर)", r"(?:QR|क्यूआर)\s*(?:कोड\s*)?स्कैन\s*करके\s*(?:पैसे|रिफंड|कैशबैक)\s*(?:पाएं|लें|प्राप्त)",
+            r"డబ్బు\s*(?:పొందడానికి|రావడానికి|తీసుకోవడానికి)\s*(?:మీ\s*)?(?:పిన్|UPI\s*పిన్|QR|క్యూఆర్)", r"(?:QR|క్యూఆర్)\s*(?:కోడ్\s*)?స్కాన్\s*చేసి\s*(?:డబ్బు|రిఫండ్|క్యాష్‌?బ్యాక్)\s*(?:పొందండి|తీసుకోండి)",
         ),
     ),
     Rule(
@@ -142,5 +233,8 @@ def detect_script(text: str) -> str:
 
 
 def run_call_rules(text: str) -> list[RuleHit]:
-    """Call-scam rules (OTP, remote access, digital arrest, account block) plus the investment rules."""
-    return run_rules(text, _CALL_COMPILED) + run_rules(text)
+    """Call-scam rules (OTP, remote access, digital arrest, account block) plus the message rules.
+    A code found by the broader call rule is not counted again by its message version."""
+    hits = run_rules(text, _CALL_COMPILED)
+    seen = {h.code for h in hits}
+    return hits + [h for h in run_rules(text) if h.code not in seen]

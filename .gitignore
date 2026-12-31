@@ -15,3 +15,4 @@ api/dist/
 web-demo/film/out/
 web-demo/explainer/out/
 web-demo/film/three.min.js
+ai-service/data/feeds/

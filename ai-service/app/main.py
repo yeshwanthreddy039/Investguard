@@ -42,6 +42,10 @@ class WebsiteFactsIn(BaseModel):
     age_days: int | None = Field(default=None, ge=0)
     final_domain: str | None = Field(default=None, max_length=253)
     safe_browsing_threat: str | None = Field(default=None, max_length=64)
+    age_domain: str | None = Field(default=None, max_length=253)
+    redirects: list[str] = Field(default_factory=list, max_length=5)
+    feed_matches: list[dict] = Field(default_factory=list, max_length=5)
+    status: dict | None = None
 
 
 class AnalyzeIn(BaseModel):
@@ -61,6 +65,7 @@ class AnalyzeIn(BaseModel):
     claimed_identity: Literal["bank", "regulator", "police", "broker", "company", "known", "unknown"] | None = None
     saved_number: str | None = Field(default=None, max_length=32)
     cnap_name: str | None = Field(default=None, max_length=80)
+    source: Literal["qr", "image", "share"] | None = None
 
 
 def _model_probability(text: str) -> float | None:
@@ -101,6 +106,7 @@ def analyze_route(body: AnalyzeIn) -> dict:
         claimed_identity=body.claimed_identity,
         cnap_name=body.cnap_name,
         saved_number=body.saved_number,
+        source=body.source,
     )
     return analyze(inp)
 

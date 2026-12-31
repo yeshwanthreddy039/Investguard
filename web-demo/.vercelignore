@@ -6,3 +6,5 @@ src/
 *.py
 test_engine.js
 index.src.html
+test_link.js
+parity_check.py

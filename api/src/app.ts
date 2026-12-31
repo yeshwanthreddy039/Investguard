@@ -19,6 +19,7 @@ const Analyze = z.object({
   phone_number: z.string().max(32).nullish(), cnap_name: z.string().max(80).nullish(), saved_number: z.string().max(32).nullish(),
   claimed_identity: z.enum(["bank", "regulator", "police", "broker", "company", "known", "unknown"]).nullish(),
   call_text: z.string().max(3000).default(""),
+  source: z.enum(["qr", "image", "share"]).nullish(),
   user_checks: z.array(z.object({ portal: z.enum(["sebi_check", "ncrp"]), result: z.enum(["found", "not_found", "unsure"]), checked_at: z.string().max(40).optional() })).max(4).default([]),
   run_network_checks: z.boolean().default(true),
   save: z.boolean().default(true),

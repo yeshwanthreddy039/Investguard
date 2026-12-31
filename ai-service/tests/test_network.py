@@ -178,8 +178,80 @@ def test_gather_facts_end_to_end_with_mocks(monkeypatch):
     client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
     facts = gather_facts("https://quick-profit.example.com/", "quick-profit.example.com", client=client, resolver=PUBLIC)
     assert facts["https"] is True and facts["age_days"] is not None and facts["age_days"] < 90
-    assert facts["status"] == {"fetch": "ok", "rdap": "ok", "safe_browsing": "not configured"}
+    assert {k: facts["status"][k] for k in ("fetch", "rdap", "safe_browsing")} == {"fetch": "ok", "rdap": "ok", "safe_browsing": "not configured"}
+    assert facts["status"]["feeds"]["URLhaus"] == "not configured"
     assert {"GUARANTEED_RETURNS", "URGENCY"} <= set(facts["page_signs"])
     r = analyze(AnalysisInput(url="https://quick-profit.example.com/", website_facts=facts))
     assert {"NEW_DOMAIN", "PAGE_WARNING_SIGNS"} <= {e["code"] for e in r["evidence"]}
     assert "website" in r["checks_completed"]
+
+
+# --- public phishing lists ---------------------------------------------------
+OPENPHISH = "https://evil.example.net/login/\nhttp://sites.google.com/view/fake-kyc\nnot a url\n"
+PHISHDB = "# active\nbad-broker.example.org\nzerodha.com\n"
+
+
+def _feed_client(status=200):
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "openphish.com":
+            return httpx.Response(status, text=OPENPHISH)
+        if request.url.host == "phish.co.za":
+            return httpx.Response(status, text=PHISHDB)
+        if request.url.host == "urlhaus-api.abuse.ch":
+            assert request.headers["Auth-Key"] == "test-key"
+            return httpx.Response(200, json={"query_status": "ok", "threat": "malware_download", "urlhaus_reference": "https://urlhaus.abuse.ch/url/1/"})
+        return httpx.Response(404)
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_feeds_match_exact_url_and_domain_but_never_genuine_or_shared_hosts():
+    from app import feeds
+    c = _feed_client()
+    m, st = feeds.check(["https://www.evil.example.net/login"], {"zerodha.com"}, c)
+    assert [x["feed"] for x in m] == ["OpenPhish"] and st["OpenPhish"] == "ok"
+    m, _ = feeds.check(["https://login.bad-broker.example.org/kyc?x=1"], {"zerodha.com"}, c)
+    assert [(x["feed"], x["match"]) for x in m] == [("Phishing.Database", "domain")]
+    assert feeds.check(["https://kite.zerodha.com/"], {"zerodha.com"}, c)[0] == []          # genuine domain is never a match
+    assert feeds.check(["https://sites.google.com/view/my-shop"], set(), c)[0] == []         # another page on a shared host is not
+    assert feeds.check(["https://evil.example.net/other"], set(), c)[0] == []                # a URL list matches whole URLs only
+
+
+def test_feed_failure_is_reported_not_treated_as_clean(tmp_path):
+    from app import feeds
+    m, st = feeds.check(["https://evil.example.net/login"], set(), _feed_client(status=500))
+    assert m == [] and st["OpenPhish"] == "failed" and st["Phishing.Database"] == "failed"
+
+
+def test_saved_copy_is_used_when_the_list_is_down():
+    import time
+    from app import feeds
+    feeds.check(["https://x.example.com"], set(), _feed_client())          # saves copies
+    feeds._cache.clear()
+    m, st = feeds.check(["https://evil.example.net/login"], set(), _feed_client(status=503), now=time.time() + 60)
+    assert [x["feed"] for x in m] == ["OpenPhish"] and st["OpenPhish"] == "ok (saved copy)"
+
+
+def test_urlhaus_only_with_a_key(monkeypatch):
+    from app import feeds
+    monkeypatch.setenv("URLHAUS_AUTH_KEY", "test-key")
+    m, st = feeds.check(["http://203.0.113.9/payload.apk"], set(), _feed_client())
+    assert any(x["feed"] == "URLhaus" for x in m) and st["URLhaus"] == "ok"
+
+
+def test_feed_match_floors_the_score_and_names_the_list():
+    facts = {"https": True, "age_days": 400, "final_domain": "evil.example.net", "feed_matches": [{"feed": "OpenPhish", "match": "url", "source": "https://openphish.com/feed.txt"}],
+             "redirects": ["https://evil.example.net/login"], "status": {"fetch": "ok"}}
+    r = analyze(AnalysisInput(text="Update your KYC: bit.ly/x9", website_facts=facts))
+    codes = {e["code"] for e in r["evidence"]}
+    assert {"PHISHING_FEED_MATCH", "URL_SHORTENER", "CROSS_REDIRECT"} <= codes and r["score"] >= 75
+    assert "OpenPhish" in next(e for e in r["evidence"] if e["code"] == "PHISHING_FEED_MATCH")["label"]["en"]
+    assert r["threat"]["primary"] == "phishing_link" and "domain_deception" in r["threat"]["tactics"]
+    vals = {i["value"]: i for i in r["threat"]["indicators"]}
+    assert vals["evil.example.net"]["defanged"] == "evil[.]example[.]net" and vals["evil.example.net"]["note"] == "redirect target"
+
+
+def test_html_error_page_served_as_a_list_counts_as_failed():
+    from app import feeds
+    html = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="<html><p>Service unavailable</p></html>")))
+    m, st = feeds.check(["https://evil.example.net/login"], set(), html)
+    assert m == [] and st["OpenPhish"] == "failed" and st["Phishing.Database"] == "failed"

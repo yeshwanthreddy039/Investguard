@@ -13,8 +13,12 @@ Check an investment offer before you pay. B.Tech CSE major project, 2026-27.
 | Node API (Express, TypeScript): sign-up and sign-in, analysis, saved history with automatic deletion, feedback, admin dashboard; serves the website | `api/` | Done |
 | Website: 3D home page of the backend, two films, six checks, unknown caller, checker, account page | `web-demo/` | Done; works on its own (browser engine) or with the API (server checks and accounts) |
 | Docker Compose: API, AI service, MongoDB | `docker-compose.yml` | Done |
+| Rules 1.3: task and part-time job scams, advance fees, sideloaded trading apps, stock-tip groups, digital arrest, secrecy, pay-to-receive traps (en/hi/te) | `ai-service/app/rules.py` | Done; no hits on the 4,499 genuine messages in the real data set |
+| UPI QR codes and payment links (`upi://pay`, PhonePe, Paytm, GPay, BHIM): payee, name, amount, note; receive-money and brand-name traps | `ai-service/app/upi.py`, `web-demo/src/live.js` | Done; QR read on the phone (BarcodeDetector, or the bundled jsQR), also from a shared picture |
+| Live link check: domain age where the link lands, redirects, OpenPhish and Phishing.Database lists, optional URLhaus and Safe Browsing | `ai-service/app/feeds.py`, `website.py`, `web-demo/api/link.js` | Done; server mode in the AI service, hosted site as a Vercel Function |
+| Threat details for experts: threat type, attack vector, tactics, defanged indicators to copy | `ai-service/app/threat.py`, `web-demo/src/live.js` | Done; same result in the browser and on the server |
 
-**Tests:** 68 Python tests (AI service and classifier), 9 API tests, browser-engine golden tests (`node web-demo/test_engine.js`).
+**Tests:** 101 Python tests (AI service and classifier), 9 API tests, browser-engine golden tests (`node web-demo/test_engine.js`), the live link check with a fake network (`node web-demo/test_link.js`), a Python-versus-browser comparison on 22 cases (`python web-demo/parity_check.py`), and two browser tests in `web-demo/e2e/`.
 
 ## Run everything
 
@@ -61,6 +65,15 @@ The website runs on its own (rules engine in the browser), so it can be hosted a
 On a static host, message checks, the phone app and text sharing work fully. Accounts, saved history, domain-age and Safe Browsing checks and screenshot reading need the API and AI service (Docker), which a static host does not run.
 
 To use your own subdomain, add it in the Vercel project under **Settings > Domains**, then add the **CNAME** record Vercel shows at your domain's DNS provider.
+
+## Live link check, QR scanner and threat details (rules 1.3)
+
+- **On the hosted site** the browser runs the check at once, then asks `/api/link?u=<link>` (the Vercel Function in `web-demo/api/link.js`) for live facts and updates the report: the domain age of the page the link lands on (RDAP), the redirect chain, HTTPS, warning signs on the page, and matches on the free OpenPhish and Phishing.Database lists. It returns only these facts, never the page, so it cannot be used as a proxy. It refuses private and reserved addresses on every redirect, and allows 20 checks a minute per visitor.
+- **Optional keys** (Vercel: Project → Settings → Environment Variables; server: `.env`): `URLHAUS_AUTH_KEY` (free from auth.abuse.ch; abuse.ch has required one since 30 June 2025) and `SAFE_BROWSING_API_KEY`. Without them the report says "not configured" for those two.
+- **In server mode** the AI service does the same in `app/feeds.py` and `app/website.py`, and keeps a copy of each list for six hours (a saved copy for up to 48 hours if a list is down). A list that cannot be loaded is reported as "could not check", never as clean.
+- **QR codes** are read on the phone: Chrome on Android has a built-in reader (BarcodeDetector); other browsers load `vendor/jsqr.min.js` (jsQR 1.4.0, Apache-2.0) on first use. A shared picture is checked for a QR code before it is sent for text reading.
+- **Threat details** (the "for experts" panel under each report): threat type, attack vector, social-engineering tactics, and indicators in defanged form (`hxxps://evil[.]example[.]com`) with a Copy button, ready to paste into a cybercrime.gov.in complaint.
+- Test it offline: `FAKE_NET=1 node web-demo/e2e/vercel_like_server.js`, then `BASE=http://localhost:8090 python web-demo/e2e/threat_test.py`.
 
 ## Classifier and real data
 

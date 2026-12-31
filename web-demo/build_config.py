@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "ai-service"
 sys.path.insert(0, str(ROOT))
 
-from app import explain, lookalike, phone, risk, rules  # noqa: E402
+from app import analyzer, explain, lookalike, phone, risk, rules, threat, upi  # noqa: E402
 
 genuine = json.loads((ROOT / "data" / "genuine_domains.json").read_text(encoding="utf-8"))
 
@@ -38,6 +38,14 @@ config = {
     "secondLevel": sorted(lookalike.SECOND_LEVEL),
     "homoglyphs": {chr(k): v for k, v in lookalike.HOMOGLYPHS.items()},
     "lists": {"rbi": rows("rbi_alert_list.csv"), "nse": rows("nse_cautions.csv")},
+    "shorteners": sorted(analyzer.SHORTENERS),
+    "receiveWords": upi.RECEIVE_WORDS.pattern,
+    "threat": {
+        "threatOf": threat.THREAT_OF, "tacticsOf": {k: list(v) for k, v in threat.TACTICS_OF.items()},
+        "threatOrder": list(threat.THREAT_ORDER), "tacticOrder": list(threat.TACTIC_ORDER), "specific": sorted(threat.SPECIFIC),
+        "officialWeight": threat.OFFICIAL_WEIGHT, "minPrimary": threat.MIN_PRIMARY,
+        "labels": {"threat": explain.THREAT_LABELS, "tactic": explain.TACTIC_LABELS, "vector": explain.VECTOR_LABELS, "indicator": explain.INDICATOR_LABELS},
+    },
 }
 out = Path(__file__).resolve().parent / "config.json"
 out.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
