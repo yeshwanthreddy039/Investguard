@@ -23,6 +23,7 @@ MODEL_HIGH_THRESHOLD = 0.8
 # of 25 would catch far more spam, but the same model flags genuine-looking Indian bank and broker messages.
 MODEL_HIGH_WEIGHT = 10
 NEW_DOMAIN_DAYS = 90
+SEBI_LIST_URL = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognised=yes"
 # Link shorteners hide where a link really goes; the live check follows the redirect to find out.
 SHORTENERS = frozenset({
     "bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.ly", "rb.gy", "shorturl.at", "tiny.cc", "ow.ly", "goo.gl",
@@ -154,10 +155,19 @@ def analyze(inp: AnalysisInput) -> dict:
                 completed.discard("registry")
             else:
                 found = lists.match(names, [], reg_nos, "sebi")
+                by_reg = {m.reg_no: m for m in found if m.match_type == "registration_number"}
+                for r in reg_nos:
+                    # A quoted number that is not on SEBI's register is a strong sign: real advisers' numbers are listed.
+                    if r not in by_reg and lists.sebi_covers(r):
+                        items.append(Evidence("SEBI_REG_NO_NOT_FOUND", "registry", "warning", 25, facts={"reg_no": r, "as_of": sebi.as_of}, source=SEBI_LIST_URL))
+                for m in by_reg.values():
+                    # Scammers often quote a real adviser's number under another name.
+                    if inp.advisor_name and not lists.same_entity(inp.advisor_name, m.name):
+                        items.append(Evidence("SEBI_REG_NO_NAME_MISMATCH", "registry", "warning", 25, facts={"reg_no": m.reg_no, "registered": m.name, "claimed": inp.advisor_name, "as_of": m.as_of}, source=m.source_url))
                 for m in found:
-                    items.append(Evidence("SEBI_REGISTERED_MATCH", "registry", "context", facts={"name": m.name, "kind": (m.kind or "intermediaries").replace("_", " "), "as_of": m.as_of}, source=m.source_url))
+                    items.append(Evidence("SEBI_REGISTERED_MATCH", "registry", "context", facts={"name": m.name, "reg_no": m.reg_no or "-", "kind": (m.kind or "intermediaries").replace("_", " "), "as_of": m.as_of}, source=m.source_url))
                 if not found:
-                    for n in names or reg_nos:
+                    for n in names:
                         items.append(Evidence("SEBI_NOT_FOUND", "registry", "context", facts={"name": n, "as_of": sebi.as_of}))
 
     # 4. Website
@@ -305,6 +315,8 @@ def _next_steps(category: str, items: list[Evidence]) -> list[str]:
         steps.append("PLAY_STORE_ONLY")
     if "STOCK_TIP" in codes:
         steps.append("VERIFY_ADVISER")
+    if "ACCOUNT_BLOCK" in codes:
+        steps.append("KYC_OFFICIAL_ONLY")
     if category != "low":
         steps.append("REPORT_CHAKSHU")
     return steps

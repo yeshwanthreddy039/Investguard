@@ -107,3 +107,18 @@ def match(names: list[str], sites: list[str], reg_nos: list[str], source: str, p
             seen.add(key)
             out.append(hit)
     return out
+
+
+# Which SEBI list a registration number belongs to, by its prefix. A number is only called "not found" when that
+# list is loaded, so a missing list never turns into a false warning.
+REG_PREFIX_TYPE = {"INA": "investment_adviser", "INH": "research_analyst", "INZ": "stock_broker", "INP": "portfolio_manager"}
+
+
+def sebi_covers(reg_no: str) -> bool:
+    kind = REG_PREFIX_TYPE.get((reg_no or "")[:3].upper())
+    return bool(kind) and any(r.get("type") == kind for r in load("sebi").rows)
+
+
+def same_entity(a: str, b: str) -> bool:
+    x, y = norm_name(a), norm_name(b)
+    return bool(x and y) and (SequenceMatcher(None, x, y).ratio() >= NAME_THRESHOLD or (len(y) >= 6 and y in x) or (len(x) >= 6 and x in y))

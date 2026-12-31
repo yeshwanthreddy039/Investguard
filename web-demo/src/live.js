@@ -68,8 +68,19 @@ async function startLive() {
     if (liveUrl(lastInput) === u) run(true); else if (last) render(last);
   }
 }
+// SEBI's register is loaded only when a check quotes a registration number or names an adviser.
+const sebi = { loading: null };
+function needsSebi(inp) { return !!inp && mode !== "call" && (!!inp.advisor_name || !!inp.app_name || /\bIN[AHZP]\s?-?\s?\d{9}\b/i.test(inp.text || "")); }
+async function ensureSebi() {
+  if (!CONFIG.sebiFile || CONFIG.lists.sebi || !needsSebi(lastInput) || !/^https?:$/.test(location.protocol)) return;
+  sebi.loading = sebi.loading || fetch(CONFIG.sebiFile.path).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (j && j.rows) CONFIG.lists.sebi = j.rows.map(([name, reg_no, type, as_of, si]) => ({ name, reg_no, type, as_of, source: j.sources[si] }));
+  }).catch(() => {});
+  await sebi.loading;
+  if (CONFIG.lists.sebi && lastInput && needsSebi(lastInput)) run(true);
+}
 const runBeforeLive = run;
-run = function (quiet) { runBeforeLive(quiet); if (!quiet) startLive(); };
+run = function (quiet) { runBeforeLive(quiet); if (!quiet) { startLive(); ensureSebi(); } };
 
 // --- expert panel
 function xpanel(r) {

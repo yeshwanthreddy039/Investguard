@@ -1,6 +1,6 @@
 // InvestGuard service worker: makes the site installable, opens it offline, and receives
 // "Share to InvestGuard" from other apps. A share is kept only until the page picks it up.
-const SHELL = "ig-shell-v3", SHARE = "ig-share";
+const SHELL = "ig-shell-v4", SHARE = "ig-share";
 const FILES = ["./", "index.html", "app.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin) return;
   if (e.request.method === "POST" && url.pathname === new URL("./share", self.registration.scope).pathname) { e.respondWith(takeShare(e.request)); return; }
   if (e.request.method !== "GET" || url.pathname.includes("/api/") || url.pathname.includes("/media/")) return;
-  if (e.request.mode === "navigate" || url.pathname.includes("/vendor/") || FILES.some((f) => url.pathname === new URL(f, self.registration.scope).pathname)) {
+  if (e.request.mode === "navigate" || url.pathname.includes("/vendor/") || url.pathname.endsWith("/sebi.json") || FILES.some((f) => url.pathname === new URL(f, self.registration.scope).pathname)) {
     // Network first, so a new version shows at once; the saved copy only when offline.
     e.respondWith(fetch(e.request).then((r) => { if (r.ok) { const copy = r.clone(); caches.open(SHELL).then((c) => c.put(e.request, copy)); } return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("index.html"))));

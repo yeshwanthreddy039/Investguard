@@ -18,7 +18,7 @@ Check an investment offer before you pay. B.Tech CSE major project, 2026-27.
 | Live link check: domain age where the link lands, redirects, OpenPhish and Phishing.Database lists, optional URLhaus and Safe Browsing | `ai-service/app/feeds.py`, `website.py`, `web-demo/api/link.js` | Done; server mode in the AI service, hosted site as a Vercel Function |
 | Threat details for experts: threat type, attack vector, tactics, defanged indicators to copy | `ai-service/app/threat.py`, `web-demo/src/live.js` | Done; same result in the browser and on the server |
 
-**Tests:** 101 Python tests (AI service and classifier), 9 API tests, browser-engine golden tests (`node web-demo/test_engine.js`), the live link check with a fake network (`node web-demo/test_link.js`), a Python-versus-browser comparison on 22 cases (`python web-demo/parity_check.py`), and two browser tests in `web-demo/e2e/`.
+**Tests:** 127 Python tests (AI service and classifier), 9 API tests, browser-engine golden tests (`node web-demo/test_engine.js`), the live link check with a fake network (`node web-demo/test_link.js`), a Python-versus-browser comparison on 32 cases, 6 of them with a SEBI list loaded (`python web-demo/parity_check.py`), and two browser tests in `web-demo/e2e/`.
 
 ## Run everything
 
@@ -74,6 +74,13 @@ To use your own subdomain, add it in the Vercel project under **Settings > Domai
 - **QR codes** are read on the phone: Chrome on Android has a built-in reader (BarcodeDetector); other browsers load `vendor/jsqr.min.js` (jsQR 1.4.0, Apache-2.0) on first use. A shared picture is checked for a QR code before it is sent for text reading.
 - **Threat details** (the "for experts" panel under each report): threat type, attack vector, social-engineering tactics, and indicators in defanged form (`hxxps://evil[.]example[.]com`) with a Copy button, ready to paste into a cybercrime.gov.in complaint.
 - Test it offline: `FAKE_NET=1 node web-demo/e2e/vercel_like_server.js`, then `BASE=http://localhost:8090 python web-demo/e2e/threat_test.py`.
+
+## Rules 1.4: KYC phishing, SEBI register, complaint pack
+
+- **KYC and account-block phishing** ("your account will be blocked, update KYC", "share the OTP", "install AnyDesk", "electricity will be disconnected tonight") is now caught in messages, in English, Hindi and Telugu, and named "KYC / account-block phishing". Genuine bank alerts such as "never share your OTP" are not treated as requests. None of the new patterns fired on the 4,499 genuine messages in the real data set.
+- **SEBI register.** A registration number quoted in a message (INA, INH, INZ, INP) is looked up in SEBI's lists. Not on the list adds 25 ("not on SEBI's register"); on the list but under another name than the adviser you entered adds 25 ("belongs to … not to …"). A number is only called missing when its list is loaded. The browser loads `sebi.json` only when a check needs it.
+- **Load SEBI's lists:** download Investment Adviser, Research Analyst, Registered Portfolio Managers and Registered Stock Brokers in equity segment from https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognised=yes, then from `ai-service/` run `python -m ml.import_sebi --as-of <date shown on SEBI's page> <files…>` and `python ../web-demo/build_config.py`. Only name, registration number and type are kept; e-mails, phone numbers and addresses are dropped.
+- **Complaint pack:** a button on every report with warning signs builds a complaint for 1930 and cybercrime.gov.in from the check (what happened, amount, date, payee, transaction ID, the suspect's details and the warning signs) in English, Hindi or Telugu, with Copy and Share. Nothing is sent or saved, and it never asks for a PIN, OTP or password.
 
 ## Classifier and real data
 

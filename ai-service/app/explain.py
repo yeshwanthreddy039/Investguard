@@ -249,9 +249,19 @@ LABELS: dict[str, dict[str, str]] = {
         "te": "గూగుల్ సేఫ్ బ్రౌజింగ్ ఈ వెబ్‌సైట్ అసురక్షితం కావచ్చని చూపుతోంది ({threat})",
     },
     "SEBI_REGISTERED_MATCH": {
-        "en": "{name} appears in SEBI's list of registered {kind} (list dated {as_of}); check the payee matches this entity",
-        "hi": "{name} सेबी की पंजीकृत {kind} सूची में है (सूची की तारीख {as_of}); देखें कि प्राप्तकर्ता यही संस्था है",
-        "te": "{name} సెబీ రిజిస్టర్డ్ {kind} జాబితాలో ఉంది (జాబితా తేదీ {as_of}); చెల్లింపుదారు ఈ సంస్థేనా చూడండి",
+        "en": "{name} ({reg_no}) is on SEBI's list of registered {kind} (list dated {as_of}); make sure you are really dealing with them, since scammers quote real names and numbers",
+        "hi": "{name} ({reg_no}) सेबी की पंजीकृत {kind} सूची में है (सूची की तारीख {as_of}); पक्का करें कि आप सच में उन्हीं से बात कर रहे हैं, क्योंकि ठग असली नाम और नंबर बताते हैं",
+        "te": "{name} ({reg_no}) సెబీ రిజిస్టర్డ్ {kind} జాబితాలో ఉంది (జాబితా తేదీ {as_of}); మీరు నిజంగా వాళ్లతోనే మాట్లాడుతున్నారో నిర్ధారించుకోండి, మోసగాళ్లు అసలు పేర్లు, నంబర్లు చెబుతారు",
+    },
+    "SEBI_REG_NO_NOT_FOUND": {
+        "en": "The registration number {reg_no} is not on SEBI's register (list dated {as_of}); a real adviser's number would be there",
+        "hi": "पंजीकरण नंबर {reg_no} सेबी के रजिस्टर में नहीं है (सूची की तारीख {as_of}); असली सलाहकार का नंबर वहाँ होता",
+        "te": "రిజిస్ట్రేషన్ నంబర్ {reg_no} సెబీ రిజిస్టర్‌లో లేదు (జాబితా తేదీ {as_of}); నిజమైన సలహాదారు నంబర్ అక్కడ ఉంటుంది",
+    },
+    "SEBI_REG_NO_NAME_MISMATCH": {
+        "en": "{reg_no} belongs to {registered}, not to {claimed}; scammers often borrow a real adviser's number",
+        "hi": "{reg_no} {registered} का है, {claimed} का नहीं; ठग अक्सर किसी असली सलाहकार का नंबर इस्तेमाल करते हैं",
+        "te": "{reg_no} {registered} ది, {claimed} ది కాదు; మోసగాళ్లు తరచూ నిజమైన సలహాదారు నంబర్ వాడుకుంటారు",
     },
     "SEBI_LIST_NOT_LOADED": {
         "en": "SEBI's registered list has not been loaded yet, so registration could not be checked here; use SEBI's own search",
@@ -404,6 +414,11 @@ NEXT_STEPS = {
         "hi": "ट्रेडिंग ऐप सिर्फ़ प्ले स्टोर से इंस्टॉल करें, और ब्रोकर का नाम सेबी की वेबसाइट पर जाँचें",
         "te": "ట్రేడింగ్ యాప్‌లను ప్లే స్టోర్ నుంచే ఇన్‌స్టాల్ చేయండి, బ్రోకర్ పేరును సెబీ వెబ్‌సైట్‌లో తనిఖీ చేయండి",
     },
+    "KYC_OFFICIAL_ONLY": {
+        "en": "Update KYC only in your bank's own app, website or branch, never through a link or number in a message",
+        "hi": "केवाईसी सिर्फ़ अपने बैंक के अपने ऐप, वेबसाइट या शाखा में अपडेट करें, किसी संदेश के लिंक या नंबर से कभी नहीं",
+        "te": "కేవైసీని మీ బ్యాంక్ సొంత యాప్, వెబ్‌సైట్ లేదా బ్రాంచ్‌లోనే అప్‌డేట్ చేయండి, మెసేజ్‌లోని లింక్ లేదా నంబర్ ద్వారా ఎప్పుడూ కాదు",
+    },
     "VERIFY_ADVISER": {
         "en": "Before following any tips, check that the adviser or research analyst is registered on sebi.gov.in",
         "hi": "कोई भी टिप मानने से पहले जाँचें कि सलाहकार या रिसर्च एनालिस्ट sebi.gov.in पर पंजीकृत है",
@@ -445,6 +460,7 @@ THREAT_LABELS = {
     "fake_trading_app": {"en": "Fake trading app", "hi": "नकली ट्रेडिंग ऐप", "te": "నకిలీ ట్రేడింగ్ యాప్"},
     "stock_tip_group": {"en": "Stock-tip group scam", "hi": "स्टॉक-टिप ग्रुप धोखाधड़ी", "te": "స్టాక్ టిప్స్ గ్రూప్ మోసం"},
     "digital_arrest": {"en": "Digital arrest / fake officer", "hi": "डिजिटल अरेस्ट / नकली अधिकारी", "te": "డిజిటల్ అరెస్ట్ / నకిలీ అధికారి"},
+    "kyc_phishing": {"en": "KYC / account-block phishing", "hi": "केवाईसी / खाता-बंद फ़िशिंग", "te": "కేవైసీ / అకౌంట్ బ్లాక్ ఫిషింగ్"},
     "payment_trap": {"en": "UPI payment trap", "hi": "UPI भुगतान जाल", "te": "UPI చెల్లింపు ఉచ్చు"},
     "phishing_link": {"en": "Phishing link", "hi": "फ़िशिंग लिंक", "te": "ఫిషింగ్ లింక్"},
     "impersonation_call": {"en": "Impersonation call", "hi": "नकली पहचान वाली कॉल", "te": "నకిలీ గుర్తింపు కాల్"},

@@ -76,6 +76,23 @@ async def main():
         await pg.evaluate("document.querySelector('#xp').open = true"); await pg.wait_for_timeout(200)
         await (await pg.query_selector("#report")).screenshot(path=f"{SHOTS}/02_qr_report.png")
 
+        # 2b. complaint pack from the QR result: payee prefilled, amount typed, Telugu text, copy, close
+        await pg.click("#cpBtn"); await pg.wait_for_timeout(300)
+        check(await pg.evaluate("document.querySelector('#cpDlg').open"), "complaint pack opens as a dialog")
+        await pg.check('input[name="cpLost"][value="1"]'); await pg.fill("#cpAmt", "4999"); await pg.fill("#cpUtr", "UTR123456789")
+        await pg.wait_for_timeout(200)
+        txt = await pg.evaluate("document.querySelector('#cpText').value")
+        check("I paid ₹4999" in txt and "sebi.refund@ybl" in txt and "UTR123456789" in txt and "UPI payment trap" in txt, "English complaint has amount, payee, UTR and threat type")
+        check("[amount]" not in txt and "PIN" not in txt.split("Warning signs")[0], "no placeholders left; no PIN asked for")
+        await pg.select_option("#cpTl", "te"); await pg.wait_for_timeout(200)
+        txt_te = await pg.evaluate("document.querySelector('#cpText').value")
+        check("సైబర్ మోసం ఫిర్యాదు" in txt_te and "₹4999" in txt_te, "complaint switches to Telugu")
+        await pg.click("#cpCopy"); await pg.wait_for_timeout(200)
+        check((await pg.evaluate("navigator.clipboard.readText()")) == txt_te, "Copy puts the complaint on the clipboard")
+        await (await pg.query_selector("#cpDlg")).screenshot(path=f"{SHOTS}/04_complaint.png")
+        await pg.click(".cpx"); await pg.wait_for_timeout(200)
+        check(not await pg.evaluate("document.querySelector('#cpDlg').open"), "× closes the complaint pack")
+
         # 3. a picture with no QR code
         from PIL import Image
         Image.new("RGB", (400, 300), (250, 250, 250)).save("/tmp/blank.png")

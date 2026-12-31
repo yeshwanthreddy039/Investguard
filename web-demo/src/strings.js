@@ -13,3 +13,5 @@ Object.assign(UI.te, {scan:"QR స్కాన్",k1g:"టాస్క్, ప�
 Object.assign(T.en, {kind_list:"Known threat list"});
 Object.assign(T.hi, {kind_list:"ज्ञात खतरा सूची"});
 Object.assign(T.te, {kind_list:"తెలిసిన ముప్పుల జాబితా"});
+Object.assign(UI.hi, {k1k:"खाता-बंद और केवाईसी फ़िशिंग, OTP की माँग और रिमोट-एक्सेस ऐप",k1l:"शिकायत पैक: 1930 और cybercrime.gov.in के लिए तैयार टेक्स्ट, फ़ोन पर ही बनता है"});
+Object.assign(UI.te, {k1k:"అకౌంట్ బ్లాక్, కేవైసీ ఫిషింగ్, OTP అడగడం, రిమోట్-యాక్సెస్ యాప్‌లు",k1l:"ఫిర్యాదు ప్యాక్: 1930, cybercrime.gov.in కోసం సిద్ధమైన టెక్స్ట్, ఫోన్‌లోనే తయారవుతుంది"});

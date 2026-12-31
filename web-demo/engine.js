@@ -128,7 +128,7 @@
       const T = C.threat, weights = {}, tactics = [];
       for (const e of evidence) {
         const w = e.kind === "official_match" ? T.officialWeight : e.kind === "warning" ? e.weight : 0;
-        const t = T.threatOf[e.code];
+        const t = e.module === "message" && T.threatOfMessage[e.code] ? T.threatOfMessage[e.code] : T.threatOf[e.code];
         if (t && w > 0) weights[t] = (weights[t] || 0) + w;
         if (e.kind === "warning" || e.kind === "official_match") for (const tac of T.tacticsOf[e.code] || []) if (!tactics.includes(tac)) tactics.push(tac);
       }
@@ -227,23 +227,39 @@
     const STOP = new Set(["pvt", "ltd", "private", "limited", "the", "llp", "india", "co", "company"]);
     const normName = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w)).join(" ");
     const normSite = (s) => s.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
-    function ratio(a, b) { // difflib-like similarity: 2*LCS-ish via edit distance fallback
+    // Python's difflib.SequenceMatcher(None, a, b).ratio() (Ratcliff/Obershelp, no junk), so names match the same way.
+    function ratio(a, b) {
       if (!a.length && !b.length) return 1;
-      return 1 - lev(a, b) / Math.max(a.length, b.length);
+      let matched = 0;
+      const stack = [[0, a.length, 0, b.length]];
+      while (stack.length) {
+        const [alo, ahi, blo, bhi] = stack.pop();
+        let bi = alo, bj = blo, bk = 0, prev = new Map();
+        for (let i = alo; i < ahi; i++) {
+          const cur = new Map();
+          for (let j = blo; j < bhi; j++) if (a[i] === b[j]) { const k = (prev.get(j - 1) || 0) + 1; cur.set(j, k); if (k > bk) { bi = i - k + 1; bj = j - k + 1; bk = k; } }
+          prev = cur;
+        }
+        if (bk) { matched += bk; if (alo < bi && blo < bj) stack.push([alo, bi, blo, bj]); if (bi + bk < ahi && bj + bk < bhi) stack.push([bi + bk, ahi, bj + bk, bhi]); }
+      }
+      return (2 * matched) / (a.length + b.length);
     }
+    const REG_PREFIX_TYPE = { INA: "investment_adviser", INH: "research_analyst", INZ: "stock_broker", INP: "portfolio_manager" };
+    const sameEntity = (a, b) => { const x = normName(a), y = normName(b); return !!(x && y) && (ratio(x, y) >= 0.88 || (y.length >= 6 && x.includes(y)) || (x.length >= 6 && y.includes(x))); };
     const last10 = (s) => { const d = (s || "").replace(/\D/g, ""); return d.length >= 10 ? d.slice(-10) : ""; };
-    function matchList(names, sites, source, phones = []) {
-      const out = [], seen = new Set(), tels = new Set(phones.map(last10).filter(Boolean));
+    function matchList(names, sites, source, phones = [], regNos = []) {
+      const out = [], seen = new Set(), tels = new Set(phones.map(last10).filter(Boolean)), regs = new Set(regNos.map((r) => r.toUpperCase()));
       const nn = names.map(normName).filter(Boolean), ns = sites.filter(Boolean).map(normSite);
       for (const row of C.lists[source] || []) {
         if (seen.has(row.name)) continue;
         const site = normSite(row.website || "");
         let hit = null;
-        const tel = last10(row.phone || "");
+        const tel = last10(row.phone || ""), reg = (row.reg_no || "").toUpperCase();
         if (tel && tels.has(tel)) hit = "phone";
+        else if (reg && regs.has(reg)) hit = "registration_number";
         else if (site && ns.some((s) => s === site || s.startsWith(site + "/") || s.endsWith("." + site))) hit = "website";
         else { const rn = normName(row.name); for (const n of nn) if (ratio(n, rn) >= 0.88 || (rn.length >= 6 && n.includes(rn))) { hit = "name"; break; } }
-        if (hit) { seen.add(row.name); out.push({ name: row.name, match_type: hit, as_of: row.as_of, source: row.source }); }
+        if (hit) { seen.add(row.name); out.push({ name: row.name, match_type: hit, as_of: row.as_of, source: row.source, reg_no: reg || null, kind: row.type || null }); }
       }
       return out;
     }
@@ -324,7 +340,20 @@
         applicable.add("registry"); completed.add("registry");
         for (const [src, code] of [["rbi", "OFFICIAL_RBI_ALERT"], ["nse", "OFFICIAL_NSE_CAUTION"]])
           for (const m of matchList(names, sites, src)) items.push(ev(code, "registry", "official_match", 0, { facts: { name: m.name, as_of: m.as_of }, source: m.source }));
-        if (names.length || regs.length) { items.push(ev("SEBI_LIST_NOT_LOADED", "registry", "unknown")); completed.delete("registry"); }
+        if (names.length || regs.length) {
+          const sebiRows = C.lists.sebi || [];
+          if (!sebiRows.length) { items.push(ev("SEBI_LIST_NOT_LOADED", "registry", "unknown")); completed.delete("registry"); }
+          else {
+            const asOf = sebiRows.reduce((m, r) => (r.as_of || "") > m ? r.as_of : m, "") || null;
+            const covers = (r) => { const k = REG_PREFIX_TYPE[(r || "").slice(0, 3).toUpperCase()]; return !!k && sebiRows.some((x) => x.type === k); };
+            const found = matchList(names, [], "sebi", [], regs), byReg = new Map();
+            for (const m of found) if (m.match_type === "registration_number") byReg.set(m.reg_no, m);
+            for (const r of regs) if (!byReg.has(r) && covers(r)) items.push(ev("SEBI_REG_NO_NOT_FOUND", "registry", "warning", 25, { facts: { reg_no: r, as_of: asOf }, source: C.sebiListUrl }));
+            for (const m of byReg.values()) if (inp.advisor_name && !sameEntity(inp.advisor_name, m.name)) items.push(ev("SEBI_REG_NO_NAME_MISMATCH", "registry", "warning", 25, { facts: { reg_no: m.reg_no, registered: m.name, claimed: inp.advisor_name, as_of: m.as_of }, source: m.source }));
+            for (const m of found) items.push(ev("SEBI_REGISTERED_MATCH", "registry", "context", 0, { facts: { name: m.name, reg_no: m.reg_no || "-", kind: (m.kind || "intermediaries").replaceAll("_", " "), as_of: m.as_of }, source: m.source }));
+            if (!found.length) for (const n of names) items.push(ev("SEBI_NOT_FOUND", "registry", "context", 0, { facts: { name: n, as_of: asOf } }));
+          }
+        }
       }
       if (url) {
         applicable.add("website");
@@ -408,6 +437,7 @@
       if (codes.has("TASK_SCAM") || codes.has("ADVANCE_FEE")) steps.push("NEVER_PAY_TO_EARN");
       if (["SIDELOAD", "APK_LINK", "APP_IMPERSONATION"].some((c) => codes.has(c))) steps.push("PLAY_STORE_ONLY");
       if (codes.has("STOCK_TIP")) steps.push("VERIFY_ADVISER");
+      if (codes.has("ACCOUNT_BLOCK")) steps.push("KYC_OFFICIAL_ONLY");
       if (r.category !== "low") steps.push("REPORT_CHAKSHU");
       const evidence = items.map((i) => ({ ...i, label: Object.fromEntries(LANGS.map((l) => [l, label(i.code, l, i.facts)])) }));
       let website = null;

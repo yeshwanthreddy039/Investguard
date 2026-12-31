@@ -37,6 +37,10 @@ CASES = [
     {"text": "Pay to unlock: phonepe://pay?pa=task.desk@ibl&pn=Task%20Desk&am=1500.50"},
     {"text": "Scan to receive your refund\n" + LINK, "source": "qr"},
     {"text": "రిఫండ్ కోసం స్కాన్ చేయండి " + LINK, "source": "qr"},
+    {"text": "Dear customer, your SBI account will be blocked. Update KYC immediately at sbi-kyc-update.xyz"},
+    {"text": "Your OTP is 482913. Never share your OTP with anyone. -HDFC Bank"},
+    {"text": "आपका खाता ब्लॉक हो जाएगा, तुरंत केवाईसी अपडेट करें। ओटीपी बताएं"},
+    {"text": "Download AnyDesk so our executive can fix your account", "call_text": "Your account will be blocked, share the OTP"},
 ]
 
 
@@ -56,14 +60,33 @@ def view(r):
     }
 
 
-def main():
+SEBI_SRC = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13"
+SEBI_ROWS = [{"name": "1 FINANCE PRIVATE LIMITED", "reg_no": "INA000017523", "type": "investment_adviser", "website": "", "as_of": "2026-12-30", "source": SEBI_SRC},
+             {"name": "29K INVESTMENT ADVISERS PRIVATE LTD", "reg_no": "INA200000365", "type": "investment_adviser", "website": "", "as_of": "2026-12-30", "source": SEBI_SRC}]
+SEBI_CASES = [
+    {"text": "SEBI registered adviser INA000099999. Guaranteed 5% daily returns."},
+    {"text": "Our SEBI number is INA000017523, pay the fee now", "advisor_name": "Rajesh Stock Tips"},
+    {"text": "Advice from INA000017523", "advisor_name": "1 Finance Pvt Ltd"},
+    {"text": "Research analyst INH000012345 shares sure-shot tips"},
+    {"text": "Join 29K Investment Advisers", "advisor_name": "29K Investment Advisors Pvt"},
+    {"text": "Hello", "advisor_name": "Totally Unknown Capital"},
+]
+
+
+def run_js(cases, sebi_rows=None):
     js = subprocess.run(["node", "-e", """
-const E = require('./engine.js')(require('./config.json'));
-const cases = JSON.parse(require('fs').readFileSync(0, 'utf8'));
-process.stdout.write(JSON.stringify(cases.map((c) => E.analyze(c))));
-"""], input=json.dumps(CASES), capture_output=True, text=True, cwd=HERE, check=True)
+const C = require('./config.json');
+const inp = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+if (inp.sebi) C.lists.sebi = inp.sebi;
+const E = require('./engine.js')(C);
+process.stdout.write(JSON.stringify(inp.cases.map((c) => E.analyze(c))));
+"""], input=json.dumps({"cases": cases, "sebi": sebi_rows}), capture_output=True, text=True, cwd=HERE, check=True)
+    return json.loads(js.stdout)
+
+
+def compare(cases, js_results):
     bad = 0
-    for case, jr in zip(CASES, json.loads(js.stdout)):
+    for case, jr in zip(cases, js_results):
         a, b = view(py(case)), view(jr)
         for k in a:
             if json.dumps(a[k], ensure_ascii=False, sort_keys=True) != json.dumps(b[k], ensure_ascii=False, sort_keys=True):
@@ -71,7 +94,26 @@ process.stdout.write(JSON.stringify(cases.map((c) => E.analyze(c))));
                 print("DIFF", k, (case.get("text") or case.get("call_text"))[:60])
                 print("  py:", json.dumps(a[k], ensure_ascii=False)[:400])
                 print("  js:", json.dumps(b[k], ensure_ascii=False)[:400])
-    print(f"{len(CASES)} cases, {bad} differences")
+    return bad
+
+
+def main():
+    import csv, shutil, tempfile
+    from app import lists
+    bad = compare(CASES, run_js(CASES))
+    with tempfile.TemporaryDirectory() as tmp:          # the same checks with a SEBI list loaded on both sides
+        for f in ("rbi_alert_list.csv", "nse_cautions.csv"):
+            shutil.copy(lists.SNAPSHOT_DIR / f, Path(tmp) / f)
+        with open(Path(tmp) / "sebi_registered.csv", "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(SEBI_ROWS[0])); w.writeheader(); w.writerows(SEBI_ROWS)
+        old = lists.SNAPSHOT_DIR
+        lists.SNAPSHOT_DIR = Path(tmp); lists.reload()
+        try:
+            bad += compare(SEBI_CASES, run_js(SEBI_CASES, SEBI_ROWS))
+        finally:
+            lists.SNAPSHOT_DIR = old; lists.reload()
+    total = len(CASES) + len(SEBI_CASES)
+    print(f"{total} cases ({len(SEBI_CASES)} with a SEBI list loaded), {bad} differences")
     sys.exit(1 if bad else 0)
 
 

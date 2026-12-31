@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-RULES_VERSION = "rules-1.3"
+RULES_VERSION = "rules-1.4"
 
 
 @dataclass(frozen=True)
@@ -67,6 +67,8 @@ RULES: tuple[Rule, ...] = (
         (
             r"limited\s+(?:slots?|seats?|time|offer)", r"only\s+today", r"last\s+chance", r"hurry", r"act\s+(?:now|fast)",
             r"(?:join|pay|invest)\s+(?:now|immediately|today)", r"offer\s+ends",
+            r"(?:verify|update|click|complete)\s+(?:your\s+)?(?:[^\s.]+\s+)?(?:now|immediately|urgently)\b", r"within\s+\d+\s*(?:hours?|hrs|minutes?|mins)\b",
+            r"तुरंत\s*(?:\S+\s*)?(?:अपडेट|कॉल|संपर्क)", r"వెంటనే\s*(?:\S+\s*)?(?:అప్‌?డేట్|కాల్|సంప్రదించండి)", r"(?:tonight|today)\s+(?:at\s+)?\d{1,2}[.:]\d{2}\s*(?:pm|am)\b",
             r"जल्दी\s*(?:करें|करो)", r"आज\s*ही", r"आखिरी\s*मौका",
             r"త్వరగా", r"ఈరోజే", r"చివరి\s*అవకాశం", r"अभी\s*(?:जुड़ें|जुड़िए|जुड़ो|भुगतान|निवेश)", r"ఇప్పుడే\s*(?:చేరండి|కట్టండి|చెల్లించండి|పెట్టుబడి)",
         ),
@@ -160,6 +162,36 @@ RULES: tuple[Rule, ...] = (
             r"(?:refund|cashback|prize|reward|lottery)\s+[^.\n]{0,40}?(?:scan\s+(?:the\s+)?qr|enter\s+(?:your\s+)?(?:upi\s+)?pin|approve\s+the\s+request)",
             r"पैसे\s*(?:पाने|लेने|प्राप्त\s*करने)\s*के\s*लिए\s*(?:अपना\s*)?(?:पिन|यूपीआई\s*पिन|QR|क्यूआर)", r"(?:QR|क्यूआर)\s*(?:कोड\s*)?स्कैन\s*करके\s*(?:पैसे|रिफंड|कैशबैक)\s*(?:पाएं|लें|प्राप्त)",
             r"డబ్బు\s*(?:పొందడానికి|రావడానికి|తీసుకోవడానికి)\s*(?:మీ\s*)?(?:పిన్|UPI\s*పిన్|QR|క్యూఆర్)", r"(?:QR|క్యూఆర్)\s*(?:కోడ్\s*)?స్కాన్\s*చేసి\s*(?:డబ్బు|రిఫండ్|క్యాష్‌?బ్యాక్)\s*(?:పొందండి|తీసుకోండి)",
+        ),
+    ),
+    Rule(
+        # KYC and account-block phishing sent as SMS or WhatsApp (calls use the broader call rule below)
+        "ACCOUNT_BLOCK",
+        20,
+        (
+            r"(?:account|a/c|card|sim|whatsapp|upi|pan|aadhaar|aadhar|wallet|number|connection)\s+(?:will\s+be|has\s+been|is|is\s+being)\s+(?:temporarily\s+|permanently\s+)?(?:blocked|suspended|deactivated|frozen|disabled|closed)",
+            r"kyc\s+(?:is\s+)?(?:expired|pending|suspended|not\s+updated|incomplete)", r"update\s+(?:your\s+)?(?:kyc|pan|aadhaar|aadhar)\s+(?:now|today|immediately|within|to\s+avoid|or\s+your)",
+            r"(?:electricity|power|light)\s+(?:connection\s+|supply\s+)?(?:will\s+be\s+)?(?:disconnected|cut\s+off)\s+(?:tonight|today|at)",
+            r"(?:खाता|अकाउंट|सिम)\s*(?:बंद|ब्लॉक)\s*(?:हो\s*जाएगा|कर\s*दिया\s*जाएगा)", r"केवाईसी\s*(?:अपडेट\s*करें|लंबित|एक्सपायर)", r"बिजली\s*(?:का\s*)?(?:कनेक्शन\s*)?(?:आज\s*रात\s*)?कट",
+            r"(?:అకౌంట్|ఖాతా|సిమ్)\s*(?:బ్లాక్|నిలిపివేయబడుతుంది|నిలిపివేస్తాం)", r"కేవైసీ\s*(?:అప్‌?డేట్\s*చేయండి|పెండింగ్|ఎక్స్‌?పైర్)", r"కరెంట్\s*(?:కనెక్షన్\s*)?కట్",
+        ),
+    ),
+    Rule(
+        # Asking for an OTP, PIN or CVV in a message; "never share your OTP" is not a request
+        "OTP_REQUEST",
+        30,
+        (
+            r"(?<!not\s)(?<!never\s)(?<!n't\s)(?:share|send|tell|forward|give|provide)\s+(?:me\s+|us\s+)?(?:the\s+|your\s+|that\s+)?(?:otp|one[\s-]*time\s+password|verification\s+code|upi\s*pin|atm\s*pin|cvv)",
+            r"(?:otp|verification\s+code)\s+(?:you\s+)?(?:received|sent\s+to\s+you)[^.\n]{0,30}?(?:share|send|tell|forward|reply)",
+            r"ओटीपी\s*(?:बताएं|भेजें|शेयर\s*करें)", r"ఓటీపీ\s*(?:చెప్పండి|పంపండి|షేర్\s*చేయండి)",
+        ),
+    ),
+    Rule(
+        "REMOTE_ACCESS",
+        25,
+        (
+            r"(?:install|download|open)\s+(?:the\s+)?(?:any\s*desk|team\s*viewer|quick\s*support|rust\s*desk|airdroid)",
+            r"(?:एनीडेस्क|टीमव्यूअर)\s*(?:डाउनलोड|इंस्टॉल)", r"(?:ఎనీడెస్క్|టీమ్‌?వ్యూయర్)\s*(?:డౌన్‌?లోడ్|ఇన్‌?స్టాల్)",
         ),
     ),
     Rule(

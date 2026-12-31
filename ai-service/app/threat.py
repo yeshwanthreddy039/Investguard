@@ -9,7 +9,7 @@ import re
 
 # Most specific first: on a tie the earlier type wins.
 THREAT_ORDER = (
-    "digital_arrest", "payment_trap", "task_scam", "fake_trading_app", "stock_tip_group",
+    "digital_arrest", "payment_trap", "kyc_phishing", "task_scam", "fake_trading_app", "stock_tip_group",
     "phishing_link", "impersonation_call", "investment_fraud",
 )
 
@@ -17,6 +17,7 @@ THREAT_OF = {
     "GUARANTEED_RETURNS": "investment_fraud", "RETURN_PROMISE": "investment_fraud", "ACCOUNT_HANDLING": "investment_fraud",
     "NON_VALID_UPI_WITH_CLAIM": "investment_fraud", "SEBI_CHECK_NOT_FOUND": "investment_fraud", "OFFICIAL_RBI_ALERT": "investment_fraud",
     "OFFICIAL_NSE_CAUTION": "investment_fraud", "MODEL_HIGH": "investment_fraud", "NCRP_MATCH": "investment_fraud",
+    "SEBI_REG_NO_NOT_FOUND": "investment_fraud", "SEBI_REG_NO_NAME_MISMATCH": "investment_fraud",
     "TASK_SCAM": "task_scam", "ADVANCE_FEE": "task_scam",
     "SIDELOAD": "fake_trading_app", "APK_LINK": "fake_trading_app", "APP_IMPERSONATION": "fake_trading_app",
     "STOCK_TIP": "stock_tip_group", "GROUP_INVITE": "stock_tip_group",
@@ -29,6 +30,10 @@ THREAT_OF = {
     "KNOWN_CONTACT_MISMATCH": "impersonation_call",
 }
 
+# The same sign names a different threat when it arrives as a message: "your account will be blocked" by SMS is
+# KYC phishing, the same words on a call are an impersonation call.
+THREAT_OF_MESSAGE = {"ACCOUNT_BLOCK": "kyc_phishing", "OTP_REQUEST": "kyc_phishing", "REMOTE_ACCESS": "kyc_phishing"}
+
 TACTIC_ORDER = (
     "unrealistic_returns", "urgency", "authority", "isolation", "credential_theft", "remote_access",
     "advance_fee", "payment_reversal", "sideloading", "social_proof", "domain_deception",
@@ -40,7 +45,7 @@ TACTICS_OF = {
     "URGENCY": ("urgency",),
     "DIGITAL_ARREST": ("authority",), "OFFICIAL_CLAIM_VERIFY": ("authority",), "NON_VALID_UPI_WITH_CLAIM": ("authority",),
     "BFSI_NOT_1600": ("authority",), "CNAP_PERSON_NAME": ("authority",), "INTL_CLAIMS_INDIAN_ORG": ("authority",),
-    "UPI_LINK_NAME_MISMATCH": ("authority",), "APP_IMPERSONATION": ("authority",), "ACCOUNT_BLOCK": ("urgency", "authority"),
+    "UPI_LINK_NAME_MISMATCH": ("authority",), "SEBI_REG_NO_NOT_FOUND": ("authority",), "SEBI_REG_NO_NAME_MISMATCH": ("authority",), "APP_IMPERSONATION": ("authority",), "ACCOUNT_BLOCK": ("urgency", "authority"),
     "SECRECY": ("isolation",),
     "ACCOUNT_HANDLING": ("credential_theft",), "OTP_REQUEST": ("credential_theft",),
     "REMOTE_ACCESS": ("remote_access",),
@@ -51,7 +56,7 @@ TACTICS_OF = {
     "URL_SHORTENER": ("domain_deception",), "PHISHING_FEED_MATCH": ("domain_deception",), "SAFE_BROWSING_HIT": ("domain_deception",),
 }
 
-SPECIFIC = frozenset({"digital_arrest", "payment_trap", "task_scam", "fake_trading_app", "stock_tip_group"})
+SPECIFIC = frozenset({"digital_arrest", "payment_trap", "kyc_phishing", "task_scam", "fake_trading_app", "stock_tip_group"})
 OFFICIAL_WEIGHT = 30  # an official or public-list match counts like a strong warning when picking the threat type
 MIN_PRIMARY = 15      # below this the evidence does not point to any one kind of scam
 
@@ -70,7 +75,7 @@ def profile(evidence: list[dict], entities: dict, inp: dict, website: dict | Non
     for e in evidence:
         code, kind = e["code"], e["kind"]
         w = OFFICIAL_WEIGHT if kind == "official_match" else (e["weight"] if kind == "warning" else 0)
-        t = THREAT_OF.get(code)
+        t = THREAT_OF_MESSAGE.get(code) if e.get("module") == "message" and code in THREAT_OF_MESSAGE else THREAT_OF.get(code)
         if t and w > 0:
             weights[t] = weights.get(t, 0) + w
         if kind in ("warning", "official_match"):

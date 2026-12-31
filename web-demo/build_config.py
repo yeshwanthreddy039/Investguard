@@ -38,15 +38,28 @@ config = {
     "secondLevel": sorted(lookalike.SECOND_LEVEL),
     "homoglyphs": {chr(k): v for k, v in lookalike.HOMOGLYPHS.items()},
     "lists": {"rbi": rows("rbi_alert_list.csv"), "nse": rows("nse_cautions.csv")},
+    "sebiListUrl": analyzer.SEBI_LIST_URL,
     "shorteners": sorted(analyzer.SHORTENERS),
     "receiveWords": upi.RECEIVE_WORDS.pattern,
     "threat": {
-        "threatOf": threat.THREAT_OF, "tacticsOf": {k: list(v) for k, v in threat.TACTICS_OF.items()},
+        "threatOf": threat.THREAT_OF, "threatOfMessage": threat.THREAT_OF_MESSAGE, "tacticsOf": {k: list(v) for k, v in threat.TACTICS_OF.items()},
         "threatOrder": list(threat.THREAT_ORDER), "tacticOrder": list(threat.TACTIC_ORDER), "specific": sorted(threat.SPECIFIC),
         "officialWeight": threat.OFFICIAL_WEIGHT, "minPrimary": threat.MIN_PRIMARY,
         "labels": {"threat": explain.THREAT_LABELS, "tactic": explain.TACTIC_LABELS, "vector": explain.VECTOR_LABELS, "indicator": explain.INDICATOR_LABELS},
     },
 }
+# SEBI's register is large, so the browser loads it on demand from sebi.json instead of inside the page.
+sebi_rows = rows("sebi_registered.csv")
+sebi_out = Path(__file__).resolve().parent / "sebi.json"
+if sebi_rows:
+    sources = sorted({r.get("source") or "" for r in sebi_rows})
+    sebi_out.write_text(json.dumps({"as_of": max(r.get("as_of") or "" for r in sebi_rows), "sources": sources,
+        "rows": [[r["name"], r.get("reg_no", ""), r.get("type", ""), r.get("as_of", ""), sources.index(r.get("source") or "")] for r in sebi_rows]},
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    config["sebiFile"] = {"path": "sebi.json", "rows": len(sebi_rows)}
+    print(f"wrote {sebi_out} ({len(sebi_rows)} SEBI rows, {sebi_out.stat().st_size} bytes)")
+elif sebi_out.exists():
+    sebi_out.unlink()
 out = Path(__file__).resolve().parent / "config.json"
 out.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 print(f"wrote {out} ({out.stat().st_size} bytes)")

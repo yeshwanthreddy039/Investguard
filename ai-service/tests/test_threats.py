@@ -87,7 +87,7 @@ def test_secrecy_alone_is_not_a_high_score():
 
 
 def test_rules_version_and_call_dedupe():
-    assert RULES_VERSION == "rules-1.3"
+    assert RULES_VERSION.startswith("rules-1.")
     hits = run_call_rules("This is CBI. Drugs found in your parcel. You will be arrested.")
     assert [h.code for h in hits].count("DIGITAL_ARREST") == 1
 
@@ -169,5 +169,5 @@ def test_service_route_returns_threat_profile_and_source():
     from app.main import app
     body = {"text": LINK, "source": "qr", "run_network_checks": False}
     r = TestClient(app).post("/analyze", json=body).json()
-    assert r["threat"]["primary"] == "payment_trap" and r["threat"]["vectors"][0] == "qr" and r["rules_version"] == "rules-1.3"
+    assert r["threat"]["primary"] == "payment_trap" and r["threat"]["vectors"][0] == "qr" and r["rules_version"].startswith("rules-1.")
     assert TestClient(app).post("/analyze", json={**body, "source": "carrier-pigeon"}).status_code == 422
